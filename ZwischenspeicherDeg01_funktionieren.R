@@ -16,6 +16,7 @@ knots
 # Knot extension
 if(l > 0){
   before <- knots[1] - seq(1,l)*h
+  before <- before[order(before)]
   after <- knots[length(knots)] + seq(1,l)*h
   knots <- c(before, knots, after)
 } 
