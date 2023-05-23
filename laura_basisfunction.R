@@ -17,6 +17,7 @@ library(gridExtra)
 library(colorspace)
 install.packages("JOPS")
 library(JOPS)
+library(tidyverse)
 
 #----------------------
 
@@ -130,6 +131,9 @@ erster_abschnitt$a == B_erster_abschnitt$x
 
 #############################
 
+function(data, Bmatrix) {
+  
+}
 
 
 

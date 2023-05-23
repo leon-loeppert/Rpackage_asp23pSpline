@@ -63,7 +63,7 @@ erster_abschnitt$a == B_erster_abschnitt$x
 
 ###############################FUNCTION#####
 
-plot_firstspline <- function(data, Bmatrix, interval) {
+plot_firstspline_overall <- function(data, Bmatrix, interval) {
   
   plt_list <- list()
   #for (i in 1:(length(interval)-1)) {
