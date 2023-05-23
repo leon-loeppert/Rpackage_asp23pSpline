@@ -1,17 +1,3 @@
-library(ggplot2)
-
-
-plot_curves <- function(z, bmatrix, tit) {
-  df <- data.frame(x = rep(z, times = ncol(bmatrix)), y = c(bmatrix), element = rep(1:ncol(bmatrix), each = length(z)))
-  
-  ggplot(df, aes(x = x, y = y, color = factor(element))) +
-    geom_line() +
-    xlab("x") +
-    ylab("y") +
-    labs(color = "Basis Function", title = tit) +
-    theme_minimal()
-}
-
 # Example 
 plot_curves(z, B0, tit="Basis Functions Degree = 0")
 plot_curves(z, B1, tit="Basis Functions Degree = 1")
@@ -20,7 +6,7 @@ plot_curves(z, B3, tit="Basis Functions Degree = 3")
 plot_curves(z, B4, tit="Basis Functions Degree = 4")
 
 
-# Vergleich mit JOPS package
+# Vergleich mit JOPS package (bbase-funktion)
 library(JOPS)
 plot_curves(z, bbase(z, 0, 4, nseg=m-1, bdeg=0), tit = "Basis Functions Degree = 0")
 plot_curves(z, bbase(z, 0, 4, nseg=m-1, bdeg=1), tit = "Basis Functions Degree = 1")
@@ -54,7 +40,7 @@ basismatrix3 <- round(matrix(basismatrix3, nrow=length(z)), 2)
 basismatrix4 <- round(matrix(basismatrix4, nrow=length(z)), 2)
 
 
-all.equal(B0, basismatrix0, tolerance = 0.03) # Naja, fehler liegt glaub ich am JOPS code...
+all.equal(B0, basismatrix0, tolerance = 0.03) # Naja, fehler liegt glaub ich am JOPS code, wenn man sich deren Matrix anschaut. Nullerzeile??...
 all.equal(B1, basismatrix1, tolerance = 0.03) # TRUE
 all.equal(B2, basismatrix2, tolerance = 0.03) # TRUE
 all.equal(B3, basismatrix3, tolerance = 0.03) # TRUE

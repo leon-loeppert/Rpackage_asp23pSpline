@@ -39,7 +39,6 @@ ind <- function(z, knots, j){
       0
     ) 
   }
-  
 }
 
 ind(z, knots, 4)
@@ -121,8 +120,9 @@ b2 <- function(d, z, knots){
     } else {
       rep(0, length(z))
     }
-    l=2
-    d <- m + l - 1
+    #l=2
+    #d <- m + l - 1
+    cat(d)
 
     bmatrix[, j] <-
       (z-knots_ext[j])/(knots_ext[j+l]-knots_ext[j])*recursive_vorher +
@@ -214,6 +214,61 @@ B4 # anpassen
 
 
 # For arbitrary degree l:
-l <- 5 # set me
+l <- 4 # set me
+a <- 0
+b <- 4
+m <- 5
 
-#tbc
+z <- seq(a, b, 0.05)
+d <- m + l - 1
+
+myBF <- function(a, b, m, l){
+  z <- seq(a, b, 0.05)
+  d <- m + l - 1
+  
+  h = (b-a)/(m-1)
+  
+  knots <- c()
+  for(j in 1:m){
+    knots[j] <- a + (j-1)*h 
+  }
+  knots
+  d <- m + l - 1
+  
+  ind <- function(z, knots, j){
+    if(j<d-l){
+      ifelse(
+        (knots[j] <= z & z < knots[j+1]),
+        1,
+        0
+      )  
+    } else { # damit die letzte BF bis zum Ende geht und den letzten Knoten included
+      ifelse(
+        (knots[j] <= z & z <= knots[j+1]),
+        1,
+        0
+      ) 
+    }
+  }
+  
+  b0 <- function(d, z, knots){  
+    l=0
+    d <- m + l - 1
+    bmatrix <- matrix(0, ncol = d, nrow = length(z))
+    for(j in 1:d){
+      bmatrix[, j] <-
+        ind(z, knots, j)
+    }
+    return(bmatrix)
+  }
+  
+  if(l == 0){
+    b0(d, z, knots)
+  } 
+  
+  
+  
+}
+
+myBF(a, b, m, 1)
+
