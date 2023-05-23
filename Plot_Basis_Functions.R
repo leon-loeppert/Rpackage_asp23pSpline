@@ -1,6 +1,6 @@
 library(ggplot2)
 
-plot_curves <- function(z, B) {
+PlotBasisCurves <- function(z, B) {
   df <- data.frame(x = rep(z, times = ncol(B)), y = c(B), element = rep(1:ncol(B), each = length(z)))
   
   ggplot(df, aes(x = x, y = y, color = factor(element))) +

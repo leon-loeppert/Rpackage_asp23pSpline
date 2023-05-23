@@ -14,4 +14,4 @@ B <- CreateBasis(z, a, b, m, degree)
 View(B)
 
 # Visualization of basis matrix: ----
-plot_curves(z, B)
+PlotBasisCurves(z, B)
