@@ -102,7 +102,7 @@ B1 <- b1(d, z, knots)
 
 
 
-# Basis functions for degree l = 1
+# Basis functions for degree l = 2
 
 b2 <- function(d, z, knots){
   bmatrix <- matrix(0, ncol = d, nrow = length(z))
