@@ -1,0 +1,100 @@
+###############################
+#Basisfunction and Data
+###############################
+
+#install packages if necessary
+
+#load packages
+library(tidyverse)
+
+###############################DATA-HANDLING######
+
+#data
+
+interval <- c(0,11,22,33,44)
+
+min <- interval[1]
+max <- interval[length(interval)]
+schritte <- 400
+sequenz <- seq(from = min,to = max,length.out = schritte)
+
+bmatrix <- bbase(sequenz, min, max, length(interval)-1,1)
+
+#matplot(sequenz,bmatrix,type = 'l',lty = 1, lwd = 2, xlab = 'x',ylab = '')
+
+Bf1 = data.frame(x = rep(sequenz, ncol(bmatrix)), y = as.vector(bmatrix),
+                 id = as.factor(rep(1:ncol(bmatrix), each = schritte)))
+Bf1$y[abs(Bf1$y) < 0.0001] = NA
+Bf1 = na.omit(Bf1)
+
+#random <- data.frame( a = sequenz, b = c(rnorm(100, mean = 1, sd = 0.1)))
+
+length_random <- schritte/(length(interval)-1)/(length(interval)-1)
+
+random <- data.frame( a = sequenz, b = c(rnorm(length_random, mean = 0.5, sd = 0.1),
+                                         rnorm(length_random, mean = 1.5, sd = 0.1),
+                                         rnorm(length_random, mean = -0.5, sd = 0.1),
+                                         rnorm(length_random, mean = 0, sd = 0.1)))
+
+erster_abschnitt <- random %>% 
+  filter(a >= interval[1] ) %>%
+  filter(a < interval[2])
+
+B_erster_abschnitt <- Bf1 %>% 
+  filter(id == 1) 
+
+interval[1]
+interval[2]
+
+erster_abschnitt
+B_erster_abschnitt
+
+ggplot(data = erster_abschnitt, aes(x = a, y = b)) +
+  geom_point() +
+  geom_line(B_erster_abschnitt,mapping = aes(x = x, y = y, group = id, colour = id),size = 1.2) +
+  ggtitle("Basisfunctions B-splines") +
+  geom_hline(yintercept = 0, size = 0.3) +
+  geom_vline(xintercept = interval, lty = 2) +
+  xlab("") + ylab("") +
+  JOPS_theme() +
+  theme(legend.position = "none")
+
+erster_abschnitt$a == B_erster_abschnitt$x
+
+###############################FUNCTION#####
+
+plot_firstspline <- function(data, Bmatrix, interval) {
+  
+  plt_list <- list()
+  #for (i in 1:(length(interval)-1)) {
+  data_interval_part <- data #%>% 
+    #filter(a >= interval[i] ) %>%
+    #filter(a < interval[i+1])
+  
+  B_interval_part <- Bmatrix #%>% 
+    #filter(id == 1) 
+  
+  Matrix_entry <- data.frame(x = data_interval_part$a,
+                             y = data_interval_part$b)
+  
+  plt <- ggplot(data = data_interval_part, aes(x = a, y = b)) +
+    geom_point() +
+    geom_line(B_interval_part,mapping = aes(x = x, y = y, group = id, colour = id),size = 1.2) +
+    ggtitle("Basisfunctions B-splines") +
+    geom_hline(yintercept = 0, size = 0.3) +
+    geom_vline(xintercept = interval, lty = 2) +
+    xlab("") + ylab("") +
+    JOPS_theme() +
+    theme(legend.position = "none") +
+    geom_line(Matrix_entry, mapping = aes(x,y,colour = "blue"), size = 1.2)
+  #}
+  return(plt)
+}
+
+#----------------------
+
+plot_firstspline(random, Bf1,interval)
+
+
+
+#############################
