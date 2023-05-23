@@ -13,7 +13,7 @@ library(tidyverse)
 a <- 0
 b <- 4
 m <- 5
-l <- 3
+l <- 1
 z <- seq(a, b, 0.05)
 d <- m + l - 1
 
@@ -27,6 +27,7 @@ knots
 
 interval <- knots
 
+#############################
 min <- interval[1]
 max <- interval[length(interval)]
 schritte <- 400
@@ -113,7 +114,7 @@ plot_firstspline(random, Bf1,interval)
 
 #############################FUNCTION BASED ON Deg0123.R######
 
-B3
+
 #z-values at those points we want to evaluate
 z
 
@@ -122,13 +123,32 @@ z
 data_z <- data.frame(x = z, y = cos(z))
 plot(data_z)
 
-B3 <- b3(d, z, knots)
-B3
-Bf1
+#degree = 1
+#Datamatrix
+B1 <- b1(d, z, knots)
+Z <- B1
 
-plot_firstspline_overall(data_z, B3,knots)
+#calculate the weights
+gewichte <- solve(t(Z)%*%Z)%*%t(Z)%*%data_z$y
 
+#weighted Z values
+z
+weighted_Z <- matrix(nrow = nrow(Z), ncol = ncol(Z))
+for (i in 1:length(gewichte)) {
+  weighted_Z[,i] <- Z[,i]*gewichte[i]
+}
 
-gewichte <- solve(t(Z)%*%Z)%*%t(Z)%*%Z
+#calculate the function
+f <- apply(weighted_Z, 1, sum)
 
+#plot
+plot_spline <- data.frame(x = z, y = f)
+ggplot(data = plot_spline, aes(x = z, y = f)) +
+  geom_line(colour = "red", size = 1.2) +
+  geom_point(data = data_z, aes(x = x, y = y)) +
+  labs(title="approximated Spline (red) fpr the real data (black)",
+       x="z", y = "y")
+  
+  
+#############################
 #############################
