@@ -74,8 +74,6 @@ b1 <- function(d, z, knots){
     knots_ext <- c(before, knots, after)
   } 
   
-  #cat(knots_ext)
-  
   for(j in 1:d){
     recursive_vorher <- if(j-1 >= 1){
       b0(d-l, z, knots)[, j-1]
@@ -88,9 +86,6 @@ b1 <- function(d, z, knots){
       rep(0, length(z))
     }
     
-    #cat("Periode", j, "\n")
-    #cat(recursive_vorher, "\n")
-    #cat(recursive_contemp, "\n")
     bmatrix[, j] <-
       (z-knots_ext[j])/(knots_ext[j+1]-knots_ext[j])*recursive_vorher +
       (knots_ext[j+2]-z)/(knots_ext[j+2]-knots_ext[j+1])*recursive_contemp
@@ -114,11 +109,7 @@ b2 <- function(d, z, knots){
     after <- knots[length(knots)] + seq(1,l)*h
     knots_ext <- c(before, knots, after)
   } 
-  
-  cat(knots_ext, "\n")
-  
 
-  
   for(j in 1:d){
     recursive_vorher <- if(j-1 >= 1){
       b1(d-l, z, knots)[, j-1]
@@ -132,9 +123,7 @@ b2 <- function(d, z, knots){
     }
     l=2
     d <- m + l - 1
-    #cat("Periode", j, "\n")
-    #cat(recursive_vorher, "\n")
-    #cat(recursive_contemp, "\n")
+
     bmatrix[, j] <-
       (z-knots_ext[j])/(knots_ext[j+l]-knots_ext[j])*recursive_vorher +
       (knots_ext[j+l+1]-z)/(knots_ext[j+l+1]-knots_ext[j+1])*recursive_contemp
@@ -173,9 +162,7 @@ b3 <- function(d, z, knots){
     }
     l=3
     d <- m + l - 1
-    #cat("Periode", j, "\n")
-    #cat(recursive_vorher, "\n")
-    #cat(recursive_contemp, "\n")
+    
     bmatrix[, j] <-
       (z-knots_ext[j])/(knots_ext[j+l]-knots_ext[j])*recursive_vorher +
       (knots_ext[j+l+1]-z)/(knots_ext[j+l+1]-knots_ext[j+1])*recursive_contemp
@@ -186,3 +173,47 @@ b3 <- function(d, z, knots){
 B3 <- b3(d, z, knots)
 B3
 
+
+# Basis functions for degree l = 4
+
+b4 <- function(d, z, knots){ # Funktionsname anpassen
+  l=4 # anpassen
+  d <- m + l - 1
+  bmatrix <- matrix(0, ncol = d, nrow = length(z))
+  if(l > 0){
+    before <- knots[1] - seq(1,l)*h
+    before <- before[order(before)]
+    after <- knots[length(knots)] + seq(1,l)*h
+    knots_ext <- c(before, knots, after)
+  } 
+  
+  
+  for(j in 1:d){
+    recursive_vorher <- if(j-1 >= 1){
+      b3(d-l, z, knots)[, j-1] # immer b3 anpassen
+    } else {
+      rep(0, length(z))
+    }
+    recursive_contemp <- if(j<d){
+      b3(d-l, z, knots)[, j] # immer b3 anpassen
+    } else {
+      rep(0, length(z))
+    }
+    l=4 # anpassen
+    d <- m + l - 1
+    
+    bmatrix[, j] <-
+      (z-knots_ext[j])/(knots_ext[j+l]-knots_ext[j])*recursive_vorher +
+      (knots_ext[j+l+1]-z)/(knots_ext[j+l+1]-knots_ext[j+1])*recursive_contemp
+  }
+  return(bmatrix)
+}
+
+B4 <- b4(d, z, knots) # anpassen
+B4 # anpassen
+
+
+# For arbitrary degree l:
+l <- 5 # set me
+
+#tbc
