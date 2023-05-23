@@ -10,8 +10,22 @@ library(tidyverse)
 ###############################DATA-HANDLING######
 
 #data
+a <- 0
+b <- 4
+m <- 5
+l <- 3
+z <- seq(a, b, 0.05)
+d <- m + l - 1
 
-interval <- c(0,11,22,33,44)
+h = (b-a)/(m-1)
+
+knots <- c()
+for(j in 1:m){
+  knots[j] <- a + (j-1)*h 
+}
+knots
+
+interval <- knots
 
 min <- interval[1]
 max <- interval[length(interval)]
@@ -96,5 +110,25 @@ plot_firstspline_overall <- function(data, Bmatrix, interval) {
 plot_firstspline(random, Bf1,interval)
 
 
+
+#############################FUNCTION BASED ON Deg0123.R######
+
+B3
+#z-values at those points we want to evaluate
+z
+
+#data: x and y values in the datamatrix
+#here for example cos(x) used
+data_z <- data.frame(x = z, y = cos(z))
+plot(data_z)
+
+B3 <- b3(d, z, knots)
+B3
+Bf1
+
+plot_firstspline_overall(data_z, B3,knots)
+
+
+gewichte <- solve(t(Z)%*%Z)%*%t(Z)%*%Z
 
 #############################
