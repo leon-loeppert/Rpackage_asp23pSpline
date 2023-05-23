@@ -74,12 +74,12 @@ CreateBasis <- function(z, a, b, m, degree, first_run = TRUE){
     
     for(j in 1:d){
       recursive_before <- if (j-1 >= 1){
-        Basis(z, a, b, m, degree-1, first_run)[, j-1]
+        CreateBasis(z, a, b, m, degree-1, first_run)[, j-1]
       } else {
         rep(0, length(z))
       }
       recursive_contemp <- if (j<d){
-        Basis(z, a, b, m, degree-1, first_run)[, j]
+        CreateBasis(z, a, b, m, degree-1, first_run)[, j]
       } else {
         rep(0, length(z))
       }
