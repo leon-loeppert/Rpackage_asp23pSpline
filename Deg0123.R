@@ -145,3 +145,44 @@ b2 <- function(d, z, knots){
 B2 <- b2(d, z, knots)
 B2
 
+
+# Basis functions for degree l = 3
+
+b3 <- function(d, z, knots){
+  l=3
+  d <- m + l - 1
+  bmatrix <- matrix(0, ncol = d, nrow = length(z))
+  if(l > 0){
+    before <- knots[1] - seq(1,l)*h
+    before <- before[order(before)]
+    after <- knots[length(knots)] + seq(1,l)*h
+    knots_ext <- c(before, knots, after)
+  } 
+  
+  
+  for(j in 1:d){
+    recursive_vorher <- if(j-1 >= 1){
+      b2(d-l, z, knots)[, j-1]
+    } else {
+      rep(0, length(z))
+    }
+    recursive_contemp <- if(j<d){
+      b2(d-l, z, knots)[, j]
+    } else {
+      rep(0, length(z))
+    }
+    l=3
+    d <- m + l - 1
+    #cat("Periode", j, "\n")
+    #cat(recursive_vorher, "\n")
+    #cat(recursive_contemp, "\n")
+    bmatrix[, j] <-
+      (z-knots_ext[j])/(knots_ext[j+l]-knots_ext[j])*recursive_vorher +
+      (knots_ext[j+l+1]-z)/(knots_ext[j+l+1]-knots_ext[j+1])*recursive_contemp
+  }
+  return(bmatrix)
+}
+
+B3 <- b3(d, z, knots)
+B3
+
