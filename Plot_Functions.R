@@ -29,7 +29,7 @@ PlotSpline <- function(l,weighted_Z,z,dat) {
     ylab("B(z)") +
     labs(color = "Basis Function") +
     ggtitle(paste("Spline of Degree", l)) +
-    geom_line(colour = "red", size = 1.2) +
+    geom_line(colour = "red", linewidth = 1.2) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5)) +
     geom_point(data = dat, aes(x = x, y = y)) 
