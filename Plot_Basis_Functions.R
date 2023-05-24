@@ -9,7 +9,7 @@ PlotBasisCurves <- function(z, B, legend = FALSE) {
     xlab("z-values") +
     ylab("B(z)") +
     labs(color = "Basis Function") +
-    ggtitle(paste("Basis Functions of Degree", degree)) +
+    ggtitle(paste("Basis Functions of Degree", l)) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
 }

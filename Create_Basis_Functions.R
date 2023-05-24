@@ -3,51 +3,18 @@ source("./Helper_Functions.R")
 
 # Implementation of basis functions: ----
 
-CreateBasis <- function(z, a = min(z), b = max(z), m, degree, first_run = TRUE){
-    #@ ggf. hier default noch mal a und b anpassen; unten Warning message anpassen
-  
-  if (first_run){ #@ Hier noch warning messages einfügen
+CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
+
+  if (first_run){
     knots_vec <<- CreateKnots(a, b, m, equidistant = TRUE)
     
-    if (degree < 0){
-      stop("Degree of the basis function needs to be positve.")
-    } else if (degree > 3) {
-      
-      warning("This operation may take a while.\n  Using a lower degree for the basis functions is recommended.", 
-              immediate. = T)
-      response <- readline("Press Enter to continue or ESC to cancel: ")
-      valid_response <- FALSE
-      
-      while (!valid_response) {
-        if (response == "") {
-          valid_response <- TRUE
-          cat("Continuing with the operation...\n")
-        } else {
-          warning("Invalid response.", immediate. = TRUE)
-          response <- readline("Press Enter to continue or ESC to cancel: ")
-        }
-      }
-    }
+    if (l < 0){
+      stop("l of the basis function needs to be positve.")
+    } 
     
     if (m < 2) {
       stop("There must be m > 1 knots.")
-    } else if (m > 15){
-      warning("This operation may take a while.\n  Using a lower number of knots is recommended.", 
-              immediate. = T)
-      response <- readline("Press Enter to continue or ESC to cancel: ")
-      valid_response <- FALSE
-      
-      while (!valid_response) {
-        if (response == "") {
-          valid_response <- TRUE
-          cat("Continuing with the operation...\n")
-        } else {
-          warning("Invalid response.", immediate. = TRUE)
-          response <- readline("Press Enter to continue or ESC to cancel: ")
-        }
-      }
-    }
-    
+    } 
     if (a > b) {
       stop("The left border must be smaller than the right border: a < b")
     } 
@@ -63,7 +30,6 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, degree, first_run = TRUE){
     first_run <- FALSE
   }
   
-  l <- degree
   d <- m + l - 1
   
   bmatrix <- matrix(0, ncol = d, nrow = length(z))
@@ -75,7 +41,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, degree, first_run = TRUE){
     knots_vec_ext <- c(before, knots_vec, after)
     
     # Creation of recursive basis matrix (one degree smaller):
-    recbas <- CreateBasis(z, a, b, m, degree-1, first_run)
+    recbas <- CreateBasis(z, a, b, m, l-1, first_run)
     
     for(j in 1:d){
       
@@ -100,9 +66,8 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, degree, first_run = TRUE){
     
   } else if (l == 0) {
     b0 <- function(d, z, knots_vec){  
-      l=0 #@ ggf. auskommentieren
       d <- m + l - 1 #@ ggf. auskommentieren
-      bmatrix <- matrix(0, ncol = d, nrow = length(z)) #@ ggf. auskommentieren
+      bmatrix <- matrix(0, ncol = d, nrow = length(z))
       for(j in 1:d){
         bmatrix[, j] <-
           ind(z, m, knots_vec, j)
