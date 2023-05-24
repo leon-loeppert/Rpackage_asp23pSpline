@@ -6,8 +6,11 @@ source("./Plot_Functions.R")
 source("./Helper_Functions.R")
 
 # Data simulation: ----
-data <- simulate_data(123)
+data <- simulate_data2()
 z <- data$x #or z <- seq(a, b, 0.05)
+#@ maybe visualize the data beforehand
+#@ different simulation data --> simulation study
+
 
 # Initialization: ----
 a <- min(z) # left border; recommended to set min(z)
