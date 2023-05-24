@@ -79,3 +79,27 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
   return(bmatrix)
 }
 
+# Implementation of weighted basis functions: ----
+
+CreateWeightedBasis <- function(l,d,z,knots,Z,y) {
+  
+  d <- m + degree - 1
+  
+  #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
+  
+  
+  
+  #calculate the weights
+  gewichte <- solve(t(Z)%*%Z)%*%t(Z)%*%y
+  
+  #weighted Z values
+  #z
+  weighted_Z <- matrix(nrow = nrow(Z), ncol = ncol(Z))
+  for (i in 1:length(gewichte)) {
+    weighted_Z[,i] <- Z[,i]*gewichte[i]
+  }
+  
+  return(weighted_Z)
+  
+  
+}

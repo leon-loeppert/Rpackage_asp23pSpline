@@ -14,3 +14,20 @@ PlotBasisCurves <- function(z, B, legend = FALSE) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
+PlotSpline <- function(weighted_Z,z) {
+  
+  #calculate the function
+  f <- apply(weighted_Z, 1, sum)
+  
+  title_string <- paste0("Spline of degree: ",l," for simulated data")
+  
+  #plot
+  plot_spline <- data.frame(x = z, y = f)
+  plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
+    geom_line(colour = "red", size = 1.2) +
+    geom_point(data = dat, aes(x = x, y = y)) +
+    labs(title=title_string,
+         x="z", y = "y")
+  
+  return(plt1)
+}
