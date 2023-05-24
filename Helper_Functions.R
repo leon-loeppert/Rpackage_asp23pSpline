@@ -25,3 +25,28 @@ ind <- function(z, m, knots, j){
   }
 }
 
+simulate_data <- function(seed) {
+  
+  set.seed(seed)
+  x1 <- sample(seq(0, 4.9, 0.01), size = 600, replace = T)
+  x2 <- sample(seq(5, 14.9, 0.01), size = 450, replace = T)
+  x3 <- sample(seq(15, 24, 0.01), size = 600, replace = T)
+  
+  x <- c(x1,x2,x3)
+  
+  y <- ifelse(x < 15,
+              2+10 * cos(-0.4 * x) + rnorm(length(x2), sd = 12),
+              (2 * x) - 0.25 * x ^ 2 + 40 + rnorm(length(x3), sd = 22)
+  )
+  
+  y<-scale(y)
+  
+  
+  df <- data.frame(x=x, y=y)
+  dat <- df[sample(nrow(df), size = 0.25*nrow(df), replace = F),]
+  dat <- data.frame(x=dat$x, y=dat$y)
+  dat <- dat[order(dat$x), ]
+  
+  return(dat)
+  
+}
