@@ -1,4 +1,4 @@
-createKnots <- function(a, b, m, equidistant = TRUE) {
+CreateKnots <- function(a, b, m, equidistant = TRUE) {
   h <- (b-a)/(m-1)
   knots <- c()
   for(j in 1:m){
