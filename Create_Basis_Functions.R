@@ -83,7 +83,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
 
 CreateWeightedBasis <- function(l,d,z,knots,Z,y) {
   
-  d <- m + degree - 1
+  d <- m + l - 1
   
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   

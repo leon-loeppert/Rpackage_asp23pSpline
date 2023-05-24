@@ -14,7 +14,7 @@ PlotBasisCurves <- function(z, B, legend = FALSE) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-PlotSpline <- function(weighted_Z,z) {
+PlotSpline <- function(l,weighted_Z,z,dat) {
   
   #calculate the function
   f <- apply(weighted_Z, 1, sum)
@@ -24,10 +24,15 @@ PlotSpline <- function(weighted_Z,z) {
   #plot
   plot_spline <- data.frame(x = z, y = f)
   plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
+    geom_line(show.legend = legend) +
+    xlab("z-values") +
+    ylab("B(z)") +
+    labs(color = "Basis Function") +
+    ggtitle(paste("Spline of Degree", l)) +
     geom_line(colour = "red", size = 1.2) +
-    geom_point(data = dat, aes(x = x, y = y)) +
-    labs(title=title_string,
-         x="z", y = "y")
+    theme_minimal() +
+    theme(plot.title = element_text(hjust = 0.5)) +
+    geom_point(data = dat, aes(x = x, y = y)) 
   
   return(plt1)
 }
