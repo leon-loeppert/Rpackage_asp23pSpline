@@ -74,10 +74,10 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, degree, first_run = TRUE){
     after <- knots_vec[length(knots_vec)] + seq(1,l)*h
     knots_vec_ext <- c(before, knots_vec, after)
     
+    # Creation of recursive basis matrix (one degree smaller):
+    recbas <- CreateBasis(z, a, b, m, degree-1, first_run)
+    
     for(j in 1:d){
-      
-      # Creation of recursive basis matrix (one degree smaller):
-      recbas <- CreateBasis(z, a, b, m, degree-1, first_run)
       
       recursive_before <- 
         if (j-1 >= 1){
