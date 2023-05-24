@@ -10,6 +10,7 @@ PlotBasisCurves <- function(z, B, legend = FALSE) {
     ylab("B(z)") +
     labs(color = "Basis Function") +
     ggtitle(paste("Basis Functions of Degree", l)) +
+    # @ Hier noch anpassen, dass wenn man weighted BF plottet, im Titel "weighted" steht
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
 }

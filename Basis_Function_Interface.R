@@ -16,7 +16,8 @@ z <- data$x #or z <- seq(a, b, 0.05)
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
 #@ Die Korrektur der Grenzen auf min und max funktioniert nur innerhalb der Create Funktion nicht aber außerhalb
-m <- 11 # number of knots 
+#@ Was meinst du damit?
+m <- 40 # number of knots 
 l <- 3 # degree of the Basis Functions
 knots <- CreateKnots(a, b, m, equidistant = TRUE)
 
