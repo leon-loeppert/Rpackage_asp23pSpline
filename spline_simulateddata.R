@@ -18,8 +18,8 @@ x3 <- sample(seq(15, 24, 0.01), size = 600, replace = T)
 x <- c(x1,x2,x3)
 
 y <- ifelse(x < 15,
-                2+10 * cos(-0.4 * x) + rnorm(length(x2), sd = 6),
-                (2 * x) - 0.25 * x ^ 2 + 40 + rnorm(length(x3), sd = 10)
+                2+10 * cos(-0.4 * x) + rnorm(length(x2), sd = 12),
+                (2 * x) - 0.25 * x ^ 2 + 40 + rnorm(length(x3), sd = 22)
          )
 
 y<-scale(y)
@@ -79,10 +79,20 @@ spline <- function(l,d,z,knots,Z,dat) {
 #from the simulated data
 #plot(dat)
 
-#degree = 3
+#degree 
 #Datamatrix
-#l = 3
-Z <- b1(d, z, knots)
+#l = 
+  
+if(l == 1) {
+  Z <- b1(d, z, knots)
+} else if(l == 2) {
+  Z <- b2(d, z, knots)
+} else if(l == 3) {
+  Z <- b3(d, z, knots)
+} else if(l == 4) {
+  Z <- b4(d, z, knots)
+}
+
 
 
 #calculate the weights
@@ -113,9 +123,16 @@ return(plt1)
 }
 
 
-plt1 <- spline(1,d,z,knots,dat = simulate_data())
+plt1 <- spline(4,d,z,knots,dat = simulate_data())
 plt1
 
 #----------------------
+#plotting the scale basis function
+
+degree = 3
+plot_curves(z,weighted_Z)
 
 #############################
+
+#############################
+
