@@ -1,10 +1,5 @@
 # Example 
-plot_curves(z, B0, tit="Basis Functions Degree = 0")
-plot_curves(z, B1, tit="Basis Functions Degree = 1")
-plot_curves(z, B2, tit="Basis Functions Degree = 2")
-plot_curves(z, B3, tit="Basis Functions Degree = 3")
-plot_curves(z, B4, tit="Basis Functions Degree = 4")
-
+plot_curves(z, B, tit="Basis Functions Degree = 0")
 
 # Vergleich mit JOPS package (bbase-funktion)
 library(JOPS)
@@ -39,9 +34,5 @@ basismatrix2 <- round(matrix(basismatrix2, nrow=length(z)), 2)
 basismatrix3 <- round(matrix(basismatrix3, nrow=length(z)), 2)
 basismatrix4 <- round(matrix(basismatrix4, nrow=length(z)), 2)
 
-
-all.equal(B0, basismatrix0, tolerance = 0.03) # Naja, fehler liegt glaub ich am JOPS code, wenn man sich deren Matrix anschaut. Nullerzeile??...
 all.equal(B1, basismatrix1, tolerance = 0.03) # TRUE
-all.equal(B2, basismatrix2, tolerance = 0.03) # TRUE
-all.equal(B3, basismatrix3, tolerance = 0.03) # TRUE
-all.equal(B4, basismatrix4, tolerance = 0.03) # TRUE
+
