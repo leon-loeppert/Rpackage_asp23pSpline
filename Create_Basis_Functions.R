@@ -90,7 +90,7 @@ CreateWeightedBasis <- function(l,d,z,knots,Z,y) {
   
   
   #calculate the weights
-  gewichte <- solve(t(Z)%*%Z)%*%t(Z)%*%y
+  gewichte <- solve(t(Z)%*%Z)%*%t(Z)%*%y #@ English please
   
   #weighted Z values
   #z
