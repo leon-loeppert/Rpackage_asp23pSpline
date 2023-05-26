@@ -1,6 +1,19 @@
 library(ggplot2)
 
-PlotBasisCurves <- function(z, B, legend = FALSE) {
+PlotData <- function(data, legend = FALSE) {
+
+  ggplot(data, aes(x = x, y = y)) +
+    geom_point() +
+    geom_vline(xintercept = knots_vec, lty = 2, col = "blue", linewidth = 0.4) +
+    xlab("z-values") +
+    ylab("B(z)") +
+    #labs(color = "Basis Function") +
+    ggtitle(paste("Data to approximate by splines")) +
+    theme_minimal() +
+    theme(plot.title = element_text(hjust = 0.5))
+}
+
+PlotBasisCurves <- function(z, B, legend = FALSE, weighted_plot = FALSE) {
   df <- data.frame(x = rep(z, times = ncol(B)), y = c(B), element = rep(1:ncol(B), each = length(z)))
   
   ggplot(df, aes(x = x, y = y, color = factor(element))) +
@@ -9,8 +22,7 @@ PlotBasisCurves <- function(z, B, legend = FALSE) {
     xlab("z-values") +
     ylab("B(z)") +
     labs(color = "Basis Function") +
-    ggtitle(paste("Basis Functions of Degree", l)) +
-    # @ Hier noch anpassen, dass wenn man weighted BF plottet, im Titel "weighted" steht
+    ggtitle(ifelse(weighted_plot == FALSE, paste("Basis Functions of Degree", l),paste("Weighted Basis Functions of Degree", l))) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
 }
