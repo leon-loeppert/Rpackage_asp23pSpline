@@ -6,10 +6,11 @@ source("./Plot_Functions.R")
 source("./Helper_Functions.R")
 
 # Data simulation: ----
-data <- simulate_data2()
+data <- simulate_data()
 z <- data$x #or z <- seq(a, b, 0.05)
 #@ maybe visualize the data beforehand
 #@ different simulation data --> simulation study
+knots <- CreateKnots(a, b, m, equidistant = TRUE)
 PlotData(data)
 
 # Initialization: ----
@@ -42,5 +43,10 @@ PlotSpline(l,weighted_Z,z,data)
 
 # LMLS Package Optimierung der beta Koeffizienten ist ähnlich wie Optimierung der Lambda Koeffizienten
 # lambda schätzen nicht trivial bei GAMLSS
+# SImulationstudie: --> Daten die beser zum Vergleich sind.
 # Wie brignen wir das aktuelle Modell in ein location-scale model?
+
+#Ols für den ersten guess um das dann zu fitten
+#xß --> mu und sigma
+
 
