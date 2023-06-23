@@ -83,7 +83,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
 
 CreateWeightedBasis <- function(l,d,z,knots,Z,y) {
   
-  d <- m + l - 1
+  #d <- m + l - 1
   
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   
@@ -102,4 +102,28 @@ CreateWeightedBasis <- function(l,d,z,knots,Z,y) {
   return(weighted_Z)
   
   
+}
+
+
+CreatePenalizedBasis <- function(Z,y,k, lambda) {
+  
+  #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
+  
+  D <- dfm(k) #difference matrix of order k
+  
+  K <- t(D)%*%D #the k-th order penalty matrix K 
+  
+  #calculate the weights
+  penalty_estimator <- solve((t(Z)%*%Z) + (lambda * K))%*%t(Z)%*%y
+  
+  #weighted Z values
+  #z
+  penalty_Z <- matrix(nrow = nrow(Z), ncol = ncol(Z))
+  for (i in 1:length(penalty_estimator)) {
+    penalty_Z[,i] <- Z[,i]*penalty_estimator[i]
+  }
+  
+  return(penalty_Z)
+  
+   
 }

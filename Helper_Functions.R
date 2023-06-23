@@ -12,7 +12,6 @@ CreateKnots <- function(a, b, m, equidistant = TRUE) {
   return(knots)
 }
 
-
 ind <- function(z, m, knots, j){
   d <- m - 1
   if(j<m-1){
@@ -93,9 +92,7 @@ simulate_data2 <- function() {
 }
 
 generate_polynomial_data <- function() {
-    ###################### Create Testing Data #####################################
-    source("create_testing_data.r")
-    n <- 100
+    n <- 5000
     degree <- 3
     noise_sd <- 0.2
     number_knots <- 7
@@ -103,8 +100,6 @@ generate_polynomial_data <- function() {
     lower_boundary <- -5
     upper_boundary <- 5
     
-    data <- generate_polynomial_data(n, degree, noise_sd, lower_boundary, upper_boundary)
-    data
     
     
     # Generate x-values

@@ -6,8 +6,9 @@ source("./Plot_Functions.R")
 source("./Helper_Functions.R")
 
 # Data simulation: ----
-data <- simulate_data()
-z <- data$x #or z <- seq(a, b, 0.05)
+data <- simulate_data(222)
+z <- data$x #or 
+#z <- seq(a, 2, 0.05)
 #@ maybe visualize the data beforehand
 #@ different simulation data --> simulation study
 knots <- CreateKnots(a, b, m, equidistant = TRUE)

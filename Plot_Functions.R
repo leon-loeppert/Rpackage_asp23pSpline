@@ -4,7 +4,7 @@ PlotData <- function(data, legend = FALSE) {
 
   ggplot(data, aes(x = x, y = y)) +
     geom_point() +
-    geom_vline(xintercept = knots_vec, lty = 2, col = "blue", linewidth = 0.4) +
+    geom_vline(xintercept = knots_vec, lty = 2, col = "blue", linewidth = 0.4, alpha = 0.3) +
     xlab("z-values") +
     ylab("B(z)") +
     #labs(color = "Basis Function") +
@@ -13,7 +13,7 @@ PlotData <- function(data, legend = FALSE) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-PlotBasisCurves <- function(z, B, legend = FALSE, weighted_plot = FALSE) {
+PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
   df <- data.frame(x = rep(z, times = ncol(B)), y = c(B), element = rep(1:ncol(B), each = length(z)))
   
   ggplot(df, aes(x = x, y = y, color = factor(element))) +
@@ -22,17 +22,23 @@ PlotBasisCurves <- function(z, B, legend = FALSE, weighted_plot = FALSE) {
     xlab("z-values") +
     ylab("B(z)") +
     labs(color = "Basis Function") +
-    ggtitle(ifelse(weighted_plot == FALSE, paste("Basis Functions of Degree", l),paste("Weighted Basis Functions of Degree", l))) +
+    ggtitle(ifelse(type_plot == "normal", 
+                   paste("Basis Functions of Degree", l, "and", m, "knots"),
+                   ifelse(type_plot == "weighted", 
+                          paste("Weighted Basis Functions of Degree", l, "and", m, "knots"),
+                          paste("Penalized Basis Functions of Degree", l, "and", m, "knots")))) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-PlotSpline <- function(l,weighted_Z,z,dat) {
+PlotSpline <- function(l,m,weighted_Z,z,dat, lambda, penalized = FALSE) {
   
   #calculate the function
   f <- apply(weighted_Z, 1, sum)
   
-  title_string <- paste0("Spline of degree: ",l," for simulated data")
+  #title
+  titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", lambda, "as penalty parameter"),
+                    paste("B-Spline of Degree", l, "and", m, "knots"))
   
   #plot
   plot_spline <- data.frame(x = z, y = f)
@@ -41,7 +47,7 @@ PlotSpline <- function(l,weighted_Z,z,dat) {
     xlab("z-values") +
     ylab("B(z)") +
     labs(color = "Basis Function") +
-    ggtitle(paste("Spline of Degree", l)) +
+    ggtitle(titles) +
     geom_line(colour = "red", linewidth = 1.2) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5)) +
@@ -49,3 +55,39 @@ PlotSpline <- function(l,weighted_Z,z,dat) {
   
   return(plt1)
 }
+
+PlotSplinePenalty <- function(l,weighted_Z,penalty_Z,z,lambda,dat) {
+  
+  #calculate the function
+  f <- apply(weighted_Z, 1, sum)
+  f_2 <- apply(penalty_Z, 1, sum)
+  
+  
+  #data for the plot
+  plot_spline <- data.frame(x = z, y = f)
+  plot_penalized <- data.frame(x = z, y = f_2)
+  
+  #plot
+  plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
+    xlab("z-values") +
+    ylab("B(z)") +
+    labs(subtitle = "B-Spline (blue) and P-Spline (red)") +
+    theme(plot.subtitle = element_markdown())+
+    labs(color = "Basis Function") +
+    ggtitle(paste("B-Spline of Degree", l, "and P-Spline with penalty parameter",lambda)) +
+    geom_line(colour = "dodgerblue2", linewidth = 1.2, alpha = 0.92) +
+    geom_line(data = plot_penalized, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
+    theme_minimal() +
+    theme(plot.title = element_text(hjust = 0.5),
+          plot.subtitle = element_text(hjust = 0.5)) +
+    geom_point(data = dat, aes(x = x, y = y)) +
+    theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) +
+    annotate("text", x=3, y=-0.5, label= "B-Spline", colour = "dodgerblue2", size = 5) +
+    annotate("text", x=13.75, y=0, label= "P-Spline", colour = "red", size = 5)
+  
+  plt1
+  
+  return(plt1)
+}
+
+
