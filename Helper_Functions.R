@@ -4,6 +4,11 @@ CreateKnots <- function(a, b, m, equidistant = TRUE) {
   for(j in 1:m){
     knots[j] <- a + (j-1)*h 
   }
+  
+  #left_outer <- seq(from = a -h * l, by = h,length.out = l)
+  #right_outer<- seq(from = b +h, by = h, length.out = l)
+  #knots <- c(left_outer, knots, right_outer)  
+
   return(knots)
 }
 
@@ -61,7 +66,7 @@ simulate_data <- function(seed) {
 }
 
 simulate_data2 <- function() {
-  set.seed(1996)
+  #set.seed(1996)
   x1 <- sample(seq(0, 4.9, 0.01), size = 650, replace = T)
   x2 <- sample(seq(5, 14.9, 0.01), size = 350, replace = T)
   x3 <- sample(seq(15, 24, 0.01), size = 600, replace = T)
@@ -85,4 +90,30 @@ simulate_data2 <- function() {
   dat <- data.frame(x=dat$x, y=dat$y)
   dat <- dat[order(dat$x), ]
   return(dat)
+}
+
+generate_polynomial_data <- function() {
+    ###################### Create Testing Data #####################################
+    source("create_testing_data.r")
+    n <- 100
+    degree <- 3
+    noise_sd <- 0.2
+    number_knots <- 7
+    
+    lower_boundary <- -5
+    upper_boundary <- 5
+    
+    data <- generate_polynomial_data(n, degree, noise_sd, lower_boundary, upper_boundary)
+    data
+    
+    
+    # Generate x-values
+    x <- seq(lower_boundary, upper_boundary, length.out = n)
+    
+    # Generate y-values based on a higher degree polynomial function with noise
+    predictors_vector <- runif(degree, min = 1, max = 6)
+    y <- poly(x, degree) %*% predictors_vector + rnorm(n, mean = 0, sd = noise_sd)
+    
+    data <- data.frame(x, y)
+    return(data)
 }
