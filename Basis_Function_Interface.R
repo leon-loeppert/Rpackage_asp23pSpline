@@ -7,11 +7,12 @@ source("./Helper_Functions.R")
 
 # Data simulation: ----
 data <- simulate_data(222)
+#data <- generate_polynomial_data()
 z <- data$x #or 
 #z <- seq(a, 2, 0.05)
 #@ maybe visualize the data beforehand
 #@ different simulation data --> simulation study
-knots <- CreateKnots(a, b, m, equidistant = TRUE)
+#knots <- CreateKnots(a, b, m, equidistant = TRUE)
 PlotData(data)
 
 # Initialization: ----
@@ -20,8 +21,9 @@ b <- max(z) # right border; recommended to set max(z)
 #@ Die Korrektur der Grenzen auf min und max funktioniert nur innerhalb der Create Funktion nicht aber außerhalb
 #@ Was meinst du damit?
 #@ in CreateBasis hast du den Fall abgefangen, wenn a > min(z), dann hast du in der CreateBasis a = min(z) gesetzt (gleiches für b) außerhalb von CreateBasis ist a> min(z) aber immernoch
-m <- 10 # number of knots 
-l <- 3 # degree of the Basis Functions
+m <- 30 # number of knots 
+l <- 8 # degree of the Basis Functions
+d <- m + l - 1
 knots <- CreateKnots(a, b, m, equidistant = TRUE)
 
 # Create basis matrix: ----
@@ -29,20 +31,37 @@ Z <- CreateBasis(z, a, b, m, l)
 View(Z)
 
 # Visualization of basis matrix: ----
-PlotBasisCurves(z, Z, legend = FALSE)
+PlotBasisCurves(z, Z, m, legend = FALSE, "normal")
 
+#----------------------
 # Create weighted basis matrix : ----
 weighted_Z <- CreateWeightedBasis(l,d,z,knots,Z,data$y)
 
 # Vizualization of weighted basis matrix: ----
-PlotBasisCurves(z,weighted_Z, legend = FALSE, weighted_plot = TRUE)
+PlotBasisCurves(z,weighted_Z, m, legend = FALSE, "weighted")
 
+#----------------------
 # Visualization of splines: ----
-PlotSpline(l,weighted_Z,z,data)
+lambda <- 0
+PlotSpline(l,m,weighted_Z,z,data, lambda, penalized = FALSE)
 
-#############################
+#----------------------
+# Create weighted basis matrix : ----
+lambda <- 8
+penalty_Z <- CreatePenalizedBasis(Z, data$y,d, lambda)
 
-# LMLS Package Optimierung der beta Koeffizienten ist ähnlich wie Optimierung der Lambda Koeffizienten
+# Vizualization of penalized basis matrix: ----
+PlotBasisCurves(z,penalty_Z, m, legend = FALSE, "penalized")
+
+# Visualization of penalized spline: ----
+PlotSpline(l,m,penalty_Z,z,data, lambda, penalized = TRUE)
+
+# Visualization of penalized and not-penalized spline: ----
+PlotSplinePenalty(l,weighted_Z,penalty_Z,z,lambda,data)
+
+#----------------------
+
+# Package Optimierung der beta Koeffizienten ist ähnlich wie Optimierung der Lambda Koeffizienten
 # lambda schätzen nicht trivial bei GAMLSS
 # SImulationstudie: --> Daten die beser zum Vergleich sind.
 # Wie brignen wir das aktuelle Modell in ein location-scale model?
