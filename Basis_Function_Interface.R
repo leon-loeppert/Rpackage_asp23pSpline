@@ -47,14 +47,19 @@ PlotSpline(l,m,weighted_Z,z,data, lambda, penalized = FALSE)
 
 #----------------------
 # Create weighted basis matrix : ----
-lambda <- 8
+lambda <- 20
 penalty_Z <- CreatePenalizedBasis(Z, data$y,d, lambda)
 
 # Vizualization of penalized basis matrix: ----
 PlotBasisCurves(z,penalty_Z, m, legend = FALSE, "penalized")
 
-# Visualization of penalized spline: ----
-PlotSpline(l,m,penalty_Z,z,data, lambda, penalized = TRUE)
+# Visualization of penalized spline: -----
+plot_weighted <- PlotSpline(l,m,weighted_Z ,z,data, lambda, penalized = F)
+plot_penalized <- PlotSpline(l,m,penalty_Z,z,data, lambda, penalized = TRUE)
+plot_penalized
+
+ggarrange(plot_weighted,plot_penalized, ncol = 2, nrow = 1)
+
 
 # Visualization of penalized and not-penalized spline: ----
 PlotSplinePenalty(l,weighted_Z,penalty_Z,z,lambda,data)
