@@ -24,10 +24,9 @@ knots <- CreateKnots(a, b, m, equidistant = TRUE)
 Z <- CreateBasis(z, a, b, m, l)
 weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
 
-#@ was ist hier eigentlich Z_q und gamma_q
-#das sind verschiedene Matrizen oder?
-
 #----------------------
+
+#@lässt sich durch unsere Daten berechnen
 
 sigma_calculation <- function(list_comps_sigma,Q) {
   
@@ -50,6 +49,8 @@ sigma_calculation(list_comps_sigma,length(list_comps_sigma)/2)
 
 #----------------------
 
+#@ wo kommt das ß her?
+
 mu_calculation <- function(list_comps_mu,Q) {
   
   summe <- 0
@@ -68,6 +69,48 @@ mu_calculation(list_comps_mu,length(list_comps_mu)/2)
 
 #@ was ist hier beta?
 #----------------------
+#iterative weights 
+
+w <- u^2
+
+#----------------------
+#iterative working variable
+
+z <-  mu + u^(-1)
+
+#---
+
+W <- diag(w)
+
+#----------------------
+#beta hat calculation
+#(24 in Annas Hausarbeit)
+#(25)
+
+beta_hat_calculation <- function(Z,W,K,Q,z) {
+  
+    
+    e <- z - mu_calculation(list(Z,beta),Q)
+    
+    beta_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
+  
+    return(beta_hat)
+}
+
+#----------------------
+#mu recalculate
+
+mu_new <- Z%*%beta_hat_calculation(Z,W,K,Q,z)
+
+#----------------------
+#check if the global deviance has converged
+
+-2*l(mu, sigma) = -2*l(mu_new,sigma)
+
+#----------------------
+#############################
+
+
 
 
 #mu_hat und sigma_hat have to be initialised by OLS
@@ -84,22 +127,7 @@ mu_calculation(list_comps_mu,length(list_comps_mu)/2)
 
 #--> beta_hat --> updated via Penalised Weighted Least Squares (PWLS)
 
-Q <- 1
 
-#?? 
-beta_hat_calculation <- function(Z,W,K,Q,z) {
-  
-  
-    
-  for (i in T) {
-    
-    e <- z - mu_calculation(list(Z,beta),Q)
-      
-    (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
-  }
-  
-  
-}
 
 #beta_hat = (solve(t(Z)%*%W_mu%*%Z + lambda_mu%*%K_mu))%*%t(Z)%*%W_mu%*%e_mu
 
