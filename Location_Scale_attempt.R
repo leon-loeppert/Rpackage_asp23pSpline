@@ -40,13 +40,6 @@ sigma_calculation <- function(list_comps_sigma,Q) {
   return(return_sigma)
 }
 
-list_comps_sigma <- list(Z,weights)
-
-#dim(list_comps_sigma[[1]])
-#dim(list_comps_sigma[[2]])
-
-sigma_calculation(list_comps_sigma,length(list_comps_sigma)/2)
-
 #----------------------
 
 #@ wo kommt das ß her?
@@ -63,27 +56,14 @@ mu_calculation <- function(list_comps_mu,Q) {
   return(return_mu)
 }
 
-list_comps_mu <- list(Z,beta)
-
-mu_calculation(list_comps_mu,length(list_comps_mu)/2)
 
 #@ was ist hier beta?
 #----------------------
-#iterative weights 
 
-w <- u^2
-
-#----------------------
-#iterative working variable
-
-z <-  mu + u^(-1)
-
-#---
-
-W <- diag(w)
 
 #----------------------
 #beta hat calculation
+#PWLS (penalised Weighted Least Squares)
 #(24 in Annas Hausarbeit)
 #(25)
 
@@ -98,16 +78,70 @@ beta_hat_calculation <- function(Z,W,K,Q,z) {
 }
 
 #----------------------
+
+
+#yellow part --> ß and mu
+
+
+mu_optimization <- function() {
+  
+#initial calculate mu
+list_comps_mu <- list(Z,beta)
+mu <- mu_calculation(list_comps_mu,length(list_comps_mu)/2)
+  
+#initial calculate sigma
+list_comps_sigma <- list(Z,weights)
+sigma_calculation(list_comps_sigma,length(list_comps_sigma)/2)
+
+while (i < max_iterations && converged = FALSE) {
+  
+
+
+#iterative weights 
+w <- u^2
+
+#iterative working variable
+z <-  mu + u^(-1)
+
+#weighted matrix
+W <- diag(w)
+
+#smoothing parameter
+lambda <- penalised_value
+
+#number of covariates
+Q <- 1
+
+#difference matrix of order d
+D <- dfm(d) 
+
+#penalty matrix K 
+K <- t(D)%*%D 
+
+#calculate beta_hat using PWLS 
+beta_hat <- beta_hat_calculation(Z,W,K,Q,z)
+
 #mu recalculate
+mu_new <- Z%*%beta_hat
 
-mu_new <- Z%*%beta_hat_calculation(Z,W,K,Q,z)
-
-#----------------------
 #check if the global deviance has converged
+if(-2*l(mu, sigma) == -2*l(mu_new,sigma){
+  converged <- TRUE
+  mu <- mu_new
+} else {
+  converged <- FALSE
+  mu <- mu_new
+}
 
--2*l(mu, sigma) = -2*l(mu_new,sigma)
+i <- i + 1
 
-#----------------------
+}
+  
+  return(mu)
+  
+}
+
+
 #############################
 
 
