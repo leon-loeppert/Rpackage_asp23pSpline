@@ -60,6 +60,26 @@ mu_calculation <- function(list_comps_mu,Q) {
 #@ was ist hier beta?
 #----------------------
 
+log_likelihood <- function(n,sigma,y,mu) {
+  first_part <- -(n/2)*log(2*pi)
+  sum_first_part <- 0
+  sum_second_part <- 0
+  
+  for ( i in n) {
+    sum_first_part <- sum_first_part + log(sigma[i]-(1/2))
+  }
+  
+  for ( i in n) {
+    sum_second_part <- sum_second_part + ((y[i]-mu[i])/(simga[i]))
+  }
+  
+  return(first_part - sum_first_part - sum_second_part)
+  
+}
+
+derive_log_likelihood_for_mu <- function() {
+  #derive log_likelihood
+}
 
 #----------------------
 #beta hat calculation
@@ -69,8 +89,10 @@ mu_calculation <- function(list_comps_mu,Q) {
 
 beta_hat_calculation <- function(Z,W,K,Q,z) {
   
-    
-    e <- z - mu_calculation(list(Z,beta),Q)
+#@hier noch nicht ganz koreekt, weil noch kodiert werden muss, welche 
+#Covariate eigentlich angeschaut werden muss und dann fliegt das aus der Summe raus
+#(25)
+    e <- z - mu_calculation(list(Z,beta),Q, for_e = TRUE)
     
     beta_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
   
@@ -83,11 +105,13 @@ beta_hat_calculation <- function(Z,W,K,Q,z) {
 #yellow part --> ß and mu
 
 
-mu_optimization <- function() {
-  
+mu_optimization <- function(Z,beta,weights, max_iterations) {
+
+converged <- FALSE  
+
 #initial calculate mu
 list_comps_mu <- list(Z,beta)
-mu <- mu_calculation(list_comps_mu,length(list_comps_mu)/2)
+mu <- mu_calculation(list_comps_mu,length(list_comps_mu)/2, for_e = FALSE)
   
 #initial calculate sigma
 list_comps_sigma <- list(Z,weights)
@@ -95,7 +119,8 @@ sigma_calculation(list_comps_sigma,length(list_comps_sigma)/2)
 
 while (i < max_iterations && converged = FALSE) {
   
-
+#score function
+u <- derive_log_likelihood_for_mu()
 
 #iterative weights 
 w <- u^2
@@ -125,7 +150,8 @@ beta_hat <- beta_hat_calculation(Z,W,K,Q,z)
 mu_new <- Z%*%beta_hat
 
 #check if the global deviance has converged
-if(-2*l(mu, sigma) == -2*l(mu_new,sigma){
+n <- length(mu_new) #or data$y
+if(-2*log_likelihood(n,mu, sigma) == -2*log_likelihood(n,mu_new,sigma){
   converged <- TRUE
   mu <- mu_new
 } else {
