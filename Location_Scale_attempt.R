@@ -7,44 +7,19 @@ source("./Plot_Functions.R")
 # Source HelperFunctions : ----
 source("./Helper_Functions.R")
 
-
-data <- simulate_data(222)
-z <- data$x 
-y <- data$y
-PlotData(data)
-
-# Initialization: ----
-a <- min(z) # left border; recommended to set min(z)
-b <- max(z) # right border; recommended to set max(z)
-m <- 30 # number of knots 
-l <- 8 # degree of the Basis Functions
-d <- m + l - 1
-knots <- CreateKnots(a, b, m, equidistant = TRUE)
-
-Z <- CreateBasis(z, a, b, m, l)
-weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
-
 #----------------------
+#derive log likelihood
 
-log_likelihood <- function(n,sigma,y,mu) {
-  first_part <- -(n/2)*log(2*pi)
-  sum_first_part <- 0
-  sum_second_part <- 0
+derive_log_likelihood_for_mu <- function(y,mu,sigma) {
   
-  for ( i in n) {
-    sum_first_part <- sum_first_part + log(sigma[i]-(1/2))
-  }
-  
-  for ( i in n) {
-    sum_second_part <- sum_second_part + ((y[i]-mu[i])/(simga[i]))
-  }
-  
-  return(first_part - sum_first_part - sum_second_part)
-  
+  res <- (y - mu)/(sigma^2)
+  return(res)
 }
 
-derive_log_likelihood_for_mu <- function() {
-  #derive log_likelihood
+derive_log_likelihood_for_sigma <- function(y,mu,sigma) {
+  
+  res <- ((y - mu)^2-sigma^2)/(sigma^2)
+  return(res)
 }
 
 #----------------------
@@ -52,9 +27,6 @@ derive_log_likelihood_for_mu <- function() {
 
 beta_hat_calculation <- function(Z,W,K,y,z,beta) {
   
-#@hier noch nicht ganz koreekt, weil noch kodiert werden muss, welche 
-#Covariate eigentlich angeschaut werden muss und dann fliegt das aus der Summe raus
-#(25)
     e <- z - Z%*%beta
     
     beta_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
@@ -63,11 +35,23 @@ beta_hat_calculation <- function(Z,W,K,y,z,beta) {
 }
 
 #----------------------
+#gamma hat calculation
 
+gamma_hat_calculation <- function(Z,W,K,z,beta,lambda) {
+  
+  e <- z - Z%*%beta
+  
+  gamma_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
+  
+  return(gamma_hat)
+}
 
-#yellow part --> ß and mu
+#############################
+#############################
 
-mu_optimization <- function(Z,beta,weights, max_iterations) {
+#yellow part --> mu
+
+mu_optimization <- function(Z,weights, max_iterations,penalised_value) {
 
 converged <- FALSE  
 
@@ -80,12 +64,12 @@ mu <- Z%*%beta
 #initial calculate sigma
 sigma <- exp(Z%*%weights)
 
-while (i < max_iterations && converged = FALSE) {
+while (i < max_iterations && converged == FALSE) {
   
 #score function
 #@ derive the log likelihood und einsetzten jedes mal
   
-u <- derive_log_likelihood_for_mu()
+u <- derive_log_likelihood_for_mu(y,mu,sigma)
 
 #iterative weights 
 w <- u^2
@@ -94,7 +78,7 @@ w <- u^2
 z <-  mu + u^(-1)
 
 #weighted matrix
-W <- diag(w)
+W <- diag(c(w))
 
 #smoothing parameter
 lambda <- penalised_value
@@ -109,7 +93,7 @@ D <- dfm(d)
 K <- t(D)%*%D 
 
 #calculate beta_hat using PWLS 
-beta_hat <- beta_hat_calculation(Z,W,K,y,z)
+beta_hat <- beta_hat_calculation(Z,W,K,y,z,beta)
 
 #mu recalculate
 mu_new <- Z%*%beta_hat
@@ -118,11 +102,11 @@ mu_new <- Z%*%beta_hat
 n <- length(mu_new) #or data$y
 if((-2)*log_likelihood(n,mu, sigma) == -2*log_likelihood(n,mu_new,sigma)){
   converged <- TRUE
-  mu <- mu_new
 } else {
   converged <- FALSE
-  mu <- mu_new
 }
+
+mu <- mu_new
 
 i <- i + 1
 
@@ -132,21 +116,9 @@ i <- i + 1
   
 }
 
+#----------------------
 
-#############################
-
-
-gamma_hat_calculation <- function(Z,W,K,Q,z,beta) {
-  
-  #@hier noch nicht ganz koreekt, weil noch kodiert werden muss, welche 
-  #Covariate eigentlich angeschaut werden muss und dann fliegt das aus der Summe raus
-  #(25)
-  e <- z - Z%*%beta
-  
-  gamma_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
-  
-  return(gamma_hat)
-}
+#blue part --> sigma
 
 sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
   
@@ -161,7 +133,8 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
   while (i < max_iterations && converged = FALSE) {
     
     #score function
-    u <- derive_log_likelihood_for_sigma()
+    #@ ableiten nach sigma appendix
+    u <- derive_log_likelihood_for_sigma(y,mu_res,sigma)
     
     #iterative weights 
     w <- u^2
@@ -185,7 +158,7 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
     K <- t(D)%*%D 
     
     #calculate beta_hat using PWLS 
-    gamma_hat <- gamma_hat_calculation(Z,W,K,Q,z)
+    gamma_hat <- gamma_hat_calculation(Z,W,K,z,beta,lambda)
     
     #mu recalculate
     sigma_new <- exp(Z%*%gamma_hat)
@@ -194,11 +167,11 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
     n <- length(sigma_new) #or data$y
     if((-2)*log_likelihood(n,mu_res, sigma) == -2*log_likelihood(n,mu_res,sigma_new)){
       converged <- TRUE
-      sigma <- sigma_new
     } else {
       converged <- FALSE
-      sigma <- sigma_new
     }
+    
+    sigma <- sigma_new
     
     i <- i + 1
     
@@ -208,7 +181,41 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
   
 }
 
+#############################
 
+
+data <- simulate_data(222)
+z <- data$x 
+y <- data$y
+PlotData(data)
+
+# Initialization: ----
+a <- min(z) # left border; recommended to set min(z)
+b <- max(z) # right border; recommended to set max(z)
+m <- 5 # number of knots 
+l <- 3 # degree of the Basis Functions
+d <- m + l - 1
+knots <- CreateKnots(a, b, m, equidistant = TRUE)
+
+Z <- CreateBasis(z, a, b, m, l)
+weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
+
+max_iterations <- 50
+
+penalised_value <- 3
+
+#----------------------
+
+
+
+mu_res <- mu_optimization(Z,weights,max_iterations,penalised_value)
+
+
+
+
+
+
+#############################
 
 
 #mu_hat und sigma_hat have to be initialised by OLS

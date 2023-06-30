@@ -1,3 +1,5 @@
+library(extRC)
+
 CreateKnots <- function(a, b, m, equidistant = TRUE) {
   h <- (b-a)/(m-1)
   knots <- c()
