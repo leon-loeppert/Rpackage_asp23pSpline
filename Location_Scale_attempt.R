@@ -106,6 +106,8 @@ sigma <- sigma_calculation(Z,weights)
 while (i < max_iterations && converged = FALSE) {
   
 #score function
+#@ derive the log likelihood und einsetzten jedes mal
+  
 u <- derive_log_likelihood_for_mu()
 
 #iterative weights 

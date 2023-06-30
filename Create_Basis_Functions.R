@@ -104,6 +104,7 @@ CreateWeightedBasis <- function(l,d,z,knots,Z,y) {
   
 }
 
+# Implementation of penalized basis functions: ----
 
 CreatePenalizedBasis <- function(Z,y,k, lambda) {
   
