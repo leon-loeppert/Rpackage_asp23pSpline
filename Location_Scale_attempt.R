@@ -8,6 +8,14 @@ source("./Plot_Functions.R")
 source("./Helper_Functions.R")
 
 #----------------------
+#log likelihood
+
+log_likelihood <- function(y,mu,sigma) {
+    n <- length(y)
+    loss <- -n/2 * log(2*pi) - sum(log(sigma)) - 1/2 * sum(((y - mu) / sigma)^2)
+    return(loss)
+}
+
 #derive log likelihood
 
 derive_log_likelihood_for_mu <- function(y,mu,sigma) {
@@ -24,38 +32,30 @@ derive_log_likelihood_for_sigma <- function(y,mu,sigma) {
 
 #----------------------
 #beta hat calculation
+#gamma
+
+#coefficients
 
 beta_hat_calculation <- function(Z,W,K,y,z,beta) {
   
-    e <- z - Z%*%beta
+    e <- z #- Z%*%beta
     
-    beta_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
+    beta_hat <- (solve(t(Z)%*%W%*%Z + lambda*K))%*%t(Z)%*%W%*%e
   
     return(beta_hat)
 }
 
-#----------------------
-#gamma hat calculation
-
-gamma_hat_calculation <- function(Z,W,K,z,beta,lambda) {
-  
-  e <- z - Z%*%beta
-  
-  gamma_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
-  
-  return(gamma_hat)
-}
 
 #############################
 #############################
 
 #yellow part --> mu
 
-mu_optimization <- function(Z,weights, max_iterations,penalised_value) {
+mu_optimization <- function(Z,weights, y, max_iterations,penalised_value) {
 
 converged <- FALSE  
 
-#initial calculate beta 
+#initial calculate beta (OLS)
 beta <- solve(t(Z)%*%Z)%*%t(Z)%*%y
 
 #initial calculate mu
@@ -67,8 +67,6 @@ sigma <- exp(Z%*%weights)
 while (i < max_iterations && converged == FALSE) {
   
 #score function
-#@ derive the log likelihood und einsetzten jedes mal
-  
 u <- derive_log_likelihood_for_mu(y,mu,sigma)
 
 #iterative weights 
@@ -93,14 +91,14 @@ D <- dfm(d)
 K <- t(D)%*%D 
 
 #calculate beta_hat using PWLS 
-beta_hat <- beta_hat_calculation(Z,W,K,y,z,beta)
+beta <- beta_hat_calculation(Z,W,K,y,z,beta)
 
 #mu recalculate
-mu_new <- Z%*%beta_hat
+mu_new <- Z%*%beta
 
 #check if the global deviance has converged
 n <- length(mu_new) #or data$y
-if((-2)*log_likelihood(n,mu, sigma) == -2*log_likelihood(n,mu_new,sigma)){
+if((-2)*log_likelihood(y,mu, sigma) == -2*log_likelihood(y,mu_new,sigma)){
   converged <- TRUE
 } else {
   converged <- FALSE
@@ -120,20 +118,19 @@ i <- i + 1
 
 #blue part --> sigma
 
-sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
+sigma_optimization <- function(Z,beta,weights, y, max_iterations,penalized_value,mu_res) {
   
   converged <- FALSE  
   
   #mu from the calculations before
-  mu_res
+  #mu_res
   
   #initial calculate sigma
   sigma <- exp(Z%*%weights)
   
-  while (i < max_iterations && converged = FALSE) {
+  while (i < max_iterations && converged == FALSE) {
     
     #score function
-    #@ ableiten nach sigma appendix
     u <- derive_log_likelihood_for_sigma(y,mu_res,sigma)
     
     #iterative weights 
@@ -143,7 +140,7 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
     z <-  log(sigma) + u^(-1)
     
     #weighted matrix
-    W <- diag(w)
+    W <- diag(c(w))
     
     #smoothing parameter
     lambda <- penalised_value
@@ -158,14 +155,13 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
     K <- t(D)%*%D 
     
     #calculate beta_hat using PWLS 
-    gamma_hat <- gamma_hat_calculation(Z,W,K,z,beta,lambda)
+    gamma_hat <- beta_hat_calculation(Z,W,K,y,z,beta)
     
     #mu recalculate
     sigma_new <- exp(Z%*%gamma_hat)
     
     #check if the global deviance has converged
-    n <- length(sigma_new) #or data$y
-    if((-2)*log_likelihood(n,mu_res, sigma) == -2*log_likelihood(n,mu_res,sigma_new)){
+    if((-2)*log_likelihood(y,mu_res, sigma) == -2*log_likelihood(y,mu_res,sigma_new)){
       converged <- TRUE
     } else {
       converged <- FALSE
@@ -177,7 +173,7 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
     
   }
   
-  return(mu)
+  return(sigma)
   
 }
 
@@ -192,8 +188,8 @@ PlotData(data)
 # Initialization: ----
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
-m <- 5 # number of knots 
-l <- 3 # degree of the Basis Functions
+m <- 10 # number of knots 
+l <- 6 # degree of the Basis Functions
 d <- m + l - 1
 knots <- CreateKnots(a, b, m, equidistant = TRUE)
 
@@ -208,11 +204,38 @@ penalised_value <- 3
 
 
 
-mu_res <- mu_optimization(Z,weights,max_iterations,penalised_value)
+mu_res <- mu_optimization(Z,weights, y, max_iterations,penalised_value)
 
+mu_data <- data.frame(x = data$x, y = mu_res)
 
+ggplot(data = data, aes(x = x, y = y)) +
+  geom_point() +
+  xlab("index") +
+  ylab("mu value") +
+  #labs(color = "Basis Function") +
+  ggtitle(paste("Data to approximate by splines")) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewidth = 1.2)
 
+sigma_res <- sigma_optimization(Z,beta,weights, y, max_iterations,penalized_value,mu_res)
 
+conf_data <- data.frame(x = c(data$x,rev(data$x)), y = c(mu_res-1.96*sigma_res,rev(mu_res+1.96*sigma_res)))
+
+plot(conf_data)
+plot(sigma_res)
+
+ggplot(data = data, aes(x = x, y = y)) +
+  geom_point() +
+  xlab("index") +
+  ylab("mu value") +
+  #labs(color = "Basis Function") +
+  ggtitle(paste("Data to approximate by splines")) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
+  geom_polygon(data = conf_data, aes(x = x, y = y), fill = "lightblue",alpha=0.3) 
+#@line type dotted upper interval and lower geom_line()
 
 
 #############################
