@@ -233,7 +233,7 @@ ggplot(data = data, aes(x = x, y = y)) +
   ggtitle(paste("Data to approximate by splines")) +
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5)) +
-  geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
+  geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewid th = 1.2) +
   geom_polygon(data = conf_data, aes(x = x, y = y), fill = "lightblue",alpha=0.3) 
 #@line type dotted upper interval and lower geom_line()
 
