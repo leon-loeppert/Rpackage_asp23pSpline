@@ -198,7 +198,7 @@ weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
 
 max_iterations <- 50
 
-penalised_value <- 3
+penalised_value <- 20
 
 #----------------------
 
