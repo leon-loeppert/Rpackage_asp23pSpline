@@ -26,32 +26,6 @@ weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
 
 #----------------------
 
-#(inital) sigma
-
-sigma_calculation <- function(Z, weights) {
-  
-  return_sigma <- exp(Z%*%weights)
-  
-  return(return_sigma)
-}
-
-#----------------------
-
-
-#(initalize) mu
-
-mu_calculation <- function(Z,y) {
-  beta <- solve(t(Z)%*%Z)%*%t(Z)%*%y
-  
-  return_mu <- Z%*%beta
-  
-  return(return_mu)
-}
-
-
-#@ was ist hier beta?
-#----------------------
-
 log_likelihood <- function(n,sigma,y,mu) {
   first_part <- -(n/2)*log(2*pi)
   sum_first_part <- 0
@@ -76,12 +50,12 @@ derive_log_likelihood_for_mu <- function() {
 #----------------------
 #beta hat calculation
 
-beta_hat_calculation <- function(Z,W,K,Q,z) {
+beta_hat_calculation <- function(Z,W,K,y,z,beta) {
   
 #@hier noch nicht ganz koreekt, weil noch kodiert werden muss, welche 
 #Covariate eigentlich angeschaut werden muss und dann fliegt das aus der Summe raus
 #(25)
-    e <- z - mu_calculation(list(Z,beta),Q, for_e = TRUE)
+    e <- z - Z%*%beta
     
     beta_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
   
@@ -97,11 +71,14 @@ mu_optimization <- function(Z,beta,weights, max_iterations) {
 
 converged <- FALSE  
 
+#initial calculate beta 
+beta <- solve(t(Z)%*%Z)%*%t(Z)%*%y
+
 #initial calculate mu
-mu <- mu_calculation(Z,y)
+mu <- Z%*%beta
   
 #initial calculate sigma
-sigma <- sigma_calculation(Z,weights)
+sigma <- exp(Z%*%weights)
 
 while (i < max_iterations && converged = FALSE) {
   
@@ -132,7 +109,7 @@ D <- dfm(d)
 K <- t(D)%*%D 
 
 #calculate beta_hat using PWLS 
-beta_hat <- beta_hat_calculation(Z,W,K,Q,z)
+beta_hat <- beta_hat_calculation(Z,W,K,y,z)
 
 #mu recalculate
 mu_new <- Z%*%beta_hat
@@ -159,12 +136,12 @@ i <- i + 1
 #############################
 
 
-gamma_hat_calculation <- function(Z,W,K,Q,z) {
+gamma_hat_calculation <- function(Z,W,K,Q,z,beta) {
   
   #@hier noch nicht ganz koreekt, weil noch kodiert werden muss, welche 
   #Covariate eigentlich angeschaut werden muss und dann fliegt das aus der Summe raus
   #(25)
-  e <- z - mu_calculation(list(Z,beta),Q, for_e = TRUE)
+  e <- z - Z%*%beta
   
   gamma_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
   
@@ -179,8 +156,7 @@ sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
   mu_res
   
   #initial calculate sigma
-  list_comps_sigma <- list(Z,weights)
-  sigma_calculation(list_comps_sigma,length(list_comps_sigma)/2)
+  sigma <- exp(Z%*%weights)
   
   while (i < max_iterations && converged = FALSE) {
     
