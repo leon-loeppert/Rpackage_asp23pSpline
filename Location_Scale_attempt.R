@@ -26,33 +26,25 @@ weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
 
 #----------------------
 
-#@lässt sich durch unsere Daten berechnen
+#(inital) sigma
 
-sigma_calculation <- function(list_comps_sigma,Q) {
+sigma_calculation <- function(Z, weights) {
   
-  summe <- 0
+  return_sigma <- exp(Z%*%weights)
   
-  for(q in Q) {
-    summe <- summe + list_comps_sigma[[q]]%*%list_comps_sigma[[q+Q]]
-  }
-  
-  return_sigma <- exp(summe)
   return(return_sigma)
 }
 
 #----------------------
 
-#@ wo kommt das ß her?
 
-mu_calculation <- function(list_comps_mu,Q) {
+#(initalize) mu
+
+mu_calculation <- function(Z,y) {
+  beta <- solve(t(Z)%*%Z)%*%t(Z)%*%y
   
-  summe <- 0
+  return_mu <- Z%*%beta
   
-  for(q in Q) {
-    summe <- summe + list_comps_mu[[q]]%*%list_comps_mu[[q+Q]]
-  }
-  
-  return_mu <- summe
   return(return_mu)
 }
 
@@ -83,9 +75,6 @@ derive_log_likelihood_for_mu <- function() {
 
 #----------------------
 #beta hat calculation
-#PWLS (penalised Weighted Least Squares)
-#(24 in Annas Hausarbeit)
-#(25)
 
 beta_hat_calculation <- function(Z,W,K,Q,z) {
   
@@ -104,18 +93,15 @@ beta_hat_calculation <- function(Z,W,K,Q,z) {
 
 #yellow part --> ß and mu
 
-
 mu_optimization <- function(Z,beta,weights, max_iterations) {
 
 converged <- FALSE  
 
 #initial calculate mu
-list_comps_mu <- list(Z,beta)
-mu <- mu_calculation(list_comps_mu,length(list_comps_mu)/2, for_e = FALSE)
+mu <- mu_calculation(Z,y)
   
 #initial calculate sigma
-list_comps_sigma <- list(Z,weights)
-sigma_calculation(list_comps_sigma,length(list_comps_sigma)/2)
+sigma <- sigma_calculation(Z,weights)
 
 while (i < max_iterations && converged = FALSE) {
   
@@ -151,7 +137,7 @@ mu_new <- Z%*%beta_hat
 
 #check if the global deviance has converged
 n <- length(mu_new) #or data$y
-if(-2*log_likelihood(n,mu, sigma) == -2*log_likelihood(n,mu_new,sigma){
+if((-2)*log_likelihood(n,mu, sigma) == -2*log_likelihood(n,mu_new,sigma)){
   converged <- TRUE
   mu <- mu_new
 } else {
@@ -169,6 +155,80 @@ i <- i + 1
 
 
 #############################
+
+
+gamma_hat_calculation <- function(Z,W,K,Q,z) {
+  
+  #@hier noch nicht ganz koreekt, weil noch kodiert werden muss, welche 
+  #Covariate eigentlich angeschaut werden muss und dann fliegt das aus der Summe raus
+  #(25)
+  e <- z - mu_calculation(list(Z,beta),Q, for_e = TRUE)
+  
+  gamma_hat <- (solve(t(Z)%*%W%*%Z + lambda%*%K))%*%t(Z)%*%W%*%e
+  
+  return(gamma_hat)
+}
+
+sigma_optimization <- function(Z,beta,weights, max_iterations,mu_res) {
+  
+  converged <- FALSE  
+  
+  #mu from the calculations before
+  mu_res
+  
+  #initial calculate sigma
+  list_comps_sigma <- list(Z,weights)
+  sigma_calculation(list_comps_sigma,length(list_comps_sigma)/2)
+  
+  while (i < max_iterations && converged = FALSE) {
+    
+    #score function
+    u <- derive_log_likelihood_for_sigma()
+    
+    #iterative weights 
+    w <- u^2
+    
+    #iterative working variable
+    z <-  log(sigma) + u^(-1)
+    
+    #weighted matrix
+    W <- diag(w)
+    
+    #smoothing parameter
+    lambda <- penalised_value
+    
+    #number of covariates
+    Q <- 1
+    
+    #difference matrix of order d
+    D <- dfm(d) 
+    
+    #penalty matrix K 
+    K <- t(D)%*%D 
+    
+    #calculate beta_hat using PWLS 
+    gamma_hat <- gamma_hat_calculation(Z,W,K,Q,z)
+    
+    #mu recalculate
+    sigma_new <- exp(Z%*%gamma_hat)
+    
+    #check if the global deviance has converged
+    n <- length(sigma_new) #or data$y
+    if((-2)*log_likelihood(n,mu_res, sigma) == -2*log_likelihood(n,mu_res,sigma_new)){
+      converged <- TRUE
+      sigma <- sigma_new
+    } else {
+      converged <- FALSE
+      sigma <- sigma_new
+    }
+    
+    i <- i + 1
+    
+  }
+  
+  return(mu)
+  
+}
 
 
 
