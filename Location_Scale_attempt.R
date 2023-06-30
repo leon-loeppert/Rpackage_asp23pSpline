@@ -36,9 +36,9 @@ derive_log_likelihood_for_sigma <- function(y,mu,sigma) {
 
 #coefficients
 
-beta_hat_calculation <- function(Z,W,K,y,z,beta) {
+beta_hat_calculation <- function(Z,W,K,y,z) {
   
-    e <- z #- Z%*%beta
+    e <- z
     
     beta_hat <- (solve(t(Z)%*%W%*%Z + lambda*K))%*%t(Z)%*%W%*%e
   
@@ -91,7 +91,7 @@ D <- dfm(d)
 K <- t(D)%*%D 
 
 #calculate beta_hat using PWLS 
-beta <- beta_hat_calculation(Z,W,K,y,z,beta)
+beta <- beta_hat_calculation(Z,W,K,y,z)
 
 #mu recalculate
 mu_new <- Z%*%beta
@@ -118,7 +118,7 @@ i <- i + 1
 
 #blue part --> sigma
 
-sigma_optimization <- function(Z,beta,weights, y, max_iterations,penalized_value,mu_res) {
+sigma_optimization <- function(Z,weights, y, max_iterations,penalized_value,mu_res) {
   
   converged <- FALSE  
   
@@ -137,7 +137,7 @@ sigma_optimization <- function(Z,beta,weights, y, max_iterations,penalized_value
     w <- u^2
     
     #iterative working variable
-    z <-  log(sigma) + u^(-1)
+    z <- log(sigma) + u^(-1)
     
     #weighted matrix
     W <- diag(c(w))
@@ -155,7 +155,7 @@ sigma_optimization <- function(Z,beta,weights, y, max_iterations,penalized_value
     K <- t(D)%*%D 
     
     #calculate beta_hat using PWLS 
-    gamma_hat <- beta_hat_calculation(Z,W,K,y,z,beta)
+    gamma_hat <- beta_hat_calculation(Z,W,K,y,z)
     
     #mu recalculate
     sigma_new <- exp(Z%*%gamma_hat)
@@ -218,7 +218,7 @@ ggplot(data = data, aes(x = x, y = y)) +
   theme(plot.title = element_text(hjust = 0.5)) +
   geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewidth = 1.2)
 
-sigma_res <- sigma_optimization(Z,beta,weights, y, max_iterations,penalized_value,mu_res)
+sigma_res <- sigma_optimization(Z,weights, y, max_iterations,penalized_value,mu_res)
 
 conf_data <- data.frame(x = c(data$x,rev(data$x)), y = c(mu_res-1.96*sigma_res,rev(mu_res+1.96*sigma_res)))
 
@@ -233,7 +233,7 @@ ggplot(data = data, aes(x = x, y = y)) +
   ggtitle(paste("Data to approximate by splines")) +
   theme_minimal() +
   theme(plot.title = element_text(hjust = 0.5)) +
-  geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewid th = 1.2) +
+  geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
   geom_polygon(data = conf_data, aes(x = x, y = y), fill = "lightblue",alpha=0.3) 
 #@line type dotted upper interval and lower geom_line()
 
