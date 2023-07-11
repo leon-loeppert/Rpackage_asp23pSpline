@@ -64,6 +64,7 @@ mu <- Z%*%beta
 #initial calculate sigma
 sigma <- exp(Z%*%weights)
 
+i = 1
 while (i < max_iterations && converged == FALSE) {
   
 #score function
