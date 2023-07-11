@@ -25,6 +25,10 @@ library(mgcv)
 
 summary(gam(y ~ s(x, bs = "ps"), data= data))
 
+
+
+
+
 # Idee!!
 
 regdata <- data.frame(y = data$y, Z)
@@ -38,14 +42,28 @@ model <- lmls(y ~ . -1, ~regdata$X2 + regdata$X3+regdata$X5+ regdata$X6+regdata$
 
 summary(model)
 
-mu <- predict(model, type = "response", predictor = "location")
-mu
-
 
 formula <- as.formula(paste("dependent_variable ~", paste(selected_vars, collapse = "+")))
 
 
+# Ab hier richtig: ----
+model <- lmls(y ~ . -1, ~X1+X2+X3+X4+X5+X6+X7+X8+X9+X10+X11+X12-1, data = regdata)
+summary(model)
+
+
+mu <- predict(model, type = "response", predictor = "location")
+mu
+sigma <- predict(model, type = "response", predictor = "scale")
+sigma
+
+CI_lower <- mu - 1.96*sigma
+CI_upper <- mu + 1.96*sigma
+
+
+
+
 ggplot(data)+
   geom_point(aes(x=x, y=y))+
-  geom_line(aes(x=x, y=mu), col = "red", lwd = 1.5)
+  geom_line(aes(x=x, y=mu), col = "red", lwd = 1.5)+
+  geom_ribbon(aes(x = x, y = y, ymin = CI_lower, ymax = CI_upper), alpha = 0.1, fill = "blue")
   
