@@ -110,7 +110,7 @@ CreatePenalizedBasis <- function(Z,y,k, lambda) {
   
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   
-  D <- dfm(k) #difference matrix of order k
+  D <- diffmatrix(k,1) #difference matrix of order 1 for k parameters
   
   K <- t(D)%*%D #the k-th order penalty matrix K 
   
