@@ -85,8 +85,8 @@ lambda <- penalised_value
 #number of covariates
 Q <- 1
 
-#difference matrix of order d
-D <- dfm(d) 
+# First difference (order 1) matrix of size d
+D <- diffmatrix(k = d, order = 1) 
 
 #penalty matrix K 
 K <- t(D)%*%D 
@@ -129,6 +129,7 @@ sigma_optimization <- function(Z,weights, y, max_iterations,penalized_value,mu_r
   #initial calculate sigma
   sigma <- exp(Z%*%weights)
   
+  i = 1
   while (i < max_iterations && converged == FALSE) {
     
     #score function
@@ -150,7 +151,7 @@ sigma_optimization <- function(Z,weights, y, max_iterations,penalized_value,mu_r
     Q <- 1
     
     #difference matrix of order d
-    D <- dfm(d) 
+    D <- diffmatrix(k = d, order = 1)
     
     #penalty matrix K 
     K <- t(D)%*%D 
