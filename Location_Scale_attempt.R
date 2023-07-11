@@ -185,7 +185,7 @@ sigma_optimization <- function(Z,weights, y, max_iterations,penalized_value,mu_r
 data <- simulate_data(222)
 z <- data$x 
 y <- data$y
-PlotData(data)
+
 
 # Initialization: ----
 a <- min(z) # left border; recommended to set min(z)
@@ -194,6 +194,10 @@ m <- 10 # number of knots
 l <- 6 # degree of the Basis Functions
 d <- m + l - 1
 knots <- CreateKnots(a, b, m, equidistant = TRUE)
+
+#----------------------
+PlotData(data)
+#---------------------- 
 
 Z <- CreateBasis(z, a, b, m, l)
 weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
@@ -238,6 +242,20 @@ ggplot(data = data, aes(x = x, y = y)) +
   geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
   geom_polygon(data = conf_data, aes(x = x, y = y), fill = "lightblue",alpha=0.3) 
 #@line type dotted upper interval and lower geom_line()
+
+#---------------------- comparison to lmls
+ggplot(data = data, aes(x = x, y = y)) +
+  geom_point() +
+  xlab("index") +
+  ylab("mu value") +
+  #labs(color = "Basis Function") +
+  ggtitle(paste("Data to approximate by splines")) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  geom_line(data = mu_data, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
+  geom_polygon(data = conf_data, aes(x = x, y = y), fill = "lightblue",alpha=0.3) +
+  geom_line(data = plot_spline, aes(x = z, y = f), colour = "pink", linewidth = 2) +
+  geom_line(data = plot_penalized, aes(x=z, y =f_2), colour = "orange", linewidth = 2)
 
 
 #############################
