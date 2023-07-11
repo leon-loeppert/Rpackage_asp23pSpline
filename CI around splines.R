@@ -1,6 +1,6 @@
 CI <- 1.96*sigma
 
-PlotSpline <- function(l,m,weighted_Z,z,dat, lambda, penalized = FALSE, CI = CI) {
+PlotSplineCI <- function(l, m, weighted_Z, z, dat, lambda, penalized = FALSE, CI = CI) {
   
   #calculate the function
   f <- apply(weighted_Z, 1, sum)
@@ -26,10 +26,11 @@ PlotSpline <- function(l,m,weighted_Z,z,dat, lambda, penalized = FALSE, CI = CI)
   return(plt1)
 }
 
-plot_weighted <- PlotSpline(l,m,weighted_Z ,z,data, lambda, penalized = F, CI=CI)
-plot_penalized <- PlotSpline(l, m, PLS_Z, z, data, lambda, penalized = TRUE, CI=CI)
-
-
-ggarrange(plot_weighted,plot_penalized, ncol = 2, nrow = 1)
+#plot_B <- PlotSplineCI(l, m, weighted_Z, z, data, lambda, penalized = FALSE, CI)
+#plot_B
+#plot_P <- PlotSplineCI(l, m, PLS_Z, z, data, lambda, penalized = TRUE, CI)
+#plot_P
+#
+#ggarrange(plot_B, plot_P, ncol = 2, nrow = 1)
 
 

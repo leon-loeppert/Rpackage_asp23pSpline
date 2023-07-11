@@ -33,7 +33,8 @@ PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-PlotSpline <- function(l,m,weighted_Z,z,dat, lambda, penalized = FALSE) {
+PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE) {
+    
   
   #calculate the function
   f <- apply(weighted_Z, 1, sum)
@@ -58,7 +59,7 @@ PlotSpline <- function(l,m,weighted_Z,z,dat, lambda, penalized = FALSE) {
   return(plt1)
 }
 
-PlotSplinePenalty <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
+PlotSplineCompare <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
   
   #calculate the function
   f <- apply(weighted_Z, 1, sum)

@@ -5,68 +5,93 @@
 ##  by Laura Boehme, Heinke Thordsen and Leon Loeppert  ##
 ##########################################################
 
-# Source Basis functions and PlotCurves functions: ----
+
+################
+# Initialization
+################
+
+## Source functions: ----
 source("./Create_Basis_Functions.R")
 source("./Plot_Functions.R")
-
-# Source HelperFunctions : ----
 source("./Helper_Functions.R")
 
 # Data simulation: ----
 data <- simulate_data(222)
 z <- data$x 
 
+# Set parameters: ----
+a <- min(z) # left border; recommended to set min(z)
+b <- max(z) # right border; recommended to set max(z)
+m <- 15 # number of knots 
+l <- 3 # degree of the Basis Functions
+d <- m + l - 1
+
+# Plot data: ----
 knots <- CreateKnots(a, b, m, equidistant = TRUE)
 PlotData(data)
 
-# Initialization: ----
-a <- min(z) # left border; recommended to set min(z)
-b <- max(z) # right border; recommended to set max(z)
-m <- 30 # number of knots 
-l <- 8 # degree of the Basis Functions
 
-d <- m + l - 1
+##################
+# Basis functions
+##################
 
-# Create basis matrix: ----
+# Creation of basis matrix: ----
 Z <- CreateBasis(z, a, b, m, l)
-View(Z)
+Z
 
-# Visualization of basis matrix: ----
+# Visualization of basis functions: ----
 PlotBasisCurves(z, Z, m, legend = FALSE, "normal")
 
-#----------------------
-# Create weighted basis matrix : ----
-weighted_Z <- CreateWeightedBasis(l,d,z,knots,Z,data$y)
+# Creation of weighted basis matrix: ----
+weighted_Z <- CreateWeightedBasis(l, d, z, knots, Z, data$y)
 
-# Vizualization of weighted basis matrix: ----
-PlotBasisCurves(z,weighted_Z, m, legend = FALSE, "weighted")
+# Visualization of weighted basis functions: ----
+PlotBasisCurves(z, weighted_Z, m, legend = FALSE, "weighted")
 
-#----------------------
-# Visualization of splines: ----
-lambda <- 0
-PlotSpline(l,m,weighted_Z,z,data, lambda, penalized = FALSE)
 
-#----------------------
-# Create weighted basis matrix : ----
+#############
+# B-splines
+#############
+
+# Visualization of B-splines: ----
+plot_B <- PlotSpline(l, m, weighted_Z, z, data, lambda, penalized = FALSE)
+plot_B
+
+
+#############
+# P-splines
+#############
+
+# Creation penalized weighted basis matrix: ----
 lambda <- 20
-PLS_Z <- CreatePenalizedBasis(Z, data$y,d, lambda)
+PLS_Z <- CreatePenalizedBasis(Z, data$y, d, lambda)
 
-# Vizualization of penalized basis matrix: ----
+# Visualization of penalized weighted basis functions: ----
 PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")
 
-# Visualization of penalized spline: -----
-plot_weighted <- PlotSpline(l,m,weighted_Z ,z,data, lambda, penalized = F)
-plot_penalized <- PlotSpline(l, m, PLS_Z, z, data, lambda, penalized = TRUE)
-plot_penalized
+# Visualization of  P-spline: -----
+plot_P <- PlotSpline(l, m, PLS_Z, z, data, lambda, penalized = TRUE)
+plot_P
+
+# Comparison of B- and P-spline: -----
+ggarrange(plot_B, plot_P, ncol = 2, nrow = 1)
+PlotSplineCompare(l, weighted_Z, PLS_Z, z, lambda,data)
 
 
-ggarrange(plot_weighted,plot_penalized, ncol = 2, nrow = 1)
+###################
+# Addding CI/scale
+###################
 
+# Estimation of scale (95% CI) via lmls package: ----
+source("./LMLS Attempt.R")
+source("./CI around splines.R")
 
-# Visualization of penalized and not-penalized spline: ----
-PlotSplinePenalty(l, weighted_Z, PLS_Z, z, lambda,data)
+plot_B_CI <- PlotSplineCI(l, m, weighted_Z, z, data, lambda, penalized = FALSE, CI)
+plot_B_CI
+plot_P_CI <- PlotSplineCI(l, m, PLS_Z, z, data, lambda, penalized = TRUE, CI)
+plot_P_CI
 
-
+ggarrange(plot_B_CI, plot_P_CI, ncol = 2, nrow = 1)
 
 
 
