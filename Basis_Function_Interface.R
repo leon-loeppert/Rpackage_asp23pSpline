@@ -21,8 +21,8 @@ b <- max(z) # right border; recommended to set max(z)
 #@ Die Korrektur der Grenzen auf min und max funktioniert nur innerhalb der Create Funktion nicht aber außerhalb
 #@ Was meinst du damit?
 #@ in CreateBasis hast du den Fall abgefangen, wenn a > min(z), dann hast du in der CreateBasis a = min(z) gesetzt (gleiches für b) außerhalb von CreateBasis ist a> min(z) aber immernoch
-m <- 30 # number of knots 
-l <- 8 # degree of the Basis Functions
+m <- 10 # number of knots 
+l <- 3 # degree of the Basis Functions
 d <- m + l - 1
 #knots <- CreateKnots(a, b, m, equidistant = TRUE)
 
