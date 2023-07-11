@@ -1,3 +1,10 @@
+##########################################################
+##          Advanced Statistical Programming            ##
+##                Topic: asp23pSpline                   ##
+##                 - User interface -                   ##
+##  by Laura Boehme, Heinke Thordsen and Leon Loeppert  ##
+##########################################################
+
 # Source Basis functions and PlotCurves functions: ----
 source("./Create_Basis_Functions.R")
 source("./Plot_Functions.R")
