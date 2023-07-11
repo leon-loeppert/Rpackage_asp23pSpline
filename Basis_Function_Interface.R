@@ -73,6 +73,7 @@ PlotSplinePenalty(l, weighted_Z, PLS_Z, z, lambda,data)
 # Wie brignen wir das aktuelle Modell in ein location-scale model?
 
 #Ols für den ersten guess um das dann zu fitten
-#xß --> mu und sigma (abwechselnd schätzen)
+#xß --> mu und sigma (abwechselnd schätzen) 
+
 
 
