@@ -81,50 +81,25 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
 
 # Implementation of weighted basis functions: ----
 
-CreateWeightedBasis <- function(l, d, z , knots, Z, y) {
+CreateWeightedBasis <- function(l,d,z,knots,Z,y) {
   
-  #d <- m + l - 1
+  d <- m + l - 1
   
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   
   
   
   #calculate the weights
-  gamma <- solve(t(Z)%*%Z)%*%t(Z)%*%y
+  gewichte <- solve(t(Z)%*%Z)%*%t(Z)%*%y
   
   #weighted Z values
   #z
   weighted_Z <- matrix(nrow = nrow(Z), ncol = ncol(Z))
-  for (i in 1:length(gamma)) {
-    weighted_Z[,i] <- Z[,i]*gamma[i]
+  for (i in 1:length(gewichte)) {
+    weighted_Z[,i] <- Z[,i]*gewichte[i]
   }
   
   return(weighted_Z)
   
   
-}
-
-# Implementation of penalized basis functions: ----
-
-CreatePenalizedBasis <- function(Z, y, k, lambda) {
-  
-  #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
-  
-  D <- diffmatrix(k, 1) # First difference matrix of size k
-  
-  K <- t(D)%*%D #the k-th order penalty matrix K 
-  
-  #calculate the PLS estimates/weights
-  PLS_estimator <- solve((t(Z)%*%Z) + (lambda * K))%*%t(Z)%*%y
-  
-  #weighted Z values
-  #z
-  PLS_Z <- matrix(nrow = nrow(Z), ncol = ncol(Z))
-  for (i in 1:length(PLS_estimator)) {
-    PLS_Z[,i] <- Z[,i]*PLS_estimator[i]
-  }
-  
-  return(PLS_Z)
-  
-   
 }
