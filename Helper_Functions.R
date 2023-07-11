@@ -1,5 +1,3 @@
-library(extRC)
-
 CreateKnots <- function(a, b, m, equidistant = TRUE) {
   h <- (b-a)/(m-1)
   knots <- c()
@@ -113,4 +111,9 @@ generate_polynomial_data <- function() {
     
     data <- data.frame(x, y)
     return(data)
+}
+
+# Create a difference matrix for k parameters of specified order
+diffmatrix <- function(k, order){
+  diff(diag(k), diff = order)
 }

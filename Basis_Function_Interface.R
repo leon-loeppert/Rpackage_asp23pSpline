@@ -13,7 +13,7 @@ z <- data$x #or
 #@ maybe visualize the data beforehand
 #@ different simulation data --> simulation study
 #knots <- CreateKnots(a, b, m, equidistant = TRUE)
-PlotData(data)
+#PlotData(data)
 
 # Initialization: ----
 a <- min(z) # left border; recommended to set min(z)
@@ -24,7 +24,7 @@ b <- max(z) # right border; recommended to set max(z)
 m <- 30 # number of knots 
 l <- 8 # degree of the Basis Functions
 d <- m + l - 1
-knots <- CreateKnots(a, b, m, equidistant = TRUE)
+#knots <- CreateKnots(a, b, m, equidistant = TRUE)
 
 # Create basis matrix: ----
 Z <- CreateBasis(z, a, b, m, l)
@@ -48,21 +48,22 @@ PlotSpline(l,m,weighted_Z,z,data, lambda, penalized = FALSE)
 #----------------------
 # Create weighted basis matrix : ----
 lambda <- 20
-penalty_Z <- CreatePenalizedBasis(Z, data$y,d, lambda)
+PLS_Z <- CreatePenalizedBasis(Z, data$y,d, lambda)
 
 # Vizualization of penalized basis matrix: ----
-PlotBasisCurves(z,penalty_Z, m, legend = FALSE, "penalized")
+PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")
 
 # Visualization of penalized spline: -----
 plot_weighted <- PlotSpline(l,m,weighted_Z ,z,data, lambda, penalized = F)
-plot_penalized <- PlotSpline(l,m,penalty_Z,z,data, lambda, penalized = TRUE)
+plot_penalized <- PlotSpline(l, m, PLS_Z, z, data, lambda, penalized = TRUE)
 plot_penalized
+
 
 ggarrange(plot_weighted,plot_penalized, ncol = 2, nrow = 1)
 
 
 # Visualization of penalized and not-penalized spline: ----
-PlotSplinePenalty(l,weighted_Z,penalty_Z,z,lambda,data)
+PlotSplinePenalty(l, weighted_Z, PLS_Z, z, lambda,data)
 
 #----------------------
 

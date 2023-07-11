@@ -1,10 +1,12 @@
 library(ggplot2)
+library(ggpubr)
+library(ggtext)
 
 PlotData <- function(data, legend = FALSE) {
 
   ggplot(data, aes(x = x, y = y)) +
     geom_point() +
-    geom_vline(xintercept = knots_vec, lty = 2, col = "blue", linewidth = 0.4, alpha = 0.3) +
+    geom_vline(xintercept = knots, lty = 2, col = "blue", linewidth = 0.4, alpha = 0.3) +
     xlab("z-values") +
     ylab("B(z)") +
     #labs(color = "Basis Function") +
@@ -56,11 +58,11 @@ PlotSpline <- function(l,m,weighted_Z,z,dat, lambda, penalized = FALSE) {
   return(plt1)
 }
 
-PlotSplinePenalty <- function(l,weighted_Z,penalty_Z,z,lambda,dat) {
+PlotSplinePenalty <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
   
   #calculate the function
   f <- apply(weighted_Z, 1, sum)
-  f_2 <- apply(penalty_Z, 1, sum)
+  f_2 <- apply(PLS_Z, 1, sum)
   
   
   #data for the plot
