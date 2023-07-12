@@ -1,7 +1,7 @@
 ##########################################################
 ##          Advanced Statistical Programming            ##
 ##                Topic: asp23pSpline                   ##
-##                 -   Read Me -                        ##
+##                  -  Read Me -                        ##
 ##  by Laura Boehme, Heinke Thordsen and Leon Loeppert  ##
 ##########################################################
 
