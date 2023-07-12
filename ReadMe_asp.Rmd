@@ -6,9 +6,10 @@
 ##########################################################
 
 
-## Motivation
+## Brief introduction
 
-This package is 
+The following package contains the functions utilized to estimate penalized splines.
+The aim is to estimate non-linear covariate effects
 
 ## Repository
 
@@ -127,6 +128,23 @@ the scatter plot (dat), the penalty parameter for penalized splines (lambda), a 
 whether to use penalized splines (penalized) (default is FALSE) and the confidence interval width (CI).
 
 ### Location Scale attempt
+
+This R script performs a spline approximation and uncertainty estimation for a given dataset. 
+It defines the log-likelihood function and its derivatives, which are used for model fitting 
+and optimization.
+The `beta_hat_calculation` function calculates the coefficients (`beta_hat`) using 
+penalized weighted least squares (PWLS).
+The `mu_optimization` function iteratively optimizes the mean values (`mu`) by updating 
+the weights, working variables, and calculating the new coefficients. It stops when the 
+convergence criterion is met.
+The `sigma_optimization` function optimizes the standard deviation (`sigma`) in a similar way as `mu_optimization`, using the previously calculated mean values (`mu_res`) and updating the weights, working variables, and coefficients.
+
+The script simulates data, sets up the spline basis, and initializes other variables.
+It calls the `mu_optimization` function to obtain the optimized mean values (`mu_res`) and
+plots the data points and the optimized mean values (`mu_res`). It then calls the `sigma_optimization` function to obtain the optimized standard deviations (`sigma_res`) and plots the data points, 
+the optimized mean values (`mu_res`), and the confidence intervals based on `sigma_res`.
+
+Finally, it performs a comparison to other spline approximations by plotting their results.
 
 ## Authors
 
