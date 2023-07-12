@@ -1,0 +1,135 @@
+##########################################################
+##          Advanced Statistical Programming            ##
+##                Topic: asp23pSpline                   ##
+##                 -   Read Me -                        ##
+##  by Laura Boehme, Heinke Thordsen and Leon Loeppert  ##
+##########################################################
+
+
+## Motivation
+
+This package is 
+
+## Repository
+
+This repository contains code for advanced statistical programming related 
+to the topic of spline functions, specifically B-splines and P-splines. 
+The code provides a user interface for data simulation, creation of basis 
+functions, visualization of basis functions, fitting B-spline and P-spline 
+curves, and adding confidence intervals.
+
+## Files in the Repository
+
+Create_Basis_Functions.R: Contains functions for creating basis matrices for (weighted) 
+B-splines and P-splines. The file Create_Basis_Function consists of the three functions CreateBasis, CreateWeightedBasis and CreatePenalizedBasis.
+
+Plot_Functions.R: Contains functions for plotting data, basis functions, 
+spline curves, and confidence intervals. The file Plot_Functions consists of the four functions
+PlotData, PlotBasisCurve, PlotSpline and PlotSplineCompare.
+
+Helper_Functions.R: Contains helper functions used in the main code files. The file contains
+of CreteKnots and different data simulations
+
+LMLS Attempt.R: Code for estimating the scale of the spline curves using the lmls package.
+The file contains the estimation of mu and sigma through.
+
+CI around splines.R: Code for calculating and adding confidence intervals around the spline curves.
+The file consists of the PlotSplineCI function.
+
+Package_Interface.R: Consists of the exemplary handling of the package. The functions defined are here
+used to show the functionality of the package.
+
+Location_Scale_attempt.R : Consists of the location and scale optimization through the RS-algorithm.
+
+
+### User Interface
+
+The Interface in Package_Interface.R fits the purpose to guide the user through
+our implemented functions even though the whole package is not yet finished.
+First, initialization steps are defined. The user can here personally define values
+which should be considered when estimating the spline. 
+After that the basis functions are calculated and plotted. B-Splines as well as
+P-Splines are plotted and compared.
+Additionally, the location scale approach is printed and for the penalized and non-penalized 
+splines compared.
+
+### Create Basis Functions
+
+For the CreateBasis(z, a = min(z), b = max(z), m, l, first_run = TRUE), the needed input 
+parameter are the data (z). These are by default set to include all data. Other input parameters are 
+the number of knots (m) and the desired degree of the basis functions (l).
+Optionally, it is possible to restrict the data that should be used by inputing a minimum (a) 
+and a maximum (b).
+
+For the CreateWeightedBasis function 6 parameters are needed. Again, the degree of the basis functions (l), the number of knots (knots) and the data (z). The other parameters needed are the number of basis functions (d), the response variable (y) and the Z matrix which is the output of the previous function.
+
+Lastly, for the CreatePenalized Basis function, the parameters needed are again the Z matrix from the first function (Z) and the response variable (y). Additionally, the parameters needed are the lambda values (lambda), from the previous function and the number of basis functions (k).
+
+### Plot Functions
+
+This code contains several functions for plotting spline functions and comparing them. It utilizes the ggplot2, ggpubr, and ggtext libraries in R.
+
+This function PlotData(data, legend = FALSE) creates a scatter plot of the given data.
+The parameters used are the a data frame (data) containing the x and y values and a logical value 
+(legend) whether to display the legend (default is FALSE).
+
+This function PlotBasisCurves(z, B, m, legend = FALSE, type_plot) plots the basis curves for splines.
+The parameters used are vector of z-values (z), a matrix of basis function values (B), the number 
+of knots (m), a logical value (legend) whether to display the legend (default is FALSE) and a string 
+(type_plot)specifying the type of plot ("normal", "weighted", or "penalized").
+
+This function PlotSpline(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE) plots a spline 
+function. The used parameters are the degree of the spline (l), number of knots (m), the matrix of 
+weighted basis function values (weighted_Z), a vector of z-values (z), data frame containing the x 
+and y values for the scatter plot, the penalty parameter for penalized splines (lambda) (default is 30)
+and a logical value indicating whether to use penalized splines (default is FALSE).
+
+This function PlotSplineCompare(l, weighted_Z, PLS_Z, z, lambda, dat) compares a spline and a penalized spline. The parameters are the degree of the spline (l), a matrix of weighted basis function values 
+for the spline (weighted_Z), a matrix of weighted basis function values for the penalized spline (PLS_Z),
+a vector of z-values (z), the penalty parameter for the penalized spline (lambda) and a data frame
+containing the x and y values for the scatter plot (dat).
+
+### Helper Functions
+
+For the CreateKnots(a, b, m, equidistant = TRUE) function the parameters minimum (a)  and a maximum (b) of
+the data that should be used. Furthermore, the number of knots (m) need to be given. It will be possible
+to adjust the way of calculating the knots (equidistant).
+
+For simulating data simulate_data(), simulate_data2() and generate_polynomial_data() can be used.
+
+For the ind(z, m, knots, j) function is used for calculating the basis functions for degree 0. 
+The parameters x values of the data (z), the number of knots (m), the knots (knots) need to 
+be given and the index (j).
+
+The diffmatrix(k, order) function calculates the differnece matrix depended on the order (k) and the 
+dimension (k).
+
+
+
+### LMLS Attempt
+
+
+This code demonstrates how to perform linear mixed-effects modeling using the `lmls` package in R and plot the predicted values with confidence intervals.
+
+The code fits a linear mixed-effects model using the `lmls` package. The linear mixed-effects model object obtained by fitting the model to the data.
+The code calculates the predicted values and corresponding confidence intervals using the `predict` function. The code demonstrates how to plot the data, predicted values (`mu`), and confidence intervals.
+
+
+
+### CI around splines
+
+This code includes a function for plotting spline functions with confidence intervals. The function utilizes the ggplot2 library in R.
+
+This function PlotSplineCI(l, m, weighted_Z, z, dat, lambda, penalized = FALSE, CI = CI) plots a spline
+function with confidence intervals. The parameters are the degree of the spline (l), a matrix of weighted
+basis function values (weighted_Z),a vector of z-values (z), a data frame containing the x and y values for
+the scatter plot (dat), the penalty parameter for penalized splines (lambda), a logical value indicating
+whether to use penalized splines (penalized) (default is FALSE) and the confidence interval width (CI).
+
+### Location Scale attempt
+
+## Authors
+
+Laura Boehme
+Heinke Thordsen
+Leon Loeppert
