@@ -11,9 +11,9 @@
 ################
 
 ## Source functions: ----
-source("./Create_Basis_Functions.R")
-source("./Plot_Functions.R")
-source("./Helper_Functions.R")
+source("./R/Create_Basis_Functions.R")
+source("./R/Plot_Functions.R")
+source("./R/Helper_Functions.R")
 
 # Data simulation: ----
 data <- simulate_data(222)
@@ -83,8 +83,8 @@ PlotSplineCompare(l, weighted_Z, PLS_Z, z, lambda,data)
 ###################
 
 # Estimation of scale (95% CI) via lmls package: ----
-source("./LMLS Attempt.R")
-source("./CI around splines.R")
+source("./R/LMLS Attempt.R")
+source("./R/CI around splines.R")
 
 plot_B_CI <- PlotSplineCI(l, m, weighted_Z, z, data, lambda, penalized = FALSE, CI)
 plot_B_CI
@@ -93,5 +93,6 @@ plot_P_CI
 
 ggarrange(plot_B_CI, plot_P_CI, ncol = 2, nrow = 1)
 
+#############################
 
 

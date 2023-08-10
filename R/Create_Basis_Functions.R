@@ -1,5 +1,5 @@
 # source helper file before: ----
-source("./Helper_Functions.R")
+source("./R/Helper_Functions.R")
 
 # Implementation of basis functions: ----
 

@@ -1,11 +1,11 @@
 #location scale attempt
 
 # Source Basis functions and PlotCurves functions: ----
-source("./Create_Basis_Functions.R")
-source("./Plot_Functions.R")
+source("./R/Create_Basis_Functions.R")
+source("./R/Plot_Functions.R")
 
 # Source HelperFunctions : ----
-source("./Helper_Functions.R")
+source("./R/Helper_Functions.R")
 
 #----------------------
 #log likelihood
