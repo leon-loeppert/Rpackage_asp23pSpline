@@ -1,7 +1,7 @@
 ##########################################################
 ##          Advanced Statistical Programming            ##
 ##                Topic: asp23pSpline                   ##
-##                 -   Read Me -                        ##
+##                  -  Read Me -                        ##
 ##  by Laura Boehme, Heinke Thordsen and Leon Loeppert  ##
 ##########################################################
 
@@ -64,7 +64,7 @@ and a maximum (b).
 
 For the CreateWeightedBasis function 6 parameters are needed. Again, the degree of the basis functions (l), the number of knots (knots) and the data (z). The other parameters needed are the number of basis functions (d), the response variable (y) and the Z matrix which is the output of the previous function.
 
-Lastly, for the CreatePenalized Basis function, the parameters needed are again the Z matrix from the first function (Z) and the response variable (y). Additionally, the parameters needed are the lambda values (lambda), from the previous function and the number of basis functions (k).
+Lastly, for the CreatePenalized Basis function, the parameters needed are again the Z matrix from the first function (Z) and the response variable (y). Additionally, the parameters needed are the lambda values (lambda), from the previous function and the number of basis functions (k).
 
 ### Plot Functions
 
