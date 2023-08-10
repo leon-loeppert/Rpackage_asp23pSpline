@@ -63,7 +63,7 @@ plot_B
 #############
 
 # Creation penalized weighted basis matrix: ----
-lambda <- 20
+lambda <- 10
 PLS_Z <- CreatePenalizedBasis(Z, data$y, d, lambda)
 
 # Visualization of penalized weighted basis functions: ----
@@ -78,7 +78,7 @@ ggarrange(plot_B, plot_P, ncol = 2, nrow = 1)
 PlotSplineCompare(l, weighted_Z, PLS_Z, z, lambda,data)
 
 
-###################
+  ###################
 # Addding CI/scale
 ###################
 

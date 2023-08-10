@@ -36,7 +36,7 @@ PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
 PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE) {
     
   
-  #calculate the function
+  #calculate the function (mu hat)
   f <- apply(weighted_Z, 1, sum)
   
   #title
@@ -44,7 +44,7 @@ PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE)
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   
   #plot
-  plot_spline <- data.frame(x = z, y = f)
+  plot_spline <- data.frame(x = z, y = f, real = real)
   plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
     geom_line(show.legend = legend) +
     xlab("z-values") +
@@ -54,7 +54,8 @@ PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE)
     geom_line(colour = "red", linewidth = 1.2) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5)) +
-    geom_point(data = dat, aes(x = x, y = y)) 
+    geom_point(data = dat, aes(x = x, y = y)) +
+    geom_line(aes(y = real), colour = "green", linewidth = 1.2)
   
   return(plt1)
 }
