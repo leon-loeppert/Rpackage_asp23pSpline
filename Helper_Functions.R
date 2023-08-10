@@ -29,6 +29,23 @@ ind <- function(z, m, knots, j){
   }
 }
 
+sim_dat <- function() {
+  x <- seq(0,25,0.01)
+  
+  y <- sin(0.3*x) + 0.1*x + rnorm(length(x), sd = 1, mean = 0)
+  
+  #y<-scale(y)
+  
+  
+  df <- data.frame(x=x, y=y)
+  #dat <- df[sample(nrow(df), size = 0.25*nrow(df), replace = F),]
+  #dat <- data.frame(x=dat$x, y=dat$y)
+  #dat <- dat[order(dat$x), ]
+  
+  return(df)
+  
+}
+
 simulate_data <- function(seed) {
   
   
@@ -39,6 +56,7 @@ simulate_data <- function(seed) {
   
   x <- c(x1,x2,x3)
   
+ 
   
     if(seed > 1000) {
       y <- ifelse(x < 15,
