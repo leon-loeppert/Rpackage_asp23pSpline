@@ -54,7 +54,7 @@ ind <- function(z, m, knots, j){
 
 #' Sim_dat
 #'
-#' Creates a dataframe defendend on a predefined function.
+#' Creates a dataframe dependend on a predefined function.
 #'
 #' @return data frame
 #' @examples
@@ -75,6 +75,32 @@ sim_dat <- function() {
   return(df)
   
 }
+
+
+#' Sim_dat_2
+#'
+#' Creates a dataframe dependend on a predefined function.
+#'
+#' @return data frame
+#' @examples
+#' sim_dat ()
+sim_dat_2 <- function() {
+  x <- seq(0,25,0.01)
+  
+  y <- sin(0.2*x) + 0.1*x + 0.02*x^2 + rnorm(length(x), sd = (x)^2+1, mean = 0)
+  
+  #y<-scale(y)
+  
+  
+  df <- data.frame(x=x, y=y)
+  #dat <- df[sample(nrow(df), size = 0.25*nrow(df), replace = F),]
+  #dat <- data.frame(x=dat$x, y=dat$y)
+  #dat <- dat[order(dat$x), ]
+  
+  return(df)
+  
+}
+
 
 #' Simulate_data
 #'
