@@ -98,12 +98,12 @@ to adjust the way of calculating the knots (equidistant).
 
 For simulating data simulate_data(), simulate_data2() and generate_polynomial_data() can be used.
 
-For the ind(z, m, knots, j) function is used for calculating the basis functions for degree 0. 
+The ind(z, m, knots, j) function is used for calculating the basis functions for degree 0. 
 The parameters x values of the data (z), the number of knots (m), the knots (knots) need to 
 be given and the index (j).
 
-The diffmatrix(k, order) function calculates the differnece matrix depended on the order (k) and the 
-dimension (k).
+The diffmatrix(k, order) function calculates the differenece matrix depended on the order (order) and the 
+number of parameters (k).
 
 
 

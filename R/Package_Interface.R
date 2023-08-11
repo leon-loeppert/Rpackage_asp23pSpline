@@ -78,7 +78,7 @@ ggarrange(plot_B, plot_P, ncol = 2, nrow = 1)
 PlotSplineCompare(l, weighted_Z, PLS_Z, z, lambda,data)
 
 
-  ###################
+###################
 # Addding CI/scale
 ###################
 

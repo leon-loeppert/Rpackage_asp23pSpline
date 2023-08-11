@@ -24,16 +24,17 @@ CreateKnots <- function(a, b, m, equidistant = TRUE) {
   return(knots)
 }
 
+#' ind
 #'
-#' A short description of what your function does.
+#' Calculates the basis functions for degree 0.
 #'
-#' @param arg1 start of the interval
-#' @param arg2 end of the interval
-#' @param arg3 number of knots
-#' @param arg4 argument, if the knots are equidistant or not
+#' @param z z-values of a data frame 
+#' @param m number of knots
+#' @param knots list of knots
+#' @param j index of specific knot
 #' @return list of knots are given
 #' @examples
-#' CreateKnots (0,10,20,TRUE)
+#' ind(z,20,knots,3)
 ind <- function(z, m, knots, j){
   d <- m - 1
   if(j<m-1){
@@ -51,16 +52,13 @@ ind <- function(z, m, knots, j){
   }
 }
 
+#' Sim_dat
 #'
-#' A short description of what your function does.
+#' Creates a dataframe defendend on a predefined function.
 #'
-#' @param arg1 start of the interval
-#' @param arg2 end of the interval
-#' @param arg3 number of knots
-#' @param arg4 argument, if the knots are equidistant or not
-#' @return list of knots are given
+#' @return data frame
 #' @examples
-#' CreateKnots (0,10,20,TRUE)
+#' sim_dat ()
 sim_dat <- function() {
   x <- seq(0,25,0.01)
   
@@ -78,16 +76,14 @@ sim_dat <- function() {
   
 }
 
+#' Simulate_data
 #'
-#' A short description of what your function does.
+#' Creates a random dataframe (@ to be edited).
 #'
-#' @param arg1 start of the interval
-#' @param arg2 end of the interval
-#' @param arg3 number of knots
-#' @param arg4 argument, if the knots are equidistant or not
-#' @return list of knots are given
+#' @param seed random number
+#' @return data frame
 #' @examples
-#' CreateKnots (0,10,20,TRUE)
+#' simulate_data (222)
 simulate_data <- function(seed) {
   
   
@@ -124,16 +120,13 @@ simulate_data <- function(seed) {
   
 }
 
+#' Simulated_data2
 #'
-#' A short description of what your function does.
+#' Creates a random dataframe (@ to be edited).
 #'
-#' @param arg1 start of the interval
-#' @param arg2 end of the interval
-#' @param arg3 number of knots
-#' @param arg4 argument, if the knots are equidistant or not
-#' @return list of knots are given
+#' @return data frame
 #' @examples
-#' CreateKnots (0,10,20,TRUE)
+#' simulate_data2 ()
 simulate_data2 <- function() {
   #set.seed(1996)
   x1 <- sample(seq(0, 4.9, 0.01), size = 650, replace = T)
@@ -161,48 +154,16 @@ simulate_data2 <- function() {
   return(dat)
 }
 
-#'
-#' A short description of what your function does.
-#'
-#' @param arg1 start of the interval
-#' @param arg2 end of the interval
-#' @param arg3 number of knots
-#' @param arg4 argument, if the knots are equidistant or not
-#' @return list of knots are given
-#' @examples
-#' CreateKnots (0,10,20,TRUE)
-generate_polynomial_data <- function() {
-    n <- 5000
-    degree <- 3
-    noise_sd <- 0.2
-    number_knots <- 7
-    
-    lower_boundary <- -5
-    upper_boundary <- 5
-    
-    
-    
-    # Generate x-values
-    x <- seq(lower_boundary, upper_boundary, length.out = n)
-    
-    # Generate y-values based on a higher degree polynomial function with noise
-    predictors_vector <- runif(degree, min = 1, max = 6)
-    y <- poly(x, degree) %*% predictors_vector + rnorm(n, mean = 0, sd = noise_sd)
-    
-    data <- data.frame(x, y)
-    return(data)
-}
 
+#' Diffmatrix
 #'
-#' A short description of what your function does.
+#' Create a difference matrix for the penalty term.
 #'
-#' @param arg1 start of the interval
-#' @param arg2 end of the interval
-#' @param arg3 number of knots
-#' @param arg4 argument, if the knots are equidistant or not
+#' @param k number of parameters
+#' @param order specified order of difference matrix
 #' @return list of knots are given
 #' @examples
-#' CreateKnots (0,10,20,TRUE)
+#' diffmatrix (6,1)
 # Create a difference matrix for k parameters of specified order
 diffmatrix <- function(k, order){
   diff(diag(k), diff = order)

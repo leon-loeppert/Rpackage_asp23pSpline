@@ -1,5 +1,7 @@
 library(lmls)
 
+#hier ist klar zu machen, welches y und welches Z genutzt werden muss.
+
 # Ab hier richtig: ----
 regdata <- data.frame(y = data$y, Z)
 formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))

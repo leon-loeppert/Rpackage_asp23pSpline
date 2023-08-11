@@ -39,7 +39,7 @@ sqrt(1/(n-1)*sum((P_est - real))^2)
 
 # Was ist zu variieren?
 
-sin(a*x) + b*x + rnorm(length(x), sd = c, mean = 0)
+#sin(a*x) + b*x + rnorm(length(x), sd = c, mean = 0)
  # => z.B. a, b, c
 # einheitliche Streuung
 # unterschiedliche Streuung
