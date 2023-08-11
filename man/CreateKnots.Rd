@@ -7,13 +7,13 @@
 CreateKnots(a, b, m, equidistant = TRUE)
 }
 \arguments{
-\item{arg1}{start of the interval}
+\item{a}{start of the interval}
 
-\item{arg2}{end of the interval}
+\item{b}{end of the interval}
 
-\item{arg3}{number of knots}
+\item{m}{number of knots}
 
-\item{arg4}{argument, if the knots are equidistant or not}
+\item{equidistant}{argument, if the knots are equidistant or not}
 }
 \value{
 list of knots are given

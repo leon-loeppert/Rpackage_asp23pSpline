@@ -7,7 +7,7 @@
 diffmatrix(k, order)
 }
 \arguments{
-\item{k}{number of parameters}
+\item{k}{number of parameters or size of the difference matrix}
 
 \item{order}{specified order of difference matrix}
 }
