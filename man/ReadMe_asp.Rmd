@@ -102,8 +102,8 @@ The ind(z, m, knots, j) function is used for calculating the basis functions for
 The parameters x values of the data (z), the number of knots (m), the knots (knots) need to 
 be given and the index (j).
 
-The diffmatrix(k, order) function calculates the differenece matrix depended on the order (order) and the 
-number of parameters (k).
+The diffmatrix(k, order) function calculates the difference matrix depended on the order (order) and the 
+number of parameters or size of the difference matrix (k).
 
 
 

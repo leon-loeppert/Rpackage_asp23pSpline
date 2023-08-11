@@ -3,10 +3,10 @@
 #'
 #' A short description of what your function does.
 #'
-#' @param arg1 start of the interval
-#' @param arg2 end of the interval
-#' @param arg3 number of knots
-#' @param arg4 argument, if the knots are equidistant or not
+#' @param a start of the interval
+#' @param b end of the interval
+#' @param m number of knots
+#' @param equidistant  argument, if the knots are equidistant or not
 #' @return list of knots are given
 #' @examples
 #' CreateKnots (0,10,20,TRUE)
@@ -159,7 +159,7 @@ simulate_data2 <- function() {
 #'
 #' Create a difference matrix for the penalty term.
 #'
-#' @param k number of parameters
+#' @param k number of parameters or size of the difference matrix
 #' @param order specified order of difference matrix
 #' @return list of knots are given
 #' @examples

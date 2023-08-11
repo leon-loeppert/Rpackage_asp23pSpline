@@ -3,6 +3,19 @@ source("./R/Helper_Functions.R")
 
 # Implementation of basis functions: ----
 
+#' CreateBasis
+#'
+#' Implementation of basis functions
+#'
+#' @param z data values
+#' @param a start of the interval
+#' @param b end of the interval
+#' @param m number of knots
+#' @param l degree of basis functions
+#' @param first_run argument, if its the first run - important for the knots calculation
+#' @return Z matrix with evaluated points B(z) at the data points z.
+#' @examples
+#' CreateBasis (z,1,20,20,3,TRUE)
 CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
 
   if (first_run){
@@ -81,6 +94,19 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
 
 # Implementation of weighted basis functions: ----
 
+#' CreateWeightedBasis
+#'
+#' Implementation of weighted basis functions
+#'
+#' @param l degree of the basis functions
+#' @param d nukber of the basis functions
+#' @param z data values x
+#' @param knots list with knots
+#' @param Z Z matrix with evaluated points B(z) at the data points z
+#' @param y data values y
+#' @return weighted Z matrix with evaluated points B(z) at the data points z and than weighted.
+#' @examples
+#' CreateWeightedBasis (3,12,z,knots,Z,data$y)
 CreateWeightedBasis <- function(l, d, z, knots, Z, y) {
   #d <- m + l - 1
   
@@ -103,6 +129,17 @@ CreateWeightedBasis <- function(l, d, z, knots, Z, y) {
 
 # Implementation of penalized basis functions via PWLS: ----
 
+#' CreatePenalizedBasis
+#'
+#' Implementation of penalized basis functions via PWLS
+#'
+#' @param Z Z matrix with evaluated points B(z) at the data points z
+#' @param y data values y
+#' @param k size of the difference matrix
+#' @param lambda penalty parameter
+#' @return penalised Z matrix with evaluated points B(z) at the data points z and than penalized.
+#' @examples
+#' CreatePenalizedBasis (Z,data$y,k=2,lambda = 30)
 CreatePenalizedBasis <- function(Z, y, k, lambda) {
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   
