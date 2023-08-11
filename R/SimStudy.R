@@ -4,6 +4,21 @@
 x <- seq(0,25,0.01)
 n <- length(x)
 real <- sin(0.3*x) + 0.1*x # Real underlying function
+
+z <- x 
+a <- min(z)
+b <- max(z) 
+m <- 15
+l <- 3 
+d <- m + l - 1
+knots <- CreateKnots(a, b, m, equidistant = TRUE)
+Z <- CreateBasis(z, a, b, m, l)
+weighted_Z <- CreateWeightedBasis(l, d, z, knots, Z, real)
+lambda <- 10
+PLS_Z <- CreatePenalizedBasis(Z, real, d, lambda)
+
+
+
 B_est <- apply(weighted_Z, 1, sum) # B spline mu hat
 P_est <- apply(PLS_Z, 1, sum) # B spline mu hat
 
