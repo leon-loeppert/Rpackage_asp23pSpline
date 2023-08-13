@@ -14,6 +14,7 @@
 source("./R/Create_Basis_Functions.R")
 source("./R/Plot_Functions.R")
 source("./R/Helper_Functions.R")
+source("./R/simulate_data.R")
 
 # Data simulation: ----
 data <- simulate_data(222)
