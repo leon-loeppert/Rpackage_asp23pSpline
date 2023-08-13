@@ -19,9 +19,10 @@ SimulateData <- function(count) {
   if(count == 5) {y <- sin(0.2*x) + 0.2*x + rexp(length(x))}
   if(count == 6) {y <- cos(0.4*x) + rgamma(length(x),0.3) }
   
-  y<-scale(y)
+  
   df <- data.frame(x=x, y=y)
   dat <- df[sample(nrow(df), size = 0.25*nrow(df), replace = F),]
+  dat <- dat[order(dat$x), ]
   #dat <- data.frame(x=x, y=y) 
   }
   
@@ -45,7 +46,6 @@ SimulateData <- function(count) {
   
   #y<-scale(y)
   
-  y<-scale(y)
   
   
   df <- data.frame(x=x, y=y)

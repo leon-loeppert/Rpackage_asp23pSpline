@@ -1,4 +1,11 @@
 
+# load the needed packages
+library(ggplot2)
+library(ggpubr)
+library(ggtext)
+
+
+
 #' CreateKnots
 #'
 #' A short description of what your function does.

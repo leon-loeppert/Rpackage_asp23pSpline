@@ -1,6 +1,4 @@
-library(ggplot2)
-library(ggpubr)
-library(ggtext)
+source("./R/Helper_Functions.R")
 
 PlotData <- function(data, legend = FALSE) {
 
@@ -44,17 +42,18 @@ PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE)
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   
   #plot
-  #plot_spline <- data.frame(x = z, y = f, real = real) @here die real function plotten
+  plot_spline <- data.frame(x = z, y = f)# real = real) #@here die real function plotten
   plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
+    geom_point(data = dat, aes(x = x, y = y)) +
     geom_line(show.legend = legend) +
     xlab("z-values") +
     ylab("B(z)") +
     labs(color = "Basis Function") +
     ggtitle(titles) +
-    geom_line(colour = "red", linewidth = 1.2) +
+    geom_line(colour = ifelse(penalized,"dodgerblue2","red"), linewidth = 1.2) +
     theme_minimal() +
-    theme(plot.title = element_text(hjust = 0.5)) +
-    geom_point(data = dat, aes(x = x, y = y)) #+
+    theme(plot.title = element_text(hjust = 0.5)) 
+     #+
     #geom_line(aes(y = real), colour = "green", linewidth = 1.2) @ real function plotten
   
   return(plt1)

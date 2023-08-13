@@ -19,7 +19,7 @@ source("./R/Simulate_Data.R")
 # Data simulation: ----
 
 
-data <- SimulateData(1)
+data <- SimulateData(3)
 z <- data$x 
 
 # Set parameters: ----
