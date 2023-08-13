@@ -6,7 +6,7 @@
 #' @return data frame
 #' @examples
 #' sim_dat ()
-simulate_data <- function(count) {
+SimulateData <- function(count) {
   
   x1 <- sample(seq(0, 4.9, 0.01), size = 600, replace = T)
   x2 <- sample(seq(5, 14.9, 0.01), size = 600, replace = T)
