@@ -1,31 +1,21 @@
+
+#----------------------
+## plot the data : ----
 par(mfrow = c(3, 3))
 
-dat <- SimulateData(1)
+for (count in 1:9) {
+dat <- SimulateData(count)
 plot(dat)
-dat <- SimulateData(2)
-plot(dat)
-dat <- SimulateData(3)
-plot(dat)
-dat <- SimulateData(4)
-plot(dat)
-dat <- SimulateData(5)
-plot(dat)
-dat <- SimulateData(6)
-plot(dat)
-dat <- SimulateData(7)
-plot(dat)
-dat <- SimulateData(8)
-plot(dat)
-dat <- SimulateData(9)
-plot(dat)
+}
 
 par(mfrow = c(1, 1))
 
 
-
+#----------------------
+## plot the data : ----
+## real vs. estimated p-spline
 
 par(mfrow = c(2, 3))
-
 
 for (count in 1:6) {
 
@@ -67,6 +57,5 @@ title(main = count)
 
 
 }
-
 
 par(mfrow = c(1,1))
