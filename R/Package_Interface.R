@@ -19,10 +19,7 @@ source("./R/Simulate_Data.R")
 # Data simulation: ----
 
 
-par(mfrow = c(3, 3))
-
 data <- SimulateData(1)
-#PlotData(data)
 z <- data$x 
 
 # Set parameters: ----
