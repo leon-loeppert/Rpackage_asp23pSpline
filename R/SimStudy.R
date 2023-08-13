@@ -8,7 +8,7 @@ x <- data$x
 # Real underlying functions
 if(count == 1) {real <- sin(0.3*x) + 0.1*x }
 if(count == 2) {real <- sin(0.2*x) + 0.1*x + 0.02*x^2 }
-if(count == 3) {real <- tan(0.02*x) + 0.3*x }
+if(count == 3) {real <- 12 *sin(0.15* x)+0.3* x }
 if(count == 4) {real <- tan(0.02*x) + 0.3*x +(0.2*x)^2 }
 if(count == 5) {real <- sin(0.2*x) + 0.2*x }
 if(count == 6) {real <- cos(0.4*x)}
@@ -59,6 +59,14 @@ ggplot(data = data, aes(x = x, y = y)) +
   annotate("text", x=7, y=-0.2, label= "Estimated P-Spline", colour = "red", size = 3) +
   annotate("text", x=13.75, y=3, label= "Real underlying function", colour = "forestgreen", size = 3) 
   
+
+#######################
+# Plot different functions
+#######################
+
+plot(data)
+lines(x, P_est, type = "l", col = "forestgreen", lwd = 2)
+lines(x, real, type = "l", col = "red", lwd = 2)
 
 #######################
 # Check the estimation

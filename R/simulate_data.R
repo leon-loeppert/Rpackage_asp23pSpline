@@ -14,10 +14,10 @@ SimulateData <- function(count) {
     
   if(count == 1) {y <- sin(0.3*x) + 0.1*x + rnorm(length(x), sd = 1, mean = 0)}
   if(count == 2) {y <- sin(0.2*x) + 0.1*x + 0.02*x^2 + rnorm(length(x), sd = (x)^2+1, mean = 0)}
-  if(count == 3) {y <- tan(0.02*x) + 0.3*x + rnorm(length(x),sin(0.6*x),1) }
-  if(count == 4) {y <- tan(0.02*x) + 0.3*x +(0.2*x)^2 + rnorm(length(x),sin(0.6*x)+exp(0.02*x),1) }
-  if(count == 5) {y <- sin(0.2*x) + 0.2*x + rexp(length(x))}
-  if(count == 6) {y <- cos(0.4*x) + rgamma(length(x),0.3) }
+  if(count == 3) {y <- 12 *sin(0.15* x)+0.3* x + rnorm(length(x),sin(0.6*x),1) }
+  if(count == 4) {y <- 10* cos(0.3 *x)+34 + rnorm(length(x),sd = sin(0.2*x)+2, mean = 0) }
+  if(count == 5) {y <- sin(0.2*x) + 0.2*x + rnorm(length(x), sd = sin(0.3*x)+1, mean = 0)}
+  if(count == 6) {y <- cos(0.4*x) + rnorm(length(x),0.03*x,mean = 0) }
   
   
   df <- data.frame(x=x, y=y)
