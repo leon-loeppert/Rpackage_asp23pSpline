@@ -17,7 +17,12 @@ source("./R/Helper_Functions.R")
 source("./R/Simulate_Data.R")
 
 # Data simulation: ----
-data <- simulate_data(222)
+
+
+par(mfrow = c(3, 3))
+
+data <- SimulateData(1)
+#PlotData(data)
 z <- data$x 
 
 # Set parameters: ----
@@ -38,7 +43,7 @@ PlotData(data)
 
 # Creation of basis matrix: ----
 Z <- CreateBasis(z, a, b, m, l)
-Z
+#Z
 
 # Visualization of basis functions: ----
 PlotBasisCurves(z, Z, m, legend = FALSE, "normal")
