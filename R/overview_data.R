@@ -34,7 +34,7 @@ z <- data$x
 y <- data$y
 a <- min(z)
 b <- max(z) 
-m <- 15
+m <- 40
 l <- 3 
 d <- m + l - 1
 lambda <- 0
@@ -51,6 +51,7 @@ P_est <- apply(PLS_Z, 1, sum) # P spline mu hat
 
 
 plot(data)
+lines(x, P_est, type = "l", col = "blue", lwd = 2)
 lines(x, B_est, type = "l", col = "forestgreen", lwd = 2)
 lines(x, y = real, type = "l", col = "red", lwd = 2)
 title(main = count)
