@@ -26,7 +26,7 @@ knots <- CreateKnots(a, b, m, equidistant = TRUE)
 Z <- CreateBasis(z, a, b, m, l)
 weighted_Z <- CreateWeightedBasis(l, d, z, knots, Z, data$y)
 lambda <- 10
-PLS_Z <- CreatePenalizedBasis(Z, real, d, lambda)
+PLS_Z <- CreatePenalizedBasis(Z, real, lambda)
 
 
 B_est <- apply(weighted_Z, 1, sum) # B spline mu hat

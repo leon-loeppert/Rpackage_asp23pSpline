@@ -12,6 +12,7 @@ summary(model)
 
 mu <- predict(model, type = "response", predictor = "location")
 mu
+plot(data$x, mu, type = "l")
 sigma <- predict(model, type = "response", predictor = "scale")
 sigma
 

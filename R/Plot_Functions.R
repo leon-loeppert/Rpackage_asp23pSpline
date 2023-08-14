@@ -43,7 +43,7 @@ PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE)
   
   #plot
   plot_spline <- data.frame(x = z, y = f)# real = real) #@here die real function plotten
-  plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
+  plt1 <- ggplot(data = plot_spline, aes(x = x, y = f)) + #@ hab hier x = x gemacht; x = z ist falsch...
     geom_point(data = dat, aes(x = x, y = y)) +
     geom_line(show.legend = legend) +
     xlab("z-values") +
@@ -71,7 +71,7 @@ PlotSplineCompare <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
   plot_penalized <- data.frame(x = z, y = f_2)
   
   #plot
-  plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
+  plt1 <- ggplot(data = plot_spline, aes(x = x, y = y)) +
     xlab("z-values") +
     ylab("B(z)") +
     labs(subtitle = "B-Spline (blue) and P-Spline (red)") +

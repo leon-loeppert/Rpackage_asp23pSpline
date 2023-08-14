@@ -19,13 +19,13 @@ source("./R/Simulate_Data.R")
 # Data simulation: ----
 
 
-data <- SimulateData(3)
+data <- SimulateData(3000)
 z <- data$x 
 
 # Set parameters: ----
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
-m <- 15 # number of knots 
+m <- 40 # number of knots 
 l <- 3 # degree of the Basis Functions
 d <- m + l - 1
 
@@ -66,8 +66,8 @@ plot_B
 #############
 
 # Creation penalized weighted basis matrix: ----
-lambda <- 10
-PLS_Z <- CreatePenalizedBasis(Z, data$y, d, lambda)
+lambda <- 4
+PLS_Z <- CreatePenalizedBasis(Z, data$y, lambda)
 
 # Visualization of penalized weighted basis functions: ----
 PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")

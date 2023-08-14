@@ -118,10 +118,7 @@ CreateWeightedBasis <- function(l, d, z, knots, Z, y) {
   
   #weighted Z values
   #z
-  weighted_Z <- matrix(nrow = nrow(Z), ncol = ncol(Z))
-  for (i in 1:length(gamma)) {
-    weighted_Z[, i] <- Z[,i]*gamma[i]
-  }
+  weighted_Z <- Z %*% diag(c(gamma))
   
   return(weighted_Z)
   
@@ -141,10 +138,11 @@ CreateWeightedBasis <- function(l, d, z, knots, Z, y) {
 #' @return penalised Z matrix with evaluated points B(z) at the data points z and than penalized.
 #' @examples
 #' CreatePenalizedBasis (Z,data$y,k=2,lambda = 30)
-CreatePenalizedBasis <- function(Z, y, k, lambda) {
+CreatePenalizedBasis <- function(Z, y, lambda) {
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   
-  D <- diffmatrix(k, 1) # First difference matrix of size k
+  
+  D <- diffmatrix(dim(Z)[2], 1) # First difference matrix of size k
   
   K <- t(D) %*% D #the k-th order penalty matrix K
   
@@ -152,11 +150,8 @@ CreatePenalizedBasis <- function(Z, y, k, lambda) {
   PLS_estimator <- solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) %*% y
   
   #weighted Z values
-  #z
-  PLS_Z <- matrix(nrow = nrow(Z), ncol = ncol(Z))
-  for (i in 1:length(PLS_estimator)) {
-    PLS_Z[, i] <- Z[, i] * PLS_estimator[i]
-  }
+  PLS_Z <- Z %*% diag(c(PLS_estimator))
+  
   
   return(PLS_Z)
   
