@@ -34,15 +34,20 @@ z <- data$x
 y <- data$y
 a <- min(z)
 b <- max(z) 
-m <- 15
+m <- 40
 l <- 3 
 d <- m + l - 1
 lambda <- 0
 
 knots <- CreateKnots(a, b, m, equidistant = TRUE)
 Z <- CreateBasis(z, a, b, m, l)
+<<<<<<< HEAD
 weighted_Z <- CreateWeightedBasis(Z, y)
 PLS_Z <- CreatePenalizedBasis(Z, real, d, lambda)
+=======
+weighted_Z <- CreateWeightedBasis(l, d, z, knots, Z, y)
+PLS_Z <- CreatePenalizedBasis(Z, real, lambda)
+>>>>>>> 5c9a1a8db61da5a627279b6434357064922b57f1
 
 
 B_est <- apply(weighted_Z, 1, sum) # B spline mu hat
@@ -51,6 +56,7 @@ P_est <- apply(PLS_Z, 1, sum) # P spline mu hat
 
 
 plot(data)
+lines(x, P_est, type = "l", col = "blue", lwd = 2)
 lines(x, B_est, type = "l", col = "forestgreen", lwd = 2)
 lines(x, y = real, type = "l", col = "red", lwd = 2)
 title(main = count)
