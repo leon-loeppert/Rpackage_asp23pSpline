@@ -32,14 +32,29 @@ GCV <- GCV[-1,]
 optimal_lambda <- GCV[nrow(GCV) - 1, 1]
 optimal_lambda
 plot(GCV$lambda, GCV$MSE, type = "l")
-points(optimal_lambda, MSE(data$y, optimal_lambda, Z, K, n))
+points(optimal_lambda, MSE(data$y, optimal_lambda, Z))
 
 
 
 
+dMSE <- c()
+lambda_seq <- seq(0,1,0.01)
+for(lambda in lambda_seq){
+  dMSE <- c(dMSE, exact_fd(data$y, Z, lambda))
+}
+plot(lambda_seq, dMSE, type = "l")
 
 
 
+b_approx <- approx_fd(spline_MSE, 0.5)
+b_approx
+a_approx <- spline_MSE(data$y, Z, 0.5) - b_approx*0.5
+abline(a_approx, b = approx_fd(spline_MSE, 0.5), col = "red")
+
+b_exact <- exact_fd(data$y, Z, 0.5)
+b_exact
+a_exact <- spline_MSE(data$y, Z, 0.5) - b_exact*0.5
+abline(a, b = exact_fd(data$y, Z, 0.5), col = "green")
 
 
 
