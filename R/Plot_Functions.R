@@ -43,7 +43,7 @@ PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE)
   
   #plot
   plot_spline <- data.frame(x = z, y = f)# real = real) #@here die real function plotten
-  plt1 <- ggplot(data = plot_spline, aes(x = x, y = f)) + #@ hab hier x = x gemacht; x = z ist falsch...
+  plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
     geom_point(data = dat, aes(x = x, y = y)) +
     geom_line(show.legend = legend) +
     xlab("z-values") +
@@ -71,22 +71,29 @@ PlotSplineCompare <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
   plot_penalized <- data.frame(x = z, y = f_2)
   
   #plot
-  plt1 <- ggplot(data = plot_spline, aes(x = x, y = y)) +
+  plt1 <- ggplot(data = dat, aes(x = x, y = y)) +
+    geom_point() +
+    geom_line(data = plot_spline, aes(x = z, y = f), colour = "dodgerblue2", linewidth = 1.2, alpha = 0.92) +
+    geom_line(data = plot_penalized, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
+    
+    labs(subtitle = "B-Spline (blue) and P-Spline (red)") +
+    labs(color = "Basis Function") +
+    
     xlab("z-values") +
     ylab("B(z)") +
-    labs(subtitle = "B-Spline (blue) and P-Spline (red)") +
-    theme(plot.subtitle = element_markdown())+
-    labs(color = "Basis Function") +
     ggtitle(paste("B-Spline of Degree", l, "and P-Spline with penalty parameter",lambda)) +
-    geom_line(colour = "dodgerblue2", linewidth = 1.2, alpha = 0.92) +
-    geom_line(data = plot_penalized, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
+    
+    theme(plot.subtitle = element_markdown())+
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5),
           plot.subtitle = element_text(hjust = 0.5)) +
-    geom_point(data = dat, aes(x = x, y = y)) +
+    scale_fill_manual(values=c("dodgerblue2", "red"), 
+                      name="Splines",
+                      labels=c("B-Spline", "P-Spline")) +
     theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) +
-    annotate("text", x=3, y=-0.5, label= "B-Spline", colour = "dodgerblue2", size = 5) +
-    annotate("text", x=13.75, y=0, label= "P-Spline", colour = "red", size = 5)
+    
+    annotate("text", x=max(z)-2, y=max(f), label= "---   B-Spline", colour = "dodgerblue2", size = 3.5) +
+    annotate("text", x=max(z)-2, y=max(f)-1.5, label= "---   P-Spline", colour = "red", size = 3.5)
   
   plt1
   
