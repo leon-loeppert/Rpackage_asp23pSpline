@@ -17,7 +17,7 @@ z <- data$x
 y <- data$y
 a <- min(z)
 b <- max(z) 
-m <- 15
+m <- 40
 l <- 3 
 d <- m + l - 1
 
@@ -50,7 +50,7 @@ ggplot(data = data, aes(x = x, y = y)) +
   ggtitle("") +
   labs(subtitle = "Estimated P-Spline (red) and real underlying function (green)") +
   
-  geom_line(data = estimated_data, aes (x = x, y = P_est ), colour = "red", linewidth = 1.2) +
+  geom_line(data = estimated_data, aes (x = x, y = B_est ), colour = "red", linewidth = 1.2) +
   geom_line(data = estimated_data, aes (x = x, y = real), colour = "forestgreen" , linewidth = 1.2) +
   xlab("z-values") +
   ylab("B(z)") +
