@@ -31,7 +31,7 @@ CreateKnots <- function(a, b, m, equidistant = TRUE) {
   return(knots)
 }
 
-#' ind
+#' Indicatorfunction
 #'
 #' Calculates the basis functions for degree 0.
 #'
