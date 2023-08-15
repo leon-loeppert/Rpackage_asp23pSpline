@@ -108,11 +108,8 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
 #' @return weighted Z matrix with evaluated points B(z) at the data points z and than weighted.
 #' @examples
 #' CreateWeightedBasis (3,12,z,knots,Z,data$y)
-CreateWeightedBasis <- function(l, d, z, knots, Z, y) {
-  #d <- m + l - 1
-  
-  #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
-  
+CreateWeightedBasis <- function(Z, y) {
+
   #calculate the weights
   gamma <- solve(t(Z) %*% Z) %*% t(Z) %*% y
   

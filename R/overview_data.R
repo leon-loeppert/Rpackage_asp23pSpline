@@ -41,7 +41,7 @@ lambda <- 0
 
 knots <- CreateKnots(a, b, m, equidistant = TRUE)
 Z <- CreateBasis(z, a, b, m, l)
-weighted_Z <- CreateWeightedBasis(l, d, z, knots, Z, y)
+weighted_Z <- CreateWeightedBasis(Z, y)
 PLS_Z <- CreatePenalizedBasis(Z, real, d, lambda)
 
 
