@@ -40,7 +40,7 @@ spline_predict <- function(weighted_penalized_Z){
 PlotSpline <- function(f_hat, penalized = FALSE, lambda) {
   
   #title
-  titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", lambda, "as penalty parameter"),
+  titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", round(lambda, 4), "as penalty parameter"),
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   
   #plot
@@ -84,7 +84,7 @@ PlotSplineCompare <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
     
     xlab("z-values") +
     ylab("B(z)") +
-    ggtitle(paste("B-Spline of Degree", l, "and P-Spline with penalty parameter",lambda)) +
+    ggtitle(paste("B-Spline of Degree", l, "and P-Spline with penalty parameter", round(lambda, 4)) +
     
     theme(plot.subtitle = element_markdown())+
     theme_minimal() +

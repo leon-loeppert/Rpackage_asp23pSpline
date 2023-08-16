@@ -53,7 +53,6 @@ PlotBasisCurves(z, weighted_Z, m, legend = FALSE, "weighted")
 #############
 
 # Prediction of B-spline mu: ----
-
 f_hat <- spline_predict(weighted_Z)
 
 # Visualization of B-splines: ----
@@ -76,8 +75,11 @@ PLS_Z <- CreatePenalizedBasis(Z, data$y, optimal_lambda)
 # Visualization of penalized weighted basis functions: ----
 PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")
 
+# Prediction of B-spline mu: ----
+f_hat <- spline_predict(PLS_Z)
+
 # Visualization of  P-spline: -----
-plot_P <- PlotSpline(l, m, PLS_Z, z, data, optimal_lambda, penalized = TRUE)
+plot_P <- PlotSpline(f_hat, penalized = TRUE, optimal_lambda)
 plot_P
 
 # Comparison of B- and P-spline: -----
