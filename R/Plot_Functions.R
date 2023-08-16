@@ -13,6 +13,7 @@ PlotData <- function(data, legend = FALSE) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
+
 PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
   df <- data.frame(x = rep(z, times = ncol(B)), y = c(B), element = rep(1:ncol(B), each = length(z)))
   
@@ -33,7 +34,6 @@ PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
 
 PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE) {
     
-  
   #calculate the function (mu hat)
   f <- apply(weighted_Z, 1, sum)
   
@@ -58,6 +58,7 @@ PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE)
   
   return(plt1)
 }
+
 
 PlotSplineCompare <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
   
