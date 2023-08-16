@@ -83,6 +83,7 @@ optimize_pspline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
     stop("Criterion must be one of 'AIC' or 'MSE'.")
   )
   
+  # Our own optimization algorithm (Quasi-Newton approach)
   if (method == "asp23pSpline") {
     approx_fd <- function(fun, lambda) {
       return((fun(lambda + h) - fun(lambda)) / h)
@@ -129,6 +130,7 @@ optimize_pspline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
       return(results)
     }
     
+  # Optimization algorithms from the optim() function
   } else if (method %in% c("Nelder-Mead", "BFGS", "CG", "L-BFGS-B", "SANN", "Brent")) {
     optimizer <- function(target) {
       optim_result <- optim(par = lambda, fn = target, method = method, 
@@ -153,6 +155,7 @@ optimize_pspline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
   
   result <- optimizer(target)
   
+  # Console output
   if (as.numeric(result$algorithm['iterations']) < maxit) {
     cat(paste0("The optimal lambda is ", round(result$lambda, 4), " and corresponds to ", 
                ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n", 
