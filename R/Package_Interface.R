@@ -15,6 +15,7 @@ source("./R/Create_Basis_Functions.R")
 source("./R/Plot_Functions.R")
 source("./R/Helper_Functions.R")
 source("./R/Simulate_Data.R")
+source("./R/Package_lamba.R")
 
 # Data simulation: ----
 
@@ -66,6 +67,7 @@ plot_B
 #############
 
 # Creation penalized weighted basis matrix: ----
+
 lambda <- 100
 PLS_Z <- CreatePenalizedBasis(Z, data$y, lambda)
 
