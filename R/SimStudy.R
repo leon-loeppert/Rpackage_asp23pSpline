@@ -1,6 +1,6 @@
 # Simulationsstudie
 
-count <- 1
+count <- 6
 data <- SimulateData(count)
 x <- data$x
 #n <- length(data$x)
