@@ -15,11 +15,9 @@ source("./R/Create_Basis_Functions.R")
 source("./R/Plot_Functions.R")
 source("./R/Helper_Functions.R")
 source("./R/Simulate_Data.R")
-source("./R/Package_lamba.R")
+source("./R/Optimization_lambda.R")
 
 # Data simulation: ----
-
-
 data <- SimulateData(3)
 z <- data$x 
 y <- data$y
@@ -32,8 +30,7 @@ l <- 3 # degree of the Basis Functions
 d <- m + l - 1
 
 # Plot data: ----
-PlotData(data)
-
+PlotData(data) #@geht irgendwie nicht mehr??
 
 ##################
 # Basis functions
@@ -41,7 +38,6 @@ PlotData(data)
 
 # Creation of basis matrix: ----
 Z <- CreateBasis(z, a, b, m, l)
-#Z
 
 # Visualization of basis functions: ----
 PlotBasisCurves(z, Z, m, legend = FALSE, "normal")
@@ -68,8 +64,9 @@ plot_B
 
 # Creation penalized weighted basis matrix: ----
 
-lambda <- 100
-PLS_Z <- CreatePenalizedBasis(Z, data$y, lambda)
+  # optimal_lambda <- optimize_pspline(Z = Z, y = y) # @ mach ich später
+lambda <- 1
+PLS_Z <- CreatePenalizedBasis(Z, data$y, optimal_lambda)
 
 # Visualization of penalized weighted basis functions: ----
 PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")

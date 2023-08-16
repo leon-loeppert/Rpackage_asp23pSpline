@@ -167,5 +167,5 @@ optimize_pspline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
   return(result)
 }
 
-optimize_pspline(Z = Z, y = y, method = "asp23pSpline", criterion = "MSE")
+# optimize_pspline(Z = Z, y = y, method = "asp23pSpline", criterion = "MSE")
 
