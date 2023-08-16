@@ -32,25 +32,27 @@ PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-PlotSpline <- function(l, m, weighted_Z, z, dat, lambda = 30, penalized = FALSE) {
-    
-  #calculate the function (mu hat)
-  f <- apply(weighted_Z, 1, sum)
+spline_predict <- function(weighted_penalized_Z){
+  f_hat <- apply(weighted_penalized_Z, 1, sum)
+  return(f_hat)
+}
+
+PlotSpline <- function(f_hat, penalized = FALSE, lambda) {
   
   #title
   titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", lambda, "as penalty parameter"),
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   
   #plot
-  plot_spline <- data.frame(x = z, y = f)# real = real) #@here die real function plotten
-  plt1 <- ggplot(data = plot_spline, aes(x = z, y = f)) +
-    geom_point(data = dat, aes(x = x, y = y)) +
-    geom_line(show.legend = legend) +
+  plot_spline <- data.frame(x = z, y = f_hat)
+  plt1 <- ggplot() +
+    geom_point(aes(x = z, y = y)) +
+    geom_line(data = plot_spline, aes(x = z, y = f_hat), show.legend = legend,
+              colour = ifelse(penalized, "dodgerblue2", "red"), linewidth = 1.2) +
     xlab("z-values") +
-    ylab("B(z)") +
+    ylab(expression(hat(f))) +
     labs(color = "Basis Function") +
     ggtitle(titles) +
-    geom_line(colour = ifelse(penalized,"dodgerblue2","red"), linewidth = 1.2) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5)) 
      #+

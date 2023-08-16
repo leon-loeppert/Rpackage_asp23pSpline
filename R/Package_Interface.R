@@ -42,7 +42,7 @@ Z <- CreateBasis(z, a, b, m, l)
 PlotBasisCurves(z, Z, m, legend = FALSE, "normal")
 
 # Creation of weighted basis matrix: ----
-weighted_Z <- CreateWeightedBasis(Z, data$y)
+weighted_Z <- CreateWeightedBasis(Z, y)
 
 # Visualization of weighted basis functions: ----
 PlotBasisCurves(z, weighted_Z, m, legend = FALSE, "weighted")
@@ -52,8 +52,12 @@ PlotBasisCurves(z, weighted_Z, m, legend = FALSE, "weighted")
 # B-splines
 #############
 
+# Prediction of B-spline mu: ----
+
+f_hat <- spline_predict(weighted_Z)
+
 # Visualization of B-splines: ----
-plot_B <- PlotSpline(l, m, weighted_Z, z, data, lambda, penalized = FALSE)
+plot_B <- PlotSpline(f_hat, penalized = FALSE)
 plot_B
 
 
