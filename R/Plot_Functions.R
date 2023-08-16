@@ -1,14 +1,13 @@
 PlotData <- function(data, legend = FALSE) {
   
-  knots <- CreateKnots(a, b, m, equidistant = TRUE)
+  #knots <- CreateKnots(a, b, m, equidistant = TRUE)
 
   ggplot(data, aes(x = x, y = y)) +
     geom_point() +
-    geom_vline(xintercept = knots, lty = 2, col = "blue", linewidth = 0.4, alpha = 0.3) +
-    xlab("z-values") +
-    ylab("B(z)") +
-    #labs(color = "Basis Function") +
-    ggtitle(paste("Data to approximate by splines")) +
+    #geom_vline(xintercept = knots, lty = 2, col = "blue", linewidth = 0.4, alpha = 0.3) +
+    xlab("z") +
+    ylab("y") +
+    ggtitle(paste("Data")) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
 }
@@ -20,7 +19,7 @@ PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
   ggplot(df, aes(x = x, y = y, color = factor(element))) +
     geom_line(show.legend = legend) +
     geom_vline(xintercept = knots_vec, lty = 2, col = "grey", linewidth = 0.4) +
-    xlab("z-values") +
+    xlab("z") +
     ylab("B(z)") +
     labs(color = "Basis Function") +
     ggtitle(ifelse(type_plot == "normal", 
@@ -37,10 +36,10 @@ spline_predict <- function(weighted_penalized_Z){
   return(f_hat)
 }
 
-PlotSpline <- function(f_hat, penalized = FALSE, lambda) {
+PlotSpline <- function(f_hat, penalized = FALSE, lambda = optimal_lambda) {
   
   #title
-  titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", round(lambda, 4), "as penalty parameter"),
+  titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", round(lambda, 2), "as penalty parameter"),
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   
   #plot
@@ -48,9 +47,9 @@ PlotSpline <- function(f_hat, penalized = FALSE, lambda) {
   plt1 <- ggplot() +
     geom_point(aes(x = z, y = y)) +
     geom_line(data = plot_spline, aes(x = z, y = f_hat), show.legend = legend,
-              colour = ifelse(penalized, "dodgerblue2", "red"), linewidth = 1.2) +
-    xlab("z-values") +
-    ylab(expression(hat(f))) +
+              colour = ifelse(penalized, "red", "dodgerblue2"), linewidth = 1.2) +
+    xlab("z") +
+    ylab(expression(hat(f)*"(z)")) +
     labs(color = "Basis Function") +
     ggtitle(titles) +
     theme_minimal() +
@@ -61,8 +60,9 @@ PlotSpline <- function(f_hat, penalized = FALSE, lambda) {
   return(plt1)
 }
 
-
-PlotSplineCompare <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
+#@ hier noch predict function für f und f_2 implementieren
+#@ Hier ggf. einen ggtitle, der über beide Bilder geht, sonst hat man Wiederholung mit degree und knots
+PlotSplineCompare <- function(l, weighted_Z, PLS_Z, z, lambda = optimal_lambda, dat) {
   
   #calculate the function
   f <- apply(weighted_Z, 1, sum)
@@ -82,9 +82,9 @@ PlotSplineCompare <- function(l,weighted_Z, PLS_Z, z, lambda,dat) {
     labs(subtitle = "B-Spline (blue) and P-Spline (red)") +
     labs(color = "Basis Function") +
     
-    xlab("z-values") +
-    ylab("B(z)") +
-    ggtitle(paste("B-Spline of Degree", l, "and P-Spline with penalty parameter", round(lambda, 4)) +
+    xlab("z") +
+    ylab(expression(hat(f)*"(z)")) +
+    ggtitle(paste("B-Spline of Degree", l, "and P-Spline with penalty parameter", round(lambda, 2))) +
     
     theme(plot.subtitle = element_markdown())+
     theme_minimal() +

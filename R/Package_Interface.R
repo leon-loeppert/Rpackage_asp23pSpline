@@ -83,7 +83,7 @@ plot_P <- PlotSpline(f_hat, penalized = TRUE, optimal_lambda)
 plot_P
 
 # Comparison of B- and P-spline: -----
-ggarrange(plot_B, plot_P, ncol = 2, nrow = 1)
+ggarrange(plot_B, plot_P, ncol = 2, nrow = 1) #@ Hier noch machen, dass Titel über beide geht
 PlotSplineCompare(l, weighted_Z, PLS_Z, z, optimal_lambda, data)
 
 
