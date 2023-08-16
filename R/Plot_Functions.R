@@ -1,6 +1,6 @@
-source("./R/Helper_Functions.R")
-
 PlotData <- function(data, legend = FALSE) {
+  
+  knots <- CreateKnots(a, b, m, equidistant = TRUE)
 
   ggplot(data, aes(x = x, y = y)) +
     geom_point() +

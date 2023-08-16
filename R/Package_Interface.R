@@ -30,7 +30,7 @@ l <- 3 # degree of the Basis Functions
 d <- m + l - 1
 
 # Plot data: ----
-PlotData(data) #@geht irgendwie nicht mehr??
+PlotData(data) 
 
 ##################
 # Basis functions
