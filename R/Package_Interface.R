@@ -27,7 +27,6 @@ a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
 m <- 40 # number of knots 
 l <- 3 # degree of the Basis Functions
-d <- m + l - 1
 
 # Plot data: ----
 PlotData(data) 
@@ -79,7 +78,7 @@ plot_P
 
 # Comparison of B- and P-spline: -----
 ggarrange(plot_B, plot_P, ncol = 2, nrow = 1)
-PlotSplineCompare(l, weighted_Z, PLS_Z, z, lambda,data)
+PlotSplineCompare(l, weighted_Z, PLS_Z, z, optimal_lambda, data)
 
 
 ###################
