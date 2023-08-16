@@ -121,3 +121,121 @@ stochastic_gradient_descent <-
   }
 
 stochastic_gradient_descent(derivative, 0.1, 0.99, 0.00000001, 10000, batch_size = 32, decay = 0.01)
+
+
+
+
+
+
+## Exact first derivative of MSE target function (exact): ----
+
+exact_fd <-
+  function(y,Z,lambda){
+    d <- dim(Z)[2]
+    D <- diffmatrix(d, 1)
+    K <- t(D) %*% D 
+    n <- dim(Z)[1]
+    
+    T0 <- solve(t(Z)%*%Z+lambda*K)
+    t1 <- T0 %*% t(Z)%*%y
+    t2 <- 1-sum(diag((Z%*%T0%*%t(Z))))/n
+    t3 <- y - Z %*% t1
+    
+    result <-
+      sum((2/(t2^2))*t3*(Z%*%T0%*%K%*%t1) - (2/(t2^3*n))*sum(diag((K%*%T0%*%t(Z)%*%Z%*%T0)))*(t3 * t3))/n
+    return(result)
+  }
+
+# Quasi-Newton with secant approximation of second derivative: ----
+approx_sd <- function(dfun, lambda, h = 1e-12) {
+  return((dfun(data$y, Z, lambda + h) - dfun(data$y, Z, lambda)) / h)
+}
+
+optimize <- function(dfun, ddfun, lambda, e){
+  first_der <- dfun(data$y, Z, lambda)
+  delta <- abs(first_der)
+  i <- 1
+  while(delta > e){
+    lambda <- lambda - dfun(data$y, Z, lambda) / ddfun(dfun, lambda)
+    delta <- abs(dfun(data$y, Z, lambda))
+    i <- i + 1
+    cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
+  }
+  return(lambda)
+}
+
+optimize(exact_fd, approx_sd, 0, 1e-12)
+
+
+
+
+
+
+
+
+
+# AIC ----
+GAIC <- data.frame(lambda = NA, AIC = NA)
+
+for(lambda in seq(0, 3, 0.01)){
+  
+  PLS_Z <- CreatePenalizedBasis(Z, y, lambda)
+  f_hat <- apply(PLS_Z, 1, sum)
+  D <- diffmatrix(d, 1)
+  K <- t(D) %*% D 
+  n <- length(f_hat)
+  S <- Z %*% solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) # p. 469 - Smoother Matrix
+  trS <- sum(diag(S))
+  
+  sigma_sq_hat <- sum((y-f_hat)^2)/n
+  AIC <- n*log(sigma_sq_hat) + 2*(trS + 1)
+  AIC
+  
+  GAIC <- rbind(GAIC, c(lambda, AIC))
+  
+}
+GAIC
+plot(GAIC$lambda, GAIC$AIC, type = "l")
+
+GAIC[which.min(GAIC$AIC),]
+
+
+
+
+
+
+
+
+
+
+
+
+# Alternative with optim() optimization alogirthm: ----
+
+optim(par = 0, fn = spline_MSE, y = data$y, Z = Z, method = "asp23pSpline", control=list(trace=TRUE))
+
+
+
+
+
+
+# Optimization using Akaike Information Criterion (AIC) - Minimizing AIC: ----
+
+spline_AIC <-
+  function(y, Z, lambda){
+    PLS_Z <- CreatePenalizedBasis(Z, y, lambda)
+    f_hat <- apply(PLS_Z, 1, sum)
+    
+    D <- diffmatrix(d, 1)
+    K <- t(D) %*% D 
+    n <- length(f_hat)
+    S <- Z %*% solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) # p. 469 - Smoother Matrix
+    trS <- sum(diag(S))
+    
+    sigma_sq_hat <- sum((y-f_hat)^2)/n
+    AIC <- n*log(sigma_sq_hat) + 2*(trS + 1)
+    return(AIC)
+  }
+
+optim(par = 0, fn = spline_AIC, y = data$y, Z = Z, method = "BFGS")$par
+optimize(spline_AIC)

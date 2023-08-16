@@ -1,197 +1,171 @@
-# Leons optimization for lambda
-source("./R/Create_Basis_Functions.R")
-source("./R/Plot_Functions.R")
-source("./R/Helper_Functions.R")
-source("./R/simulate_data.R")
+#source("./R/Create_Basis_Functions.R")
+#source("./R/Plot_Functions.R")
+#source("./R/Helper_Functions.R")
+#source("./R/simulate_data.R")
+#
+#data <- SimulateData(3000)
+#plot(data$x, data$y, type = "p")
+#z <- data$x 
+#a <- min(z) # left border; recommended to set min(z)
+#b <- max(z) # right border; recommended to set max(z)
+#m <- 40 # number of knots 
+#l <- 3 # degree of the Basis Functions
+#d <- m + l - 1
+#
+#Z <- CreateBasis(z, a, b, m, l)
+#y <- data$y
 
+# Optimization for lambda ----
 
-# Using Generalized Cross Validation (GCV) - Fahrmeier Book: ----
-
-data <- SimulateData(30000)
-plot(data$x, data$y, type = "p")
-z <- data$x 
-a <- min(z) # left border; recommended to set min(z)
-b <- max(z) # right border; recommended to set max(z)
-m <- 40 # number of knots 
-l <- 3 # degree of the Basis Functions
-d <- m + l - 1
-knots <- CreateKnots(a, b, m, equidistant = TRUE)
-Z <- CreateBasis(z, a, b, m, l)
-weighted_Z <- CreateWeightedBasis(l, d, z, knots, Z, data$y)
-PlotSpline(l, m, weighted_Z, z, data, lambda, penalized = FALSE)
-
-# For Smoother Matrix:
-lambda <- 1
-D <- diffmatrix(d, 1) # First difference matrix of size k
-K <- t(D) %*% D #the k-th order penalty matrix K
-
-GCV <- data.frame(lambda = NA, MSE = NA)
-n <- length(data$x)
-i <- 1
-MSE <- NA
-MSE_prev <- NA
-lambda_seq <- seq(0, 10, 0.1)
-
-while(MSE_prev >= MSE | is.na(MSE_prev)){
-    lambda <- lambda_seq[i]
-    MSE_prev <- MSE
-    PLS_Z <- CreatePenalizedBasis(Z, data$y, lambda)
-    f_hat <- apply(PLS_Z, 1, sum)
-    
-    S <- Z %*% solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) # p. 469 - Smoother Matrix
-    trS <- sum(diag(S))
-    
-    MSE <- 1/n * sum(((data$y-f_hat)/(1-trS/n))^2)
-    GCV <- rbind(GCV, c(lambda, MSE))
-    i <- i + 1
-}
-GCV <- GCV[-1,]
-
-GCV
-plot(GCV$lambda, GCV$MSE, type = "l")
-
-
-
-# Alternative with optim()
-
-MSE <- 
-  function(f, lambda, Z, K, n){
-    PLS_Z <- CreatePenalizedBasis(Z, data$y, lambda)
-    f_hat <- apply(PLS_Z, 1, sum)
-    
-    S <- Z %*% solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z)
-    trS <- sum(diag(S))
-    result <- 1/n * sum(((f-f_hat)/(1-trS/n))^2)
-    return(result)
-  }
-MSE(data$y, 1, Z, K, n)
-
-optim(par = 0, fn = MSE, f = data$y, Z = Z, K=K, n=n, method = "BFGS")
-
-# Alternative with manual newton raphson optim. algorithm (sind nur Versuche):
-derivative <-
-  function(y,Z,lambda,K, n){
-    T0 <- solve(t(Z)%*%Z+lambda*K)
-    t1 <- T0 %*% t(Z)%*%y
-    t2 <- 1-sum(diag((Z%*%T0%*%t(Z))))/n
-    t3 <- y - Z %*% t1
-    
-    result <-
-      (2/(t2^2))*t3*(Z%*%T0%*%K%*%t1) - (2/(t2^3*n))*sum(diag((K%*%T0%*%t(Z)%*%Z%*%T0)))*(t3 * t3)
-    return(result)
-  }
-
-lamb <- 0.5
-df <- sum(derivative(data$y, Z, lamb, K,n))/n
-
-a <- GCV$MSE[GCV$lambda == lamb] - df*GCV$lambda[GCV$lambda == lamb]
-a
-
-liney <- a+df*seq(0,10,0.1)
-liney
-lines(seq(0,10,0.1), liney)
-
-optmization_algorithm <- function(fun, dfun, x0, e){
-  mse <- fun(data$y, x0, Z, K, n)
-  delta <- abs(mse)
-  while(delta > e){
-    x0 <- x0 - fun(data$y, x0, Z, K, n) / sum(dfun(data$y, Z, x0, K,n))/n
-    delta <- abs(fun(data$y, x0, Z, K, n))
-  }
-  return(x0)
-}
-
-newton_raphson(MSE, derivative, 0, 0.0001)
-
-num_iterations <- 1000
-e <- 0.0001
-
-#Momentum-based Gradient Descent?
-# SGD?
-#https://machinelearningmastery.com/tour-of-optimization-algorithms/#:~:text=Differential%20Objective%20Function-,Optimization%20Algorithms,maximum%20output%20of%20the%20function.
-gradient_descent <-
-  function(gradient, initial_theta, initial_rate, e, num_iterations, decay, alpha, beta){
-    i <- 1
-    theta <- initial_theta
-    #v <- 0
-    
-    delta <- Inf
-    while(e < delta){
-      #learning_rate <- initial_rate * (1 / (1 + decay * i))
-      learning_rate <- initial_rate
- 
-      #v <- beta*v + (1-beta)*sum(gradient(data$y, Z, theta, K,n))/n
-      theta_old <- theta
-      theta <- theta - learning_rate*sum(gradient(data$y, Z, theta, K,n))/n
-      
-      #delta <- abs(MSE(data$y, theta_old, Z, K, n) - MSE(data$y, theta, Z, K, n))
-      delta <- abs(theta_old - theta)
-      i <- i+1
-      cat(paste("Iteration", i, ": lambda = ", theta, "\n"))
-    }
-    return(theta)
-  }
-
-gradient_descent(derivative, 0, 0.999, 0.0001, 2000, 0.001, 0.01, 0.9)
-
-# SDG:
-
-stochastic_gradient_descent <-
-  function(gradient, initial_theta, initial_rate, e, num_iterations, batch_size = 32, decay){
-    i <- 1
-    theta <- initial_theta
-    learning_rate <- initial_rate
-    delta <- Inf
-    while(e < delta){
-      index <- sample(1:n, replace = FALSE)
-      data <- data[index, ]
-      learning_rate <- initial_rate * (1 / (1 + decay * i))
-      #Z <- Z[index, ]
-      for(batch in seq(1, n, batch_size)){
-        mini_batch_y <- data$y[batch:min(batch+batch_size-1, n)]
-        mini_batch_Z <- CreateBasis(data$x[batch:min(batch+batch_size-1, n)], a, b, m, l)
-        n2 <- length(mini_batch_y)
-        
-        theta_old <- theta
-        theta <- theta - learning_rate*sum(gradient(mini_batch_y, mini_batch_Z, theta, K,n2))/n2
-        delta <- abs(theta_old - theta)
-        if(e >= delta){return(theta)}
-        }
-      
-      i <- i+1
-      cat(paste("Iteration", i, ": lambda = ", theta, "\n"))
-    }
-    return(theta)
-  }
-
-stochastic_gradient_descent(derivative, 0.1, 0.1999, 0.00001, 10000, batch_size = 32, decay = 0.01)
-
-
-# Quasi Newton with Approximation of second derrivative: (Taylor)
-ddf <- function(f, x, h = 1e-8) {
-  return(((sum(f(data$y, Z, x+h, K,n))/n - 2 * sum(f(data$y, Z, x, K,n))/n + sum(f(data$y, Z, x-h, K,n))/n)) / (h * h))
-}
-
-ddf(derivative, 0.01)
-
-new_raph <- function(dfun, ddfun, x0, e){
-  ableitung <- sum(dfun(data$y, Z, x0, K, n))/n
-  delta <- abs(ableitung)
-  while(delta > e){
-    x0 <- x0 - (sum(dfun(data$y, Z, x0, K, n))/n) / ddf(derivative, x0)
-    delta <- abs(dfun(data$y, x0, Z, K, n))
-  }
-  return(x0)
-}
-
-new_raph(derivative, ddf, 0.1, 0.0001)
-
-
-deriv <- c()
-for(lambda in seq(0.1, 5, 0.1)){
+optimize_pspline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", criterion = "AIC", tolerance = 1e-5, h = 1e-5, maxit = 100){
   
-  deriv <- cbind(deriv, sum(derivative(y, Z, lambda, K, n))/n)
+  # Validate input parameters
+  if (initial_lambda < 0) {
+    stop("Initial lambda must be positive.")
+  } else if (initial_lambda) {
+    warning("Optimization starting from B-Spline case (initial lambda = 0) is recommended.")
+  }
+  if (maxit < 1) {
+    stop("There must be at least 1 iteration.")
+  }
+  if (tolerance >= 0.1) {
+    message(
+      "Warning: It is recommended to use smaller values for \"tolerance\" for the algorithm to converge."
+    )
+    readline(prompt = "Press [enter] to continue or [esc] to cancel.")
+  }
+  if (method != "asp23pSpline" & h != 1e-5) {
+    warning(
+      "The \"h\" argument is only implemented in the \"asp23pSpline\" method and therefore is ignored here."
+    )
+  }
+  if (h >= 0.1) {
+    message(
+      "Warning: It is recommended to use smaller values for \"h\" to get reasonable approximations of the differentials."
+    )
+    readline(prompt = "Press [enter] to continue or [esc] to cancel.")
+  }
+  
+  # Initialize lambda (parameter to optimize)
+  lambda <- initial_lambda
+  
+  d <- dim(Z)[2]
+  D <- diffmatrix(d, 1)
+  K <- t(D) %*% D
+  n <- dim(Z)[1]
+  
+  # Define target functions
+  target <- switch(
+    criterion,
+    MSE = function(lambda) {
+      PLS_Z <- CreatePenalizedBasis(Z, y, lambda)
+      f_hat <- apply(PLS_Z, 1, sum)
+      
+      S <-
+        Z %*% solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) # p. 469 - Smoother Matrix
+      trS <- sum(diag(S))
+      
+      MSE <- 1 / n * sum(((y - f_hat) / (1 - trS / n)) ^ 2)
+      
+      return(MSE)
+    },
+    AIC = function(lambda) {
+      PLS_Z <- CreatePenalizedBasis(Z, y, lambda)
+      f_hat <- apply(PLS_Z, 1, sum)
+      
+      S <- Z %*% solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) # p. 469 - Smoother Matrix
+      trS <- sum(diag(S))
+      
+      sigma_sq_hat <- sum((y - f_hat) ^ 2) / n
+      AIC <- n * log(sigma_sq_hat) + 2 * (trS + 1)
+      return(AIC)
+    },
+    stop("Criterion must be one of 'AIC' or 'MSE'.")
+  )
+  
+  if (method == "asp23pSpline") {
+    approx_fd <- function(fun, lambda) {
+      return((fun(lambda + h) - fun(lambda)) / h)
+    }
+    
+    approx_sd <- function(fun, lambda) {
+      second_derivative <-
+        (fun(lambda + h) - 2 * fun(lambda) + fun(lambda - h)) / (h ^ 2)
+      return(second_derivative)
+    }
+    
+    optimizer <- function(fun, lambda = initial_labda) {
+      i <- 0
+      delta <- tolerance + 1
+      lambda <- initial_lambda
+      fd <- approx_fd(fun, lambda)
+      
+      while(delta > tolerance & i < maxit) {
+        i <- i + 1
+        lambda <-
+          lambda - fd / approx_sd(fun, lambda)
+        fd <- approx_fd(fun, lambda)
+        delta <- abs(fd)
+        cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
+        if (lambda < 0) {
+          message(
+            "Warning: Invalid results. Setting initial lambda to 0 (recommended) and restarting algorithm..."
+          )
+          lambda <- 0
+          i <- 0
+        }
+      }
+      
+      results <-
+        list(
+          "algorithm" = list(
+            "criterion" = criterion,
+            "method" = method,
+            "iterations" = i
+          ),
+          "lambda" = lambda,
+          "value" = fun(lambda)
+        )
+      return(results)
+    }
+    
+  } else if (method %in% c("Nelder-Mead", "BFGS", "CG", "L-BFGS-B", "SANN", "Brent")) {
+    optimizer <- function(target) {
+      optim_result <- optim(par = lambda, fn = target, method = method, 
+                            control=list(maxit = maxit, abstol = tolerance, trace=TRUE))
+      results <-
+        list(
+          "algorithm" = list(
+            "criterion" = criterion,
+            "method" = method,
+            "iterations" = as.numeric(optim_result$counts['gradient'])
+          ),
+          "lambda" = optim_result$par,
+          "value" = optim_result$value
+        )
+      return(results)
+    }
+    
+  } else {
+    stop("Optimization method must be one of c(\"asp23pSpline\", \"Nelder-Mead\", 
+         \"BFGS\", \"CG\", \"L-BFGS-B\", \"SANN\", \"Brent\").")
+  }
+  
+  result <- optimizer(target)
+  
+  if (as.numeric(result$algorithm['iterations']) < maxit) {
+    cat(paste0("The optimal lambda is ", round(result$lambda, 4), " and corresponds to ", 
+               ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n", 
+               "The optimization took ", result$algorithm$iterations, 
+               " iterations to converge.\n"))
+  } else {
+    cat(paste0("The lambda obtained after the maximum of ", result$algorithm$iterations, 
+               " iterations is ", round(result$lambda, 4), " and corresponds to ", 
+               ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n"))
+    warning("The maximum number of iterations was not sufficient for the algorithm to converge.")
+  }
+  return(result)
 }
-plot(seq(0.1,5,0.1), deriv)
-ddf(derivative, 0.02)
+
+optimize_pspline(Z = Z, y = y, method = "asp23pSpline", criterion = "MSE")
 

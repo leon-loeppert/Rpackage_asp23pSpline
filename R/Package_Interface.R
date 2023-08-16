@@ -21,6 +21,7 @@ source("./R/Simulate_Data.R")
 
 data <- SimulateData(2)
 z <- data$x 
+y <- data$y
 
 # Set parameters: ----
 a <- min(z) # left border; recommended to set min(z)
