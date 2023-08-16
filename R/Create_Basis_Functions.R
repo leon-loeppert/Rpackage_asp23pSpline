@@ -153,3 +153,42 @@ CreatePenalizedBasis <- function(Z, y, lambda) {
   return(PLS_Z)
   
 }
+
+
+
+# Implementation of weighted and penalized basis functions via: ----
+
+#' CreateWeightedPenalizedBasis
+#'
+#' Implementation of weighted and penalized basis functions:
+#'
+#' @param Z Z matrix with evaluated points B(z) at the data points z
+#' @param y data values y
+#' @param lambda penalisation term for penalized basis functions
+#' @return penalised Z matrix with evaluated points B(z) at the data points z and than penalized.
+#' @examples
+#' CreateWeightedPenalizedBasis (Z,data$y,lambda = 30)
+#' CreateWeightedPenalizedBasis (Z, y)
+CreateWeightedPenalizedBasis <- function(Z,y,lambda = 0) {
+  
+  ##weighted basis function
+  #if lambda = 0 --> weighted
+  
+  ##penalized basis function
+  if(lambda != 0) { 
+    
+    D <- diffmatrix(dim(Z)[2], 1) # First difference matrix of size k
+    
+    K <- t(D) %*% D #the k-th order penalty matrix K
+    
+  }
+  
+  #calculate the weights
+  gamma <- solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) %*% y
+  
+  #weighted Z values
+  returned_Z <- Z %*% diag(c(gamma))
+  
+  return(returned_Z)
+  
+}

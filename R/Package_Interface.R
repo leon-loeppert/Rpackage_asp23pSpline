@@ -19,7 +19,7 @@ source("./R/Simulate_Data.R")
 # Data simulation: ----
 
 
-data <- SimulateData(2)
+data <- SimulateData(3)
 z <- data$x 
 y <- data$y
 
@@ -66,7 +66,7 @@ plot_B
 #############
 
 # Creation penalized weighted basis matrix: ----
-lambda <- 10
+lambda <- 100
 PLS_Z <- CreatePenalizedBasis(Z, data$y, lambda)
 
 # Visualization of penalized weighted basis functions: ----
