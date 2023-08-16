@@ -64,15 +64,17 @@ plot_B
 
 # Creation penalized weighted basis matrix: ----
 
-  # optimal_lambda <- optimize_pspline(Z = Z, y = y) # @ mach ich später
-lambda <- 1
-PLS_Z <- CreatePenalizedBasis(Z, data$y, optimal_lambda)
+optimal_lambda <- optimize_pspline(Z = Z, y = y)$lambda
+PLS_Z <- CreatePenalizedBasis(Z, data$y, optimal_lambda) 
+#@ Die PLS_Z wird in der Optimierung ja auch berechnet. Es ist also irgendwie unnötig, sie noch mal zu berechnen.
+#@ Das sind so Sachen, da müssen wir bei der finalen Funtion auf jeden Fall noch mal ran und Doppelberechnungen vermeiden.
+
 
 # Visualization of penalized weighted basis functions: ----
 PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")
 
 # Visualization of  P-spline: -----
-plot_P <- PlotSpline(l, m, PLS_Z, z, data, lambda, penalized = TRUE)
+plot_P <- PlotSpline(l, m, PLS_Z, z, data, optimal_lambda, penalized = TRUE)
 plot_P
 
 # Comparison of B- and P-spline: -----
@@ -88,9 +90,9 @@ PlotSplineCompare(l, weighted_Z, PLS_Z, z, lambda,data)
 source("./R/LMLS Attempt.R")
 source("./R/CI around splines.R")
 
-plot_B_CI <- PlotSplineCI(l, m, weighted_Z, z, data, lambda, penalized = FALSE, CI)
+plot_B_CI <- PlotSplineCI(l, m, weighted_Z, z, data, optimal_lambda, penalized = FALSE, CI)
 plot_B_CI
-plot_P_CI <- PlotSplineCI(l, m, PLS_Z, z, data, lambda, penalized = TRUE, CI)
+plot_P_CI <- PlotSplineCI(l, m, PLS_Z, z, data, optimal_lambda, penalized = TRUE, CI)
 plot_P_CI
 
 ggarrange(plot_B_CI, plot_P_CI, ncol = 2, nrow = 1)
