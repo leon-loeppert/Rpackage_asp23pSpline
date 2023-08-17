@@ -174,14 +174,15 @@ CreateWeightedPenalizedBasis <- function(Z,y,lambda = 0) {
   ##weighted basis function
   #if lambda = 0 --> weighted
   
+  
   ##penalized basis function
-  if(lambda != 0) { 
+  #if(lambda != 0) { 
     
     D <- diffmatrix(dim(Z)[2], 1) # First difference matrix of size k
     
     K <- t(D) %*% D #the k-th order penalty matrix K
     
-  }
+  #}
   
   #calculate the weights
   gamma <- solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) %*% y

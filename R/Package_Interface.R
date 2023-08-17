@@ -18,7 +18,7 @@ source("./R/Simulate_Data.R")
 source("./R/Optimization_lambda.R")
 
 # Data simulation: ----
-data <- SimulateData(3)
+data <- SimulateData(6)
 z <- data$x 
 y <- data$y
 
@@ -75,7 +75,7 @@ PLS_Z <- CreatePenalizedBasis(Z, data$y, optimal_lambda)
 # Visualization of penalized weighted basis functions: ----
 PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")
 
-# Prediction of B-spline mu: ----
+# Prediction of P-spline mu: ----
 f_hat <- spline_predict(PLS_Z)
 
 # Visualization of  P-spline: -----
