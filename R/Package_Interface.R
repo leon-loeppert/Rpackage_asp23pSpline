@@ -29,7 +29,7 @@ m <- 40 # number of knots
 l <- 3 # degree of the Basis Functions
 
 # Plot data: ----
-PlotData(data) 
+PlotData(z, y) 
 
 ##################
 # Basis functions
@@ -39,13 +39,14 @@ PlotData(data)
 Z <- CreateBasis(z, a, b, m, l)
 
 # Visualization of basis functions: ----
-PlotBasisCurves(z, Z, m, legend = FALSE, "normal")
+PlotBasisCurves(Z, legend = FALSE)
 
 # Creation of weighted basis matrix: ----
 weighted_Z <- CreateWeightedBasis(Z, y)
 
+
 # Visualization of weighted basis functions: ----
-PlotBasisCurves(z, weighted_Z, m, legend = FALSE, "weighted")
+PlotBasisCurves(weighted_Z, legend = FALSE)
 
 
 #############

@@ -1,10 +1,7 @@
-PlotData <- function(data, legend = FALSE) {
-  
-  #knots <- CreateKnots(a, b, m, equidistant = TRUE)
+PlotData <- function(z, y, legend = FALSE) {
 
-  ggplot(data, aes(x = x, y = y)) +
-    geom_point() +
-    #geom_vline(xintercept = knots, lty = 2, col = "blue", linewidth = 0.4, alpha = 0.3) +
+  ggplot() +
+    geom_point(aes(x = z, y = y)) +
     xlab("z") +
     ylab("y") +
     ggtitle(paste("Data")) +
@@ -13,8 +10,17 @@ PlotData <- function(data, legend = FALSE) {
 }
 
 
-PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
-  df <- data.frame(x = rep(z, times = ncol(B)), y = c(B), element = rep(1:ncol(B), each = length(z)))
+PlotBasisCurves <- function(Z, legend = FALSE) {
+
+  d <- attributes(Z)$number_basis_functions
+  l <- attributes(Z)$degree
+  m <- attributes(Z)$knots
+  z <- attributes(Z)$z
+  n <- attributes(Z)$n
+  knots_vec <- attributes(Z)$knots_vec
+  type_plot <- attributes(Z)$transformations
+  
+  df <- data.frame(x = rep(z, times = d), y = c(Z), element = rep(1:d, each = n))
   
   ggplot(df, aes(x = x, y = y, color = factor(element))) +
     geom_line(show.legend = legend) +
@@ -22,11 +28,11 @@ PlotBasisCurves <- function(z, B, m, legend = FALSE, type_plot) {
     xlab("z") +
     ylab("B(z)") +
     labs(color = "Basis Function") +
-    ggtitle(ifelse(type_plot == "normal", 
+    ggtitle(ifelse(type_plot == "none", 
                    paste("Basis Functions of Degree", l, "and", m, "knots"),
                    ifelse(type_plot == "weighted", 
                           paste("Weighted Basis Functions of Degree", l, "and", m, "knots"),
-                          paste("Penalized Basis Functions of Degree", l, "and", m, "knots")))) +
+                          paste("Penalized weighted Basis Functions of Degree", l, "and", m, "knots")))) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
 }
