@@ -1,14 +1,15 @@
-#' Sim_dat
+#' Simulate Data
 #'
 #' Creates a dataframe dependend on a predefined function.
 #'
 #' @param count the number of the choosen function
+#' @param size the amount of the datapoints
 #' @return data frame
 #' @examples
 #' sim_dat ()
 SimulateData <- function(count, size) {
   
-  n <- size*4
+  n <- size
   
   
   if (count <= 6) {
@@ -34,7 +35,7 @@ SimulateData <- function(count, size) {
   
   
   df <- data.frame(x=x, y=y)
-  dat <- df[sample(nrow(df), size = 0.25*nrow(df), replace = F),]
+  dat <- df[sample(nrow(df), size = nrow(df), replace = F),]
   dat <- dat[order(dat$x), ]
   }
   

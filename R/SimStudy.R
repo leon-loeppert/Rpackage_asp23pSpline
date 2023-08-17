@@ -47,9 +47,9 @@ B_est <- apply(weighted_Z, 1, sum) # B spline mu hat
 P_est <- apply(PLS_Z, 1, sum) # P spline mu hat
 
 
-plot(data)
-lines(x, P_est, type = "l", col = "forestgreen", lwd = 2)
-lines(x, real, type = "l", col = "red", lwd = 2)
+#plot(data)
+#lines(x, P_est, type = "l", col = "forestgreen", lwd = 2)
+#lines(x, real, type = "l", col = "red", lwd = 2)
 
 
 #######################
@@ -59,20 +59,8 @@ lines(x, real, type = "l", col = "red", lwd = 2)
 estimated_data <- data.frame(x, P_est)
 real_function_data <- data.frame(x,real)
 
-ggplot(data = data, aes(x = x, y = y)) +
-  geom_point() +
-  ggtitle("") +
-  labs(subtitle = "Estimated P-Spline (red) and real underlying function (green)") +
-  
-  geom_line(data = estimated_data, aes (x = x, y = B_est ), colour = "red", linewidth = 1.2) +
-  geom_line(data = estimated_data, aes (x = x, y = real), colour = "forestgreen" , linewidth = 1.2) +
-  xlab("z-values") +
-  ylab("B(z)") +
-  
-  theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) +
-  annotate("text", x=max(x)-3, y=max(y) + 2, label= "--- Estimated P-Spline", colour = "red", size = 3) +
-  annotate("text", x=max(x)-2.5, y=max(y) , label= "--- Real underlying function", colour = "forestgreen", size = 3) 
-  
+PlotEstimatedRealSpline(data,estimated_data,real_function_data)
+
 #######################
 # Plot the estimated and real function in one plot
 #######################
@@ -151,7 +139,19 @@ par(mfrow = c(1,1))
 # Check the estimation
 #######################
 
-estimation_check_df <- data.frame(count = c(1,2,3,4,5,6,7,8,9), bias = NA ,esd = NA,msa = NA )
+estimation_check_df <- data.frame(count = c(1,2,3,4,5,6,7,8,9), 
+#           functions = c("sin(0.4*x) + 0.2*x",
+#                         "ifelse(x < 12, 0.1*(x-7)^(2)+3, sin(x)+0.5*x)",
+#                         "12 *sin(0.15* x)+0.3* x",
+#                         "10* cos(0.3 *x)+34",
+#                         "-0.02*x^2 + 40*sin(0.2*x) + 0.2*x",
+#                         "cos(0.4*x)",
+#                         "ifelse(x<15, 3+45*cos(0.78*x), exp(0.22*x) )",
+#                         "ifelse(x > 14, 2+10 * cos(0.5 * x) + 230, ifelse(x < 5, (5 * x) - 0.5 * x ^ 2 + 25, x ^2 + x*2.5 ))",
+#                         "ifelse(x < 5, -3 * (x) + 0.5 * x ^ 2 - 3.5 , ifelse(x < 15, -2+4 * sin(x), -1+ (3 * x) - 0.15 * x ^ 2 ))"),
+                           bias = NA ,
+                           esd = NA,
+                           msa = NA )
 
 for (count in 1:9) {
   

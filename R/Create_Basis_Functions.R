@@ -99,15 +99,11 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE){
 #'
 #' Implementation of weighted basis functions
 #'
-#' @param l degree of the basis functions
-#' @param d nukber of the basis functions
-#' @param z data values x
-#' @param knots list with knots
 #' @param Z Z matrix with evaluated points B(z) at the data points z
 #' @param y data values y
 #' @return weighted Z matrix with evaluated points B(z) at the data points z and than weighted.
 #' @examples
-#' CreateWeightedBasis (3,12,z,knots,Z,data$y)
+#' CreateWeightedBasis (Z,data$y)
 CreateWeightedBasis <- function(Z, y) {
 
   #calculate the weights
@@ -130,11 +126,10 @@ CreateWeightedBasis <- function(Z, y) {
 #'
 #' @param Z Z matrix with evaluated points B(z) at the data points z
 #' @param y data values y
-#' @param k size of the difference matrix
 #' @param lambda penalty parameter
 #' @return penalised Z matrix with evaluated points B(z) at the data points z and than penalized.
 #' @examples
-#' CreatePenalizedBasis (Z,data$y,k=2,lambda = 30)
+#' CreatePenalizedBasis (Z,data$y,lambda = 30)
 CreatePenalizedBasis <- function(Z, y, lambda) {
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   
