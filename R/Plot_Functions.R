@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-PlotData <- function(z, y, legend = FALSE) {
-=======
-
 source("./R/Helper_Functions.R")
 
 #' PlotData
@@ -15,9 +11,6 @@ source("./R/Helper_Functions.R")
 # Create a plot for the data
 PlotData <- function(data) {
   
-  #knots <- CreateKnots(a, b, m, equidistant = TRUE)
->>>>>>> 81e832e69b1fd5938e2c8d32fbd1cf0fad4ac723
-
   ggplot() +
     geom_point(aes(x = z, y = y)) +
     xlab("z") +
@@ -27,7 +20,6 @@ PlotData <- function(data) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-<<<<<<< HEAD
 
 PlotBasisCurves <- function(Z, legend = FALSE) {
 
@@ -40,25 +32,6 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   type_plot <- attributes(Z)$transformations
   
   df <- data.frame(x = rep(z, times = d), y = c(Z), element = rep(1:d, each = n))
-=======
-#' PlotBasisCurves
-#'
-#' Create a plot for the basis functions (normal, weighted)
-#'
-#' @param z the z-values (x) of the data
-#' @param Z the Z-matrix of the basis functions (normal or weighted Z-matrix)
-#' @param m number of knots
-#' @param legend binary value if the legend should be shown
-#' @param type_plot type of plot which should be shown (type_plot = c("normal","weighted"))
-#' @return a ggplot for the basis functions
-#' @examples
-#' PlotBasisCurves (data$z, Z, legend = FALSE, "normal")
-# Create a plot for the basis functions (normal, weighted)
-PlotBasisCurves <- function(z, Z, m, legend = FALSE, type_plot) {
-  
-  df <- data.frame(x = rep(z, times = ncol(B)), y = c(B), 
-                   element = rep(1:ncol(B), each = length(z)))
->>>>>>> 81e832e69b1fd5938e2c8d32fbd1cf0fad4ac723
   
   ggplot(df, aes(x = x, y = y, color = factor(element))) +
     geom_line(show.legend = legend) +
@@ -75,15 +48,7 @@ PlotBasisCurves <- function(z, Z, m, legend = FALSE, type_plot) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-#' PlotBasisCurves
-#'
-#' Create a prediction
-#'
-#' @param weighted_penalized_Z 
-#' @return a prediction of 
-#' @examples
-#' spline_predict (weighted_Z_matrix)
-# Create a
+# Create a prediction for Spline
 spline_predict <- function(weighted_penalized_Z){
   f_hat <- apply(weighted_penalized_Z, 1, sum)
   return(f_hat)
@@ -123,7 +88,7 @@ PlotSpline <- function(f_hat, penalized = FALSE, lambda = optimal_lambda) {
   return(plt1)
 }
 
-#@ hier noch predict function für f und f_2 implementieren
+#@ hier noch predict function für f und f_2 implementieren (leon)
 
 #' PlotSplineCompare
 #'
