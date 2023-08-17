@@ -2,7 +2,7 @@ Package: asp23pSpline
 Type: Package
 Title: P-Splines
 Version: 0.1.0
-Author: Heinke Thordsen, Leon Löppert, Laura Böhme
+Author: Heinke Thordsen, Leon Loeppert, Laura Boehme
 Maintainer: heinke.thordsen@stud.uni-goettingen.de, leon.loeppert@stud.uni-goettingen.de, laura.boehme@stud.uni-goettingen.de
 Description: Estimation of non-linear covariate effects with p-splines
              (= implementation of the basis functions / design matrix and the smoothness
