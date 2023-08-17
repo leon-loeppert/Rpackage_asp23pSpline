@@ -18,7 +18,7 @@ source("./R/Simulate_Data.R")
 source("./R/Optimization_lambda.R")
 
 # Data simulation: ----
-data <- SimulateData(3)
+data <- SimulateData(6, 500)
 z <- data$x 
 y <- data$y
 
@@ -76,7 +76,7 @@ PLS_Z <- CreatePenalizedBasis(Z, data$y, optimal_lambda)
 # Visualization of penalized weighted basis functions: ----
 PlotBasisCurves(z, PLS_Z, m, legend = FALSE, "penalized")
 
-# Prediction of B-spline mu: ----
+# Prediction of P-spline mu: ----
 f_hat <- spline_predict(PLS_Z)
 
 # Visualization of  P-spline: -----
@@ -84,7 +84,12 @@ plot_P <- PlotSpline(f_hat, penalized = TRUE, optimal_lambda)
 plot_P
 
 # Comparison of B- and P-spline: -----
-ggarrange(plot_B, plot_P, ncol = 2, nrow = 1) #@ Hier noch machen, dass Titel über beide geht
+comparison_plot_B_P <- ggarrange(plot_B + ggtitle("B-Spline"), 
+                                 plot_P + ggtitle(paste("P-Spline with",round(optimal_lambda,2),"as penalty parameter")), 
+                                 ncol = 2, nrow = 1)
+annotate_figure(comparison_plot_B_P, top = text_grob(paste("B- and P-Spline of Degree",l,"and",m,"knots"),
+                                                     face = "bold", size = 14))
+
 PlotSplineCompare(l, weighted_Z, PLS_Z, z, optimal_lambda, data)
 
 

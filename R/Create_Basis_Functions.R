@@ -117,15 +117,11 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
 #'
 #' Implementation of weighted basis functions
 #'
-#' @param l degree of the basis functions
-#' @param d nukber of the basis functions
-#' @param z data values x
-#' @param knots list with knots
 #' @param Z Z matrix with evaluated points B(z) at the data points z
 #' @param y data values y
 #' @return weighted Z matrix with evaluated points B(z) at the data points z and than weighted.
 #' @examples
-#' CreateWeightedBasis (3,12,z,knots,Z,data$y)
+#' CreateWeightedBasis (Z,data$y)
 CreateWeightedBasis <- function(Z, y) {
 
   #calculate the weights
@@ -152,11 +148,10 @@ CreateWeightedBasis <- function(Z, y) {
 #'
 #' @param Z Z matrix with evaluated points B(z) at the data points z
 #' @param y data values y
-#' @param k size of the difference matrix
 #' @param lambda penalty parameter
 #' @return penalised Z matrix with evaluated points B(z) at the data points z and than penalized.
 #' @examples
-#' CreatePenalizedBasis (Z,data$y,k=2,lambda = 30)
+#' CreatePenalizedBasis (Z,data$y,lambda = 30)
 CreatePenalizedBasis <- function(Z, y, lambda) {
   #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
   
@@ -178,4 +173,49 @@ CreatePenalizedBasis <- function(Z, y, lambda) {
   
   
   return(PLS_Z)
+<<<<<<< HEAD
 }
+=======
+  
+}
+
+
+
+# Implementation of weighted and penalized basis functions via: ----
+
+#' CreateWeightedPenalizedBasis
+#'
+#' Implementation of weighted and penalized basis functions:
+#'
+#' @param Z Z matrix with evaluated points B(z) at the data points z
+#' @param y data values y
+#' @param lambda penalisation term for penalized basis functions
+#' @return penalised Z matrix with evaluated points B(z) at the data points z and than penalized.
+#' @examples
+#' CreateWeightedPenalizedBasis (Z,data$y,lambda = 30)
+#' CreateWeightedPenalizedBasis (Z, y)
+CreateWeightedPenalizedBasis <- function(Z,y,lambda = 0) {
+  
+  ##weighted basis function
+  #if lambda = 0 --> weighted
+  
+  
+  ##penalized basis function
+  #if(lambda != 0) { 
+    
+    D <- diffmatrix(dim(Z)[2], 1) # First difference matrix of size k
+    
+    K <- t(D) %*% D #the k-th order penalty matrix K
+    
+  #}
+  
+  #calculate the weights
+  gamma <- solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) %*% y
+  
+  #weighted Z values
+  returned_Z <- Z %*% diag(c(gamma))
+  
+  return(returned_Z)
+  
+}
+>>>>>>> 81e832e69b1fd5938e2c8d32fbd1cf0fad4ac723
