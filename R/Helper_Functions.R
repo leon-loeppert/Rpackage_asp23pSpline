@@ -73,3 +73,32 @@ ind <- function(z, m, knots, j){
 diffmatrix <- function(k, order){
   diff(diag(k), diff = order)
 }
+
+
+# Create a prediction for Spline
+PredictSpline <-
+  function(weighted_penalized_Z, optimization = FALSE) {
+    f_hat <- rowSums(weighted_penalized_Z)
+    
+    if (!optimization) {
+      attrZ <- attributes(weighted_penalized_Z)
+      type <- attrZ$transformations
+      
+      attr(f_hat, "type") <-
+        ifelse(type == "weighted", "B-Spline", "P-Spline")
+      
+      if (type == "weighted and penalized") {
+        attr(f_hat, "lambda") <- attributes(weighted_penalized_Z)$lambda
+      }
+      attr(f_hat, "basis_function_info") <- 
+        list(
+          degree = attrZ$degree,
+          knots = attrZ$knots,
+          number_basis_functions = attrZ$number_basis_functions,
+          n = attrZ$n
+        )
+    }
+    return(f_hat)
+  }
+#@ ?? was ist hier wirklich das return value??
+

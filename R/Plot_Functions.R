@@ -4,12 +4,13 @@ source("./R/Helper_Functions.R")
 #'
 #' Create a plot for the data
 #'
-#' @param data the data to plot
+#' @param data the data to plot 
 #' @return a ggplot for the data
 #' @examples
 #' PlotData (cars_df)
 # Create a plot for the data
-PlotData <- function(data) {
+
+PlotData <- function(z, y) {
   
   ggplot() +
     geom_point(aes(x = z, y = y)) +
@@ -48,25 +49,24 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-# Create a prediction for Spline
-spline_predict <- function(weighted_penalized_Z){
-  f_hat <- apply(weighted_penalized_Z, 1, sum)
-  return(f_hat)
-}
-#@ ?? was ist hier wirklich das return value??
 
 #' PlotSpline
 #'
 #' Create a plot for the B- or P-Spline 
 #'
-#' @param f_hat y values to be plotted
-#' @param penalized binary value if the P-Spline or B-Spline should be plotted, default FALSE
-#' @param lambda the lambda which should be used, default calculated optimal_lambda
+#' @param f_hat spline predictions to be plotted
 #' @return a plot of the B- or P-Spline 
 #' @examples
-#' PlotSpline (f_hat, lambda = 23)
+#' PlotSpline (f_hat)
 # Create a plot for the B- or P-Spline
-PlotSpline <- function(f_hat, penalized = FALSE, lambda = optimal_lambda) {
+PlotSpline <- function(f_hat) {
+  
+  penalized <- FALSE
+  
+  if(attributes(f_hat)$type == "P-Spline"){
+    penalized <- TRUE
+    lambda <- attributes(f_hat)$lambda
+  }
   
   #title
   titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", round(lambda, 2), "as penalty parameter"),
@@ -74,7 +74,7 @@ PlotSpline <- function(f_hat, penalized = FALSE, lambda = optimal_lambda) {
   
   #plot
   plot_spline <- data.frame(x = z, y = f_hat)
-  plt1 <- ggplot() +
+  plt <- ggplot() +
     geom_point(aes(x = z, y = y)) +
     geom_line(data = plot_spline, aes(x = z, y = f_hat), show.legend = legend,
               colour = ifelse(penalized, "red", "dodgerblue2"), linewidth = 1.2) +
@@ -85,7 +85,7 @@ PlotSpline <- function(f_hat, penalized = FALSE, lambda = optimal_lambda) {
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
   
-  return(plt1)
+  return(plt)
 }
 
 #@ hier noch predict function für f und f_2 implementieren (leon)
@@ -103,29 +103,24 @@ PlotSpline <- function(f_hat, penalized = FALSE, lambda = optimal_lambda) {
 #' @examples
 #' PlotSplineCompare (l, weighted_Z, PLS_Z, z, lambda = 23, data)
 #' Create a plot which compares the B- or P-Spline 
-PlotSplineCompare <- function(l, weighted_Z, PLS_Z, z, lambda = optimal_lambda, dat) {
-  
-  #calculate the function
-  f <- apply(weighted_Z, 1, sum)
-  f_2 <- apply(PLS_Z, 1, sum)
-  
+PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P) {
   
   #data for the plot
-  plot_spline <- data.frame(x = z, y = f)
-  plot_penalized <- data.frame(x = z, y = f_2)
+  plot_data <- data.frame(z, y, f_hat_B, f_hat_P)
+  lambda <- attributes(f_hat_P)$lambda
   
   #plot
-  plt1 <- ggplot(data = dat, aes(x = x, y = y)) +
+  plt <- ggplot(data = plot_data, aes(x = z, y = y)) +
     geom_point() +
-    geom_line(data = plot_spline, aes(x = z, y = f), colour = "dodgerblue2", linewidth = 1.2, alpha = 0.92) +
-    geom_line(data = plot_penalized, aes(x = x, y = y), colour = "red", linewidth = 1.2) +
+    geom_line(aes(y = f_hat_B), colour = "dodgerblue2", linewidth = 1.2) +
+    geom_line(aes(y = f_hat_P), colour = "red", linewidth = 1.2) +
     
     labs(subtitle = "B-Spline (blue) and P-Spline (red)") +
     labs(color = "Basis Function") +
     
     xlab("z") +
     ylab(expression(hat(f)*"(z)")) +
-    ggtitle(paste("B-Spline of Degree", l, "and P-Spline with penalty parameter", round(lambda, 2))) +
+    ggtitle(paste0("B-Spline and P-Spline (penalty parameter = ", round(lambda, 2), ")")) +
     
     theme(plot.subtitle = element_markdown())+
     theme_minimal() +
@@ -135,13 +130,8 @@ PlotSplineCompare <- function(l, weighted_Z, PLS_Z, z, lambda = optimal_lambda, 
                       name="Splines",
                       labels=c("B-Spline", "P-Spline")) +
     theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) 
-    
-    #annotate("text", x=max(z)-2, y=max(f), label= "---   B-Spline", colour = "dodgerblue2", size = 3.5) +
-    #annotate("text", x=max(z)-2, y=max(f)-1.5, label= "---   P-Spline", colour = "red", size = 3.5)
-  
-  plt1
-  
-  return(plt1)
+
+  return(plt)
 }
 
 

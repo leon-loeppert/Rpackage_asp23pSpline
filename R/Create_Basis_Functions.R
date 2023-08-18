@@ -17,11 +17,10 @@ source("./R/Simulate_Data.R")
 #' @return Z matrix with evaluated points B(z) at the data points z.
 #' @examples
 #' CreateBasis (z,1,20,20,3,TRUE)
-CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_run = TRUE){
-
+CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_run = TRUE, knots_vec = NULL){
   
   if (first_run){
-    knots_vec <<- CreateKnots(a, b, m, equidistant = TRUE)
+    knots_vec <- CreateKnots(a, b, m, equidistant = TRUE)
     
     if (l < 0){
       stop("l of the basis function needs to be positve.")
@@ -43,7 +42,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
     }
     
     first_run <- FALSE
-  }
+  } 
   
   d <- m + l - 1
   
@@ -56,7 +55,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
     knots_vec_ext <- c(before, knots_vec, after)
     
     # Creation of recursive basis matrix (one degree smaller):
-    recbas <- CreateBasis(z, a, b, m, l-1, first_run, last_run = FALSE)
+    recbas <- CreateBasis(z, a, b, m, l-1, first_run, last_run = FALSE, knots_vec)
     
     for(j in 1:d){
       
@@ -82,7 +81,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
     
   } else if (l == 0) {
     b0 <- function(d, z, knots_vec){  
-      d <- m + l - 1 #@ ggf. auskommentieren
+      d <- m + l - 1 #@ ggf. auskommentieren?
       bmatrix <- matrix(0, ncol = d, nrow = length(z))
       for(j in 1:d){
         bmatrix[, j] <-
@@ -90,7 +89,8 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
       }
       return(bmatrix)
     }
-    return(b0(d,z,knots_vec))
+    bmatrix0 <- b0(d, z, knots_vec)
+    return(bmatrix0)
   }
   
   if(last_run) {
@@ -152,24 +152,32 @@ CreateWeightedBasis <- function(Z, y) {
 #' @return penalised Z matrix with evaluated points B(z) at the data points z and than penalized.
 #' @examples
 #' CreatePenalizedBasis (Z,data$y,lambda = 30)
-CreatePenalizedBasis <- function(Z, y, lambda) {
-  #Z <- CreateBasis(z, a = min(z), b = max(z), m, degree, first_run = TRUE)
+CreatePenalizedBasis <- function(Z, y, lambda, optimization = FALSE, optim_params = NULL) {
   
+  if(!optimization){
+    D <- diffmatrix(dim(Z)[2], 1) # First difference matrix of size k
+    
+    K <- t(D) %*% D #the k-th order penalty matrix K
+    
+    tZ <- t(Z)
+    tZZ <- (tZ %*% Z)
+  } else {
+    list2env(optim_params, environment())
+  }
   
-  D <- diffmatrix(dim(Z)[2], 1) # First difference matrix of size k
-  
-  K <- t(D) %*% D #the k-th order penalty matrix K
   
   #calculate the weights
-  PLS_estimator <- solve((t(Z) %*% Z) + (lambda * K)) %*% t(Z) %*% y
+  PLS_estimator <- solve(tZZ + (lambda * K)) %*% tZ %*% y
   
   #weighted Z values
   PLS_Z <- Z %*% diag(c(PLS_estimator))
   
-  colnames(PLS_Z) <- colnames(Z)
-  attributes(PLS_Z) <- attributes(Z)
-  attr(PLS_Z, "transformations") <- "weighted and penalized"
-  attr(PLS_Z, "lambda") <- lambda
+  if(!optimization){
+    colnames(PLS_Z) <- colnames(Z)
+    attributes(PLS_Z) <- attributes(Z)
+    attr(PLS_Z, "transformations") <- "weighted and penalized"
+    attr(PLS_Z, "lambda") <- lambda
+  }
   
   
   return(PLS_Z)
