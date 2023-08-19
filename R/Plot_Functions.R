@@ -59,7 +59,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @examples
 #' PlotSpline (f_hat)
 # Create a plot for the B- or P-Spline
-PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation") {
+PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation", legend = TRUE) {
   
   if(input_type == "full_estimation" & class(input) == "SplineEstimation"){ 
     f_hat <- PredictSpline(input)
@@ -86,10 +86,12 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
     lambda <- attr_f$lambda
   }
   
-  # Conditional title and colour
-  titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", round(lambda, 2), "as penalty parameter"),
+  # Conditional title and color
+  titles <- ifelse(penalized, paste("P-Spline of degree", l, 
+                                    ", with", m, "knots and", 
+                                    round(lambda, 2), "as penalty parameter"),
                     paste("B-Spline of Degree", l, "and", m, "knots"))
-  colour <- ifelse(penalized, "red", "dodgerblue2")
+  color <- ifelse(penalized, "red", "dodgerblue2")
   
   # Initializing plot data
   plot_data <- data.frame(x = input$data$z, f = input$data$y, f_hat = f_hat)
@@ -104,30 +106,40 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
     sigma <- input$fitted$fitted_sigma
     plot_data$CI_lower <- f_hat - t * sigma 
     plot_data$CI_upper <- f_hat + t * sigma
+    
+    CI_label <- paste0(level*100, "% Confidence Interval")
+    CI_alpha <- 0.1
   }
   
   # Plot without CI
     
   plt <- ggplot(data = plot_data, aes(x=x)) +
     geom_point(aes(y = f)) +
-    geom_line(aes(y = f_hat), show.legend = legend,
-              colour = colour, linewidth = 1.2) +
+    geom_line(aes(y = f_hat, color = spline_type), linewidth = 1.2) +
     xlab("z") +
     ylab(expression(hat(f)*"(z)")) +
-    labs(color = "Basis Function") +
     ggtitle(titles) +
     theme_minimal() +
-    theme(plot.title = element_text(hjust = 0.5))
+    theme(
+      plot.title = element_text(hjust = 0.5),
+      legend.spacing = unit(5, 'pt'),
+      legend.margin = margin(t = 0, b = 0, unit = 'pt'),
+      legend.position = ifelse(legend, "bottom", "none"),
+      legend.title=element_blank()
+    ) +
+    scale_linetype_manual(values = "dashed") +
+    scale_color_manual(values = color) +
+    guides(colour = guide_legend(order = 1), 
+           linetype = guide_legend(order = 2))
   
   # Plot with CI
   if(CI == TRUE){
     plt <- 
       plt +
-      geom_ribbon(aes(y = f_hat, ymin = CI_lower, ymax = CI_upper), 
-                  alpha = 0.1, fill = colour,
-                  show.legend = TRUE) +
-      geom_line(aes(y = CI_upper), linetype = "dashed", colour = colour, alpha = 0.6) +
-      geom_line(aes(y = CI_lower), linetype = "dashed", colour = colour, alpha = 0.6) 
+      geom_ribbon(aes(y = f_hat, ymin = CI_lower, ymax = CI_upper, linetype = CI_label), 
+                  alpha = CI_alpha, color = color, fill = color, outline.type = "both")
+                                  
+      
   }
   
   return(plt)
@@ -157,8 +169,8 @@ PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P) {
   #plot
   plt <- ggplot(data = plot_data, aes(x = z, y = y)) +
     geom_point() +
-    geom_line(aes(y = f_hat_B), colour = "dodgerblue2", linewidth = 1.2) +
-    geom_line(aes(y = f_hat_P), colour = "red", linewidth = 1.2) +
+    geom_line(aes(y = f_hat_B), color = "dodgerblue2", linewidth = 1.2) +
+    geom_line(aes(y = f_hat_P), color = "red", linewidth = 1.2) +
     
     labs(subtitle = "B-Spline (blue) and P-Spline (red)") +
     labs(color = "Basis Function") +
@@ -200,14 +212,14 @@ PlotEstimatedRealSpline <- function(data,estimated_data,real_function_data) {
     ggtitle("") +
     labs(subtitle = "Estimated P-Spline (red) and real underlying function (green)") +
     
-    geom_line(data = estimated_data, aes (x = x, y = B_est ), colour = "red", linewidth = 1.2) +
-    geom_line(data = estimated_data, aes (x = x, y = real), colour = "forestgreen" , linewidth = 1.2) +
+    geom_line(data = estimated_data, aes (x = x, y = B_est ), color = "red", linewidth = 1.2) +
+    geom_line(data = estimated_data, aes (x = x, y = real), color = "forestgreen" , linewidth = 1.2) +
     xlab("z-values") +
     ylab("B(z)") +
     
     theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) 
-    #annotate("text", x=max(data$x)-3, y=max(data$y) + 2, label= "--- Estimated P-Spline", colour = "red", size = 3) +
-    #annotate("text", x=max(data$x)-2.5, y=max(data$y) , label= "--- Real underlying function", colour = "forestgreen", size = 3) 
+    #annotate("text", x=max(data$x)-3, y=max(data$y) + 2, label= "--- Estimated P-Spline", color = "red", size = 3) +
+    #annotate("text", x=max(data$x)-2.5, y=max(data$y) , label= "--- Real underlying function", color = "forestgreen", size = 3) 
   
 }
 
