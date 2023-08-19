@@ -5,13 +5,25 @@ EstimateBSpline <- function(Z, y) {
   
   regdata <- data.frame(y = y, Z = Z)
   scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
-  B_model <- 
-    tryCatch({
-      lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
-    }, error = function(e) {
-      lmls(location = y ~ . -1, scale = scale_formula, data = regdata, reltol = 0.01)
+ 
+  tryCatch({
+    B_model <- lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
+  }, error = function(e) {
+    reltol <- 0
+    reltol_steps <- 0.001
+    max_reltol <- 0.5
+    
+    while (reltol <= max_reltol) {
+      tryCatch({
+        reltol <- reltol + reltol_steps
+        B_model <- lmls(location = y ~ . - 1, scale = scale_formula, data = regdata, reltol = reltol)
+        break  # If successful, exit the loop
+      }, error = function(e) {
+      }
+      )
     }
-    )
+  }
+  )
   
   weights <- B_model$coefficients
   
