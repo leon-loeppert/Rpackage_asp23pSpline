@@ -11,10 +11,12 @@
 #################
 
 ## Source functions: ----
-source("./R/Create_Basis_Functions.R")
-source("./R/Plot_Functions.R")
 source("./R/Helper_Functions.R")
 source("./R/Simulate_Data.R")
+source("./R/Create_Basis_Functions.R")
+source("./R/Estimate_BSpline.R")
+source("./R/Estimate_PSpline.R")
+source("./R/Plot_Functions.R")
 source("./R/Optimization_Lambda.R")
 
 # Data simulation: ----

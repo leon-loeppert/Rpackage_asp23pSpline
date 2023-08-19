@@ -1,0 +1,45 @@
+# Estimation of B-Spline: ----
+
+EstimateBSpline <- function(Z, y) {
+  
+  #calculate the weights with lmls estimation
+  regdata <- data.frame(y = y, Z = Z)
+  scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
+  B_model <- lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
+  
+  weights <- B_model$coefficients
+  
+  weighted_Z_loc <- CreateWeightedBasis(Z, weights$location, purpose = "location")
+  weighted_Z_scale <- CreateWeightedBasis(Z, weights$scale, purpose = "scale")
+  
+  fit <- B_model$fitted.values
+  
+  output <-
+    list(
+      data = 
+        list(
+          z = attributes(Z)$z,
+          y = y
+        ),
+      basis_matrix = Z,
+      weighted_basis =
+        list(
+          location = weighted_Z_loc,
+          scale = weighted_Z_scale
+        ),
+      weights = 
+        list(
+          location = weights$location,
+          scale = weights$scale
+        ),
+      fitted = 
+        list(
+          fitted_mu = fit$location,
+          fitted_sigma = fit$scale
+        )
+    )
+  
+  class(output) <- "SplineEstimation"
+  return(output)
+}
+
