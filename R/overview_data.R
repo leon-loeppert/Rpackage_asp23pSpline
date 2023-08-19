@@ -10,7 +10,7 @@ source("./R/Simulate_Data.R")
 
 
 #----------------------
-## plot the data : ----
+## Plot the datapoints : ----
 par(mfrow = c(3, 3))
 
 for (func in 1:9) {
@@ -22,12 +22,15 @@ par(mfrow = c(1, 1))
 
 #############################
 #----------------------
-## plot the data : ----
-## real vs. estimated p- and b-spline
+## Plot data : ----
+## with real vs. estimated P- and B-spline
 ## 9 data samples in one plot
+
+## Das funktioniert hier so aber nicht mehr
 
 par(mfrow = c(1,1)) # # one plot per function
 par(mfrow = c(3, 3)) # 9 in one plot
+
 func_vec <- c(1, 2, 3, 4, 5, 6, 7, 8, 9) # 2 macht manchmal Probleme
 
 for (func in func_vec) {

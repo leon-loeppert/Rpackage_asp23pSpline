@@ -147,6 +147,7 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
     }
   }
   
+  #Dataframe
   dat <- data.frame(x = x, y = y)
   dat <- dat[sample(nrow(dat), size = n, replace = F), ]
   dat <- dat[order(dat$x),]
