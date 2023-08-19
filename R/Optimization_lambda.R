@@ -1,11 +1,11 @@
 # Optimization for lambda ----
 
-Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", criterion = "AIC", tolerance = 1e-6, h = 1e-6, maxit = 100, ...){
+Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", criterion = "AIC", tolerance = 1e-6, h = 1e-6, maxit = 100, trace = TRUE, ...){
   
   # Validate input parameters
   if (initial_lambda < 0) {
     stop("Initial lambda must be positive.")
-  } else if (initial_lambda) {
+  } else if (initial_lambda > 0) {
     warning("Optimization starting from B-Spline case (initial lambda = 0) is recommended.")
   }
   if (maxit < 1) {
@@ -95,7 +95,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
       lambda <- initial_lambda
       fd <- approx_fd(fun, lambda)
       fail_counter <- 0
-      cat("Iteration", i, ": initial lambda =", lambda, "\n")
+      if(trace) {cat("Iteration", i, ": initial lambda =", lambda, "\n")}
       
       while(delta > tolerance & i < maxit) {
         i <- i + 1
@@ -103,12 +103,12 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
           lambda - fd / approx_sd(fun, lambda)
         fd <- approx_fd(fun, lambda)
         delta <- abs(fd)
-        if(i == 1 | (i %% 2) == 0) {
+        if((i == 1 | (i %% 2) == 0) & trace) {
           cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
         }
         if ((lambda < 0 & initial_lambda != 0)) {
-          if(initial_lambda < 0) {
-            if((i %% 2) != 0) {
+          if(initial_lambda < 0 & trace) {
+            if(((i %% 2) != 0) & trace) {
               cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
             }
             message(
@@ -163,7 +163,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
     
     optimizer <- function(target) {
       optim_result <- optim(par = lambda, fn = target, method = method, 
-                            control=list(maxit = maxit, trace=TRUE), ...)
+                            control=list(maxit = maxit, trace=trace), ...)
       
       lambda <- optim_result$par
       PLS_Z <- CreatePenalizedBasis(Z, y, lambda)
@@ -193,19 +193,21 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
   result <- optimizer(target)
   
   # Console output
-  if(is.na(result$algorithm$iterations)){
-    cat(paste0("The optimal lambda is ", round(result$lambda, 4), " and corresponds to ", 
-               ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n"))
-  } else if (as.numeric(result$algorithm$iterations) < maxit) {
-    cat(paste0("The optimal lambda is ", round(result$lambda, 4), " and corresponds to ", 
-               ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n", 
-               "The optimization took ", result$algorithm$iterations, 
-               " iterations to converge.\n"))
-  } else {
-    cat(paste0("The lambda obtained after the maximum of ", result$algorithm$iterations, 
-               " iterations is ", round(result$lambda, 4), " and corresponds to ", 
-               ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n"))
-    warning("The maximum number of iterations was not sufficient for the algorithm to converge. Consider increasing \"maxit\".")
+  if(trace){
+    if(is.na(result$algorithm$iterations)){
+      cat(paste0("The optimal lambda is ", round(result$lambda, 4), " and corresponds to ", 
+                 ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n"))
+    } else if (as.numeric(result$algorithm$iterations) < maxit) {
+      cat(paste0("The optimal lambda is ", round(result$lambda, 4), " and corresponds to ", 
+                 ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n", 
+                 "The optimization took ", result$algorithm$iterations, 
+                 " iterations to converge.\n"))
+    } else {
+      cat(paste0("The lambda obtained after the maximum of ", result$algorithm$iterations, 
+                 " iterations is ", round(result$lambda, 4), " and corresponds to ", 
+                 ifelse(criterion == "AIC", "an ", "a "), criterion, " of ", round(result$value, 4), ".\n"))
+      warning("The maximum number of iterations was not sufficient for the algorithm to converge. Consider increasing \"maxit\".")
+    } 
   }
   return(result)
 }
