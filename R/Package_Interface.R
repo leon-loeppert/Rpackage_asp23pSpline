@@ -64,7 +64,6 @@ PlotBasisCurves(weighted_Z_loc, legend = FALSE)
 f_hat_B <- PredictSpline(estimation_B, type = "location")
 
 # Visualization of B-splines: ----
-source("./R/Plot_Functions.R")
 plot_B <- PlotSpline(estimation_B, CI = TRUE, level = 0.95, legend = TRUE)
 plot_B
 
@@ -76,7 +75,6 @@ plot_B
 # Optimization algorithm results
 optimization_results <- Optimize_pSpline(Z = Z, y = y, method = "asp23pSpline", criterion = "AIC")
 
-
 optimal_lambda <- optimization_results$lambda
 PLS_Z <- optimization_results$spline$PLS_Z # Weighted Penalized Basis Matrix for optimal lambda
 f_hat_P <- optimization_results$spline$f_hat # P-Spline mu (predictions) for optimal lambda
@@ -86,7 +84,7 @@ PlotBasisCurves(PLS_Z)
 
 
 # Visualization of  P-spline: -----
-plot_P <- PlotSpline(f_hat_P)
+plot_P <- PlotSpline(f_hat_P, CI = FALSE, input_type = "prediction")
 plot_P
 
 # Comparison of B- and P-spline: -----

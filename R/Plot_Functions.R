@@ -60,13 +60,15 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' PlotSpline (f_hat)
 # Create a plot for the B- or P-Spline
 PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation", legend = TRUE) {
-  
   if(input_type == "full_estimation" & class(input) == "SplineEstimation"){ 
     f_hat <- PredictSpline(input)
-    
+    z <- input$data$z
+    f <- input$data$y
   } else if(input_type == "prediction") {
     f_hat <- input
-    message("Up to know the data variables z and y must be in environment. I will fix this later.") #@ fix me
+    z <- z
+    f <- y
+    message("Currently the data variables z and y still have to be be in environment. I will fix this later.") #@ fix me
   } else {
     stop("Input must be either full location/scale estimation or fitted mu values.")
   }
@@ -94,7 +96,7 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
   color <- ifelse(penalized, "red", "dodgerblue2")
   
   # Initializing plot data
-  plot_data <- data.frame(x = input$data$z, f = input$data$y, f_hat = f_hat)
+  plot_data <- data.frame(x = z, f = f, f_hat = f_hat)
   
   # Calculating CI borders
   if (CI == TRUE){
@@ -125,7 +127,7 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
       legend.spacing = unit(5, 'pt'),
       legend.margin = margin(t = 0, b = 0, unit = 'pt'),
       legend.position = ifelse(legend, "bottom", "none"),
-      legend.title=element_blank()
+      legend.title = element_blank()
     ) +
     scale_linetype_manual(values = "dashed") +
     scale_color_manual(values = color) +
@@ -139,9 +141,7 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
       geom_ribbon(aes(y = f_hat, ymin = CI_lower, ymax = CI_upper, linetype = CI_label), 
                   alpha = CI_alpha, color = color, fill = color, outline.type = "both")
                                   
-      
   }
-  
   return(plt)
 }
 
@@ -160,8 +160,7 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
 #' @examples
 #' PlotSplineCompare (l, weighted_Z, PLS_Z, z, lambda = 23, data)
 #' Create a plot which compares the B- or P-Spline 
-PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P) {
-  
+PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
   #data for the plot
   plot_data <- data.frame(z, y, f_hat_B, f_hat_P)
   lambda <- attributes(f_hat_P)$lambda
@@ -169,24 +168,20 @@ PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P) {
   #plot
   plt <- ggplot(data = plot_data, aes(x = z, y = y)) +
     geom_point() +
-    geom_line(aes(y = f_hat_B), color = "dodgerblue2", linewidth = 1.2) +
-    geom_line(aes(y = f_hat_P), color = "red", linewidth = 1.2) +
-    
-    labs(subtitle = "B-Spline (blue) and P-Spline (red)") +
-    labs(color = "Basis Function") +
+    geom_line(aes(y = f_hat_B, color = "B-Spline"), linewidth = 1.2) +
+    geom_line(aes(y = f_hat_P, color = "P-Spline"), linewidth = 1.2) +
     
     xlab("z") +
     ylab(expression(hat(f)*"(z)")) +
     ggtitle(paste0("B-Spline and P-Spline (penalty parameter = ", round(lambda, 2), ")")) +
-    
-    theme(plot.subtitle = element_markdown())+
+    scale_color_manual(values=c("dodgerblue2", "red")) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5),
-          plot.subtitle = element_text(hjust = 0.5)) +
-    scale_fill_manual(values=c("dodgerblue2", "red"), 
-                      name="Splines",
-                      labels=c("B-Spline", "P-Spline")) +
-    theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) 
+          legend.spacing = unit(5, 'pt'),
+          legend.margin = margin(t = 0, b = 0, unit = 'pt'),
+          legend.position = ifelse(legend, "bottom", "none"),
+          legend.title = element_blank()
+          ) 
 
   return(plt)
 }

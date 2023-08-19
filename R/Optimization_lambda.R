@@ -54,7 +54,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
     criterion,
     MSE = function(lambda) {
       PLS_Z <- CreatePenalizedBasis(Z, y, lambda, optimization = TRUE, optim_params)
-      f_hat <- PredictSpline(PLS_Z, optimization = TRUE)
+      f_hat <- PredictSpline(weighted_penalized_Z = PLS_Z, optimization = TRUE)
       
       S <-
         Z %*% solve(tZZ + (lambda * K)) %*% tZ # p. 469 - Smoother Matrix
@@ -66,7 +66,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
     },
     AIC = function(lambda) {
       PLS_Z <- CreatePenalizedBasis(Z, y, lambda, optimization = TRUE, optim_params)
-      f_hat <- PredictSpline(PLS_Z, optimization = TRUE)
+      f_hat <- PredictSpline(weighted_penalized_Z = PLS_Z, optimization = TRUE)
       
       S <- Z %*% solve(tZZ + (lambda * K)) %*% tZ # p. 469 - Smoother Matrix
       trS <- sum(diag(S))
@@ -125,7 +125,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
       }
       
       PLS_Z <- CreatePenalizedBasis(Z, y, lambda)
-      f_hat <- PredictSpline(PLS_Z)
+      f_hat <- PredictSpline(weighted_penalized_Z = PLS_Z)
       
       results <-
         list(
@@ -146,9 +146,14 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
     
   # Optimization algorithms from the optim() function
   } else if (method %in% c("Nelder-Mead", "BFGS", "CG", "L-BFGS-B", "SANN", "Brent")) {
+    
     optimizer <- function(target) {
       optim_result <- optim(par = lambda, fn = target, method = method, 
-                            control=list(maxit = maxit, abstol = tolerance, trace=TRUE), ...)
+                            control=list(maxit = maxit, trace=TRUE), ...)
+      
+      lamb <- optim_result$par
+      PLS_Z <- CreatePenalizedBasis(Z, y, lamb)
+      f_hat <- PredictSpline(weighted_penalized_Z = PLS_Z)
       
       results <-
         list(

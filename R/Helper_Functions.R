@@ -84,7 +84,7 @@ PredictSpline <-
       input <- estimation
       weighted_penalized_Z <- input$weighted_basis$location
       f_hat <- input$fitted$fitted_mu
-    } else if(!is.null(weighted_penalized_Z) & is.null(estimation) & class(model)[1] == "matrix"){
+    } else if(!is.null(weighted_penalized_Z) & is.null(estimation) & class(weighted_penalized_Z)[1] == "matrix"){
       input <- weighted_penalized_Z
       f_hat <- rowSums(input)
     }
