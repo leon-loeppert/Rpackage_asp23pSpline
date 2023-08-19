@@ -1,24 +1,24 @@
 # Simulationsstudie
 
-count <- 6
-data <- SimulateData(count, 500)
+func <- 6
+data <- SimulateData(func, 500)
 x <- data$x
 #n <- length(data$x)
 
 
 # Real underlying functions ----
-if(count == 1) { real <- sin(0.4*x) + 0.2*x  }
-if(count == 2) { real <- ifelse(x < 12, 0.1*(x-7)^(2)+3, sin(x)+0.5*x)}
-if(count == 3) { real <- 12 *sin(0.15* x)+0.3* x }
-if(count == 4) { real <- 10* cos(0.3 *x)+34}
-if(count == 5) { real <- -0.02*x^2 + 40*sin(0.2*x) + 0.2*x }
-if(count == 6) { real <- cos(0.4*x)  }
-if(count == 7) { real <- ifelse(x<15, 3+45*cos(0.78*x), exp(0.22*x) )}
-if(count == 8) { real <- ifelse(x > 14, 2+10 * cos(0.5 * x) + 230,
+if(func == 1) { real <- sin(0.4*x) + 0.2*x  }
+if(func == 2) { real <- ifelse(x < 12, 0.1*(x-7)^(2)+3, sin(x)+0.5*x)}
+if(func == 3) { real <- 12 *sin(0.15* x)+0.3* x }
+if(func == 4) { real <- 10* cos(0.3 *x)+34}
+if(func == 5) { real <- -0.02*x^2 + 40*sin(0.2*x) + 0.2*x }
+if(func == 6) { real <- cos(0.4*x)  }
+if(func == 7) { real <- ifelse(x<15, 3+45*cos(0.78*x), exp(0.22*x) )}
+if(func == 8) { real <- ifelse(x > 14, 2+10 * cos(0.5 * x) + 230,
                              ifelse(x < 5, 
                                     (5 * x) - 0.5 * x ^ 2 + 25,
                                     x ^2 + x*2.5 ))}
-if(count >= 9) { real <- ifelse(x < 5, -3 * (x) + 0.5 * x ^ 2 - 3.5 ,
+if(func >= 9) { real <- ifelse(x < 5, -3 * (x) + 0.5 * x ^ 2 - 3.5 ,
                                   ifelse(x < 15,
                                          -2+4 * sin(x) ,
                                          -1+ (3 * x) - 0.15 * x ^ 2 ))}
