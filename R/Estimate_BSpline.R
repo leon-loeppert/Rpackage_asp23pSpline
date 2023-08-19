@@ -1,8 +1,8 @@
 # Estimation of B-Spline: ----
 
+  # Performing calculation of weights and fitted values (location/scale) with lmls package
 EstimateBSpline <- function(Z, y) {
   
-  #calculate the weights with lmls estimation
   regdata <- data.frame(y = y, Z = Z)
   scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
   B_model <- lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
