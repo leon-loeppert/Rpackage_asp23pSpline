@@ -13,9 +13,7 @@
 CreatePenalizedBasis <- function(Z, y, lambda, optimization = FALSE, optim_params = NULL) {
   
   if(!optimization){
-    D <- diffmatrix(dim(Z)[2], 1) # First difference matrix of size k
-    
-    K <- t(D) %*% D #the k-th order penalty matrix K
+    K <- PenaltyMatrix(dim(Z)[2], 2)
     
     tZ <- t(Z)
     tZZ <- crossprod(Z)

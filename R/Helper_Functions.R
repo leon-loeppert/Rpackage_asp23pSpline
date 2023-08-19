@@ -1,5 +1,5 @@
 
-# load the needed packages
+# load dependencies
 library(ggplot2)
 library(ggpubr)
 library(ggtext)
@@ -61,18 +61,20 @@ ind <- function(z, m, knots, j){
 }
 
 
-#' Diffmatrix
+#' PenaltyMatrix
 #'
-#' Create a difference matrix for the penalty term.
+#' Create a penalty matrix with difference matrix of a given order.
 #'
 #' @param k number of parameters or size of the difference matrix
 #' @param order specified order of difference matrix. For P-Splines usually order = 2 is taken.
-#' @return list of knots are given
+#' @return list of knots are given 
 #' @examples
-#' diffmatrix (6,1)
+#' diffmatrix (42, 1)
 # Create a difference matrix for k parameters of specified order
-diffmatrix <- function(k, order = 2){
-  diff(diag(k), diff = order)
+PenaltyMatrix <- function(k, order = 2){
+  D <- diff(diag(k), diff = order)
+  K <- crossprod(D)
+  return(K)
 }
 
 

@@ -34,8 +34,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
   
   attrZ <- attributes(Z)
   d <- attrZ$number_basis_functions
-  D <- diffmatrix(d, 1)
-  K <- t(D) %*% D
+  K <- PenaltyMatrix(d, 2)
   n <- attrZ$n
   tZ <- t(Z)
   tZZ <- crossprod(Z)
@@ -43,7 +42,6 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
   
   optim_params <-
     list(d = d,
-         D = D,
          K = K, 
          n = n, 
          tZ = tZ,
@@ -97,6 +95,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
       lambda <- initial_lambda
       fd <- approx_fd(fun, lambda)
       fail_counter <- 0
+      cat("Iteration", i, ": initial lambda =", lambda, "\n")
       
       while(delta > tolerance & i < maxit) {
         i <- i + 1
@@ -104,14 +103,22 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
           lambda - fd / approx_sd(fun, lambda)
         fd <- approx_fd(fun, lambda)
         delta <- abs(fd)
-        cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
+        if(i == 1 | (i %% 2) == 0) {
+          cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
+        }
         if ((lambda < 0 & initial_lambda != 0)) {
           if(initial_lambda < 0) {
+            if((i %% 2) != 0) {
+              cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
+            }
             message(
               "Warning: Invalid results. Setting initial lambda to 0 (recommended) and restarting algorithm..."
             )
             fail_counter <- fail_counter + 1
             if(fail_counter >= 2){
+              if((i %% 2) != 0) {
+                cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
+              }
               stop("Optimization failed. Try playing around with different settings for input parameters \"h\" and \"tolerance\".")
             }
             lambda <- 0
@@ -120,6 +127,9 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
             fd <- approx_fd(fun, lambda)
           }
         } else if(lambda < 0 & initial_lambda == 0 | lambda == Inf){
+          if((i %% 2) != 0) {
+            cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
+          }
           message("Error: Optimization failed. Try playing around with different settings for input parameters \"h\" and \"tolerance\".")
           stop("Try restarting with \"BFGS\" method.")
           
