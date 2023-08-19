@@ -46,7 +46,7 @@ PlotBasisCurves(Z, legend = FALSE)
 #############
 
 # Estimation of location, scale and its components: ----
-estimation_B <- EstimateBSpline(Z, y)
+estimation_B <- EstimateBSpline(Z, y) 
 View(estimation_B)
 
 # Extraction of beta (basis matrix weights for location): ----
