@@ -18,7 +18,7 @@ source("./R/Simulate_Data.R")
 source("./R/Optimization_Lambda.R")
 
 # Data simulation: ----
-data <- SimulateData(3, 500)
+data <- SimulateData(6, 500)
 z <- data$x 
 y <- data$y
 
@@ -41,23 +41,28 @@ Z <- CreateBasis(z, a, b, m, l)
 # Visualization of basis functions: ----
 PlotBasisCurves(Z, legend = FALSE)
 
-# Creation of weighted basis matrix: ----
-weighted_Z <- CreateWeightedBasis(Z, y)
-
-
-# Visualization of weighted basis functions: ----
-PlotBasisCurves(weighted_Z, legend = FALSE)
-
-
 #############
 # B-splines
 #############
 
-# Prediction of B-spline mu: ----
-f_hat_B <- PredictSpline(weighted_Z)
+# Estimation of location, scale and its components: ----
+estimation_B <- EstimateBSpline(Z, y)
+View(estimation_B)
+
+# Extraction of beta (basis matrix weights for location): ----
+betas <- estimation_B$weights$location
+
+# Extraction of weighted basis matrix for location: ----
+weighted_Z_loc <- estimation_B$weighted_basis$location
+
+# Visualization of weighted basis functions: ----
+PlotBasisCurves(weighted_Z_loc, legend = FALSE)
+
+# Extraction of prediction mu: ----
+f_hat_B <- PredictSpline(estimation_B, type = "location")
 
 # Visualization of B-splines: ----
-plot_B <- PlotSpline(f_hat_B)
+plot_B <- PlotSpline(estimation_B, CI = TRUE, level = 0.95)
 plot_B
 
 
@@ -89,24 +94,5 @@ annotate_figure(spline_comparison, top = text_grob(paste("B- and P-Spline of deg
                                                      face = "bold", size = 14))
 
 PlotSplineCompare(z, y, f_hat_B, f_hat_P)
-
-
-###################
-# Addding CI/scale
-###################
-
-# Estimation of scale (95% CI) via lmls package: ----
-source("./R/LMLS_attempt.R") #@ hier muss ich Dinge noch ein wenig klarer machen
-source("./R/CI_plot.R")
-
-  # sigma kommt von source("./R/LMLS Attempt.R")
-plot_B_CI <- PlotSplineCI(z, y, f_hat_B, sigma)
-plot_B_CI
-plot_P_CI <- PlotSplineCI(z, y, f_hat_P, sigma)
-plot_P_CI
-
-CI_comparison <- ggarrange(plot_B_CI, plot_P_CI, ncol = 2, nrow = 1)
-annotate_figure(CI_comparison, top = text_grob(paste("B- and P-Spline of degree", l, "and", m, "knots"),
-                                                     face = "bold", size = 14))
 
 

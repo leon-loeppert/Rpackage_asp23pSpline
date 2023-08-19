@@ -59,25 +59,59 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @examples
 #' PlotSpline (f_hat)
 # Create a plot for the B- or P-Spline
-PlotSpline <- function(f_hat) {
+PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation") {
+  
+  if(input_type == "full_estimation" & class(input) == "SplineEstimation"){ 
+    f_hat <- PredictSpline(input)
+    
+  } else if(input_type == "prediction") {
+    f_hat <- input
+    message("Up to know the data variables z and y must be in environment. I will fix this later.") #@ fix me
+  } else {
+    stop("Input must be either full location/scale estimation or fitted mu values.")
+  }
   
   penalized <- FALSE
   
-  if(attributes(f_hat)$type == "P-Spline"){
+  attr_f <- attributes(f_hat)
+  spline_type <- attr_f$type
+  basis_info <- attr_f$basis_function_info
+  l <- basis_info$degree
+  m <- basis_info$knots
+  
+  
+  # P-Spline specific parameter
+  if(spline_type == "P-Spline"){
     penalized <- TRUE
-    lambda <- attributes(f_hat)$lambda
+    lambda <- attr_f$lambda
   }
   
-  #title
+  # Conditional title and colour
   titles <- ifelse(penalized, paste("P-Spline of Degree", l, ",", m, "knots and", round(lambda, 2), "as penalty parameter"),
                     paste("B-Spline of Degree", l, "and", m, "knots"))
+  colour <- ifelse(penalized, "red", "dodgerblue2")
   
-  #plot
-  plot_spline <- data.frame(x = z, y = f_hat)
-  plt <- ggplot() +
-    geom_point(aes(x = z, y = y)) +
-    geom_line(data = plot_spline, aes(x = z, y = f_hat), show.legend = legend,
-              colour = ifelse(penalized, "red", "dodgerblue2"), linewidth = 1.2) +
+  # Initializing plot data
+  plot_data <- data.frame(x = input$data$z, f = input$data$y, f_hat = f_hat)
+  
+  # Calculating CI borders
+  if (CI == TRUE){
+    n <- basis_info$n
+    p <- basis_info$number_basis_functions
+    prob <- (1 + level) / 2
+    t <- qt(prob, n - p)
+    
+    sigma <- input$fitted$fitted_sigma
+    plot_data$CI_lower <- f_hat - t * sigma 
+    plot_data$CI_upper <- f_hat + t * sigma
+  }
+  
+  # Plot without CI
+    
+  plt <- ggplot(data = plot_data, aes(x=x)) +
+    geom_point(aes(y = f)) +
+    geom_line(aes(y = f_hat), show.legend = legend,
+              colour = colour, linewidth = 1.2) +
     xlab("z") +
     ylab(expression(hat(f)*"(z)")) +
     labs(color = "Basis Function") +
@@ -85,10 +119,21 @@ PlotSpline <- function(f_hat) {
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
   
+  # Plot with CI
+  if(CI == TRUE){
+    plt <- 
+      plt +
+      geom_ribbon(aes(y = f_hat, ymin = CI_lower, ymax = CI_upper), 
+                  alpha = 0.1, fill = colour,
+                  show.legend = TRUE) +
+      geom_line(aes(y = CI_upper), linetype = "dashed", colour = colour) +
+      geom_line(aes(y = CI_lower), linetype = "dashed", colour = colour)
+  }
+  
   return(plt)
 }
 
-#@ hier noch predict function für f und f_2 implementieren (leon)
+
 
 #' PlotSplineCompare
 #'

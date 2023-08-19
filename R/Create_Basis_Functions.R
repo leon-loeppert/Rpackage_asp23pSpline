@@ -111,34 +111,71 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
   return(bmatrix)
 }
 
-# Implementation of weighted basis functions: ----
+# Calculation of weighted basis matrix Z: ----
 
-#' CreateWeightedBasis
-#'
-#' Implementation of weighted basis functions
-#'
-#' @param Z Z matrix with evaluated points B(z) at the data points z
-#' @param y data values y
-#' @return weighted Z matrix with evaluated points B(z) at the data points z and than weighted.
-#' @examples
-#' CreateWeightedBasis (Z,data$y)
-CreateWeightedBasis <- function(Z, y) {
-
-  #calculate the weights
-  gamma <- solve(t(Z) %*% Z) %*% t(Z) %*% y
+CreateWeightedBasis <- function(Z, weights, purpose) {
+  weighted_Z <- Z %*% diag(c(weights))
   
-  #weighted Z values
-  #z
-  weighted_Z <- Z %*% diag(c(gamma))
-  
-  colnames(weighted_Z) <- colnames(Z)
+  colnames(weighted_Z) <- paste0("W", colnames(Z))
   attributes(weighted_Z) <- attributes(Z)
   attr(weighted_Z, "transformations") <- "weighted"
+  attr(weighted_Z, "purpose") <- purpose
   
   return(weighted_Z)
-  
-  
 }
+
+# Estimation of B-Spline location weights: ----
+
+EstimateBSpline <- function(Z, y) {
+
+  #calculate the weights with lmls estimation
+  regdata <- data.frame(y = y, Z = Z)
+  scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
+  B_model <- lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
+  
+  weights <- B_model$coefficients
+  
+  weighted_Z_loc <- CreateWeightedBasis(Z, weights$location, purpose = "location")
+  weighted_Z_scale <- CreateWeightedBasis(Z, weights$scale, purpose = "scale")
+
+  fit <- B_model$fitted.values
+  
+  output <-
+    list(
+        data = 
+          list(
+            z = attributes(Z)$z,
+            y = y
+        ),
+        basis_matrix = Z,
+        weighted_basis =
+          list(
+            location = weighted_Z_loc,
+            scale = weighted_Z_scale
+          ),
+        weights = 
+           list(
+             location = weights$location,
+             scale = weights$scale
+           ),
+         fitted = 
+           list(
+             fitted_mu = fit$location,
+             fitted_sigma = fit$scale
+           )
+    )
+  
+  class(output) <- "SplineEstimation"
+  return(output)
+}
+
+
+
+
+
+
+
+
 
 # Implementation of penalized basis functions via PWLS: ----
 
@@ -160,7 +197,7 @@ CreatePenalizedBasis <- function(Z, y, lambda, optimization = FALSE, optim_param
     K <- t(D) %*% D #the k-th order penalty matrix K
     
     tZ <- t(Z)
-    tZZ <- (tZ %*% Z)
+    tZZ <- crossprod(Z)
   } else {
     list2env(optim_params, environment())
   }

@@ -3,6 +3,7 @@
 library(ggplot2)
 library(ggpubr)
 library(ggtext)
+library(lmls)
 
 
 
@@ -65,27 +66,35 @@ ind <- function(z, m, knots, j){
 #' Create a difference matrix for the penalty term.
 #'
 #' @param k number of parameters or size of the difference matrix
-#' @param order specified order of difference matrix
+#' @param order specified order of difference matrix. For P-Splines usually order = 2 is taken.
 #' @return list of knots are given
 #' @examples
 #' diffmatrix (6,1)
 # Create a difference matrix for k parameters of specified order
-diffmatrix <- function(k, order){
+diffmatrix <- function(k, order = 2){
   diff(diag(k), diff = order)
 }
 
 
 # Create a prediction for Spline
 PredictSpline <-
-  function(weighted_penalized_Z, optimization = FALSE) {
-    f_hat <- rowSums(weighted_penalized_Z)
+  function(estimation = NULL, weighted_penalized_Z = NULL, type = "location", optimization = FALSE) {
+    
+    if(is.null(weighted_penalized_Z) & !is.null(estimation) & class(estimation) == "SplineEstimation") {
+      input <- estimation
+      weighted_penalized_Z <- input$weighted_basis$location
+      f_hat <- input$fitted$fitted_mu
+    } else if(!is.null(weighted_penalized_Z) & is.null(estimation) & class(model)[1] == "matrix"){
+      input <- weighted_penalized_Z
+      f_hat <- rowSums(input)
+    }
     
     if (!optimization) {
       attrZ <- attributes(weighted_penalized_Z)
       type <- attrZ$transformations
       
       attr(f_hat, "type") <-
-        ifelse(type == "weighted", "B-Spline", "P-Spline")
+        ifelse(type == "weighted and penalized", "P-Spline", "B-Spline")
       
       if (type == "weighted and penalized") {
         attr(f_hat, "lambda") <- attributes(weighted_penalized_Z)$lambda
@@ -100,5 +109,4 @@ PredictSpline <-
     }
     return(f_hat)
   }
-#@ ?? was ist hier wirklich das return value??
 

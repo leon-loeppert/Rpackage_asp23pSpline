@@ -38,7 +38,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
   K <- t(D) %*% D
   n <- attrZ$n
   tZ <- t(Z)
-  tZZ <- (tZ %*% Z)
+  tZZ <- crossprod(Z)
   
   
   optim_params <-
