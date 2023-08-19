@@ -20,7 +20,7 @@ source("./R/Plot_Functions.R")
 source("./R/Optimization_Lambda.R")
 
 # Data simulation: ----
-data <- SimulateData(6, 500)
+data <- GenerateData(func = 6, n = 500, randomness = TRUE)
 z <- data$x 
 y <- data$y
 

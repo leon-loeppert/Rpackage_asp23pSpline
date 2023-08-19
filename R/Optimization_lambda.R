@@ -105,7 +105,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
         fd <- approx_fd(fun, lambda)
         delta <- abs(fd)
         cat(paste("Iteration", i, ": lambda =", lambda, "\n"))
-        if (lambda < 0 & initial_lambda != 0) {
+        if ((lambda < 0 & initial_lambda != 0)) {
           if(initial_lambda < 0) {
             message(
               "Warning: Invalid results. Setting initial lambda to 0 (recommended) and restarting algorithm..."
@@ -119,8 +119,12 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
             delta <- tolerance + 1
             fd <- approx_fd(fun, lambda)
           }
-        } else if(lambda < 0 & initial_lambda == 0){
-          stop("Optimization failed. Try playing around with different settings for input parameters \"h\" and \"tolerance\".")
+        } else if(lambda < 0 & initial_lambda == 0 | lambda == Inf){
+          message("Error: Optimization failed. Try playing around with different settings for input parameters \"h\" and \"tolerance\".")
+          stop("Try restarting with \"BFGS\" method.")
+          
+          #@ vllt hier implementieren
+            
         }
       }
       
@@ -151,8 +155,8 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
       optim_result <- optim(par = lambda, fn = target, method = method, 
                             control=list(maxit = maxit, trace=TRUE), ...)
       
-      lamb <- optim_result$par
-      PLS_Z <- CreatePenalizedBasis(Z, y, lamb)
+      lambda <- optim_result$par
+      PLS_Z <- CreatePenalizedBasis(Z, y, lambda)
       f_hat <- PredictSpline(weighted_penalized_Z = PLS_Z)
       
       results <-
@@ -165,7 +169,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
             "PLS_Z" = PLS_Z,
             "f_hat" = f_hat
           ),
-          "lambda" = optim_result$par,
+          "lambda" = lambda,
           "value" = optim_result$value
         )
       return(results)
