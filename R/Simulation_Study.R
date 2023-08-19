@@ -15,7 +15,7 @@ source("./R/Optimization_Lambda.R")
   ## Study parameters 
 n_vec <- c(50, 100, 200, 300, 500)
 simulation_runs <- 30
-max_func <- 4
+func_vec <- c(1, 2, 3, 4, 5, 6)
 
   ## Spline parameters 
 m <- 40
@@ -27,7 +27,7 @@ d <- m + l - 1
 
 start_time <- Sys.time()
 time_elapsed <- NA
-for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter variiert, keine 9 unterschieidlichen Funktionen 
+for(func in func_vec) { #@ hier am Ende eine Fkt., bei dem man nur Parameter variiert, keine 9 unterschieidlichen Funktionen 
                    #@ (siehe ADEMP design): sonst keine Vergleichbarkeit der Kennzahlen
   
   if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
@@ -36,7 +36,7 @@ for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter v
   time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
   time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
   if(round(time_elapsed_seconds) != 0) {message(paste0("Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))}
-  message(paste("Function", func, "of", max_func))
+  message(paste("Function", func, "of", length(func_vec)))
   
   metrics <- 
   data.frame(
@@ -128,4 +128,6 @@ time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
 time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
 message(paste0("Total time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
 
+
+# Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
 
