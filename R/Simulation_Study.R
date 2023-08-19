@@ -46,12 +46,12 @@ for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter v
 
     message(paste("\n Now running with", n, "obervations of n-vector", paste(n_vec, collapse = ", ")))
     
-    bias_B <- NA
-    bias_P <- NA
-    esd_B <- NA
-    esd_P <- NA
-    mse_B <- NA
-    mse_P <- NA
+    bias_B <- 0
+    bias_P <- 0
+    esd_B <- 0
+    esd_P <- 0
+    mse_B <- 0
+    mse_P <- 0
     
     for(sim_run in 1:simulation_runs) {
       
@@ -70,7 +70,9 @@ for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter v
       f_hat_B <- PredictSpline(estimation_B, type = "location")
       
       # Estimate P-Spline mu
-      optimization_results <- Optimize_pSpline(Z = Z, y = y, method = "BFGS", criterion = "AIC", maxit = 200, trace = FALSE)
+      optimization_results <- Optimize_pSpline(Z = Z, y = y, 
+                                               method = "BFGS", criterion = "AIC", 
+                                               maxit = 500, trace = FALSE)
       optimal_lambda <- optimization_results$lambda
       PLS_Z <- optimization_results$spline$PLS_Z # Weighted Penalized Basis Matrix for optimal lambda
       f_hat_P <- optimization_results$spline$f_hat # P-Spline mu (predictions) for optimal lambda
@@ -104,7 +106,7 @@ for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter v
     metrics
   )
   
-  message("")
+  message("\n")
 }
 
 
