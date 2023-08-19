@@ -31,11 +31,10 @@ for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter v
                    #@ (siehe ADEMP design): sonst keine Vergleichbarkeit der Kennzahlen
   
   if(is.na(time_elapsed)) {message("Starting simulation study...")}
-  
+
   time_elapsed <- Sys.time() - start_time
-  time_elapsed_seconds <- as.numeric(time_elapsed)
-  time_elapsed_minutes <- round(time_elapsed_seconds / 60)
-  time_elapsed_seconds <- round(as.numeric(time_elapsed_seconds))
+  time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
+  time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
   if(round(time_elapsed_seconds) != 0) {message(paste0("Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))}
   message(paste("Function", func, "of", max_func))
   
@@ -53,10 +52,8 @@ for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter v
   for(n in n_vec) {
 
     time_elapsed <- Sys.time() - start_time
-    
-    time_elapsed_seconds <- as.numeric(time_elapsed)
-    time_elapsed_minutes <- round(time_elapsed_seconds / 60)
-    time_elapsed_seconds <- round(as.numeric(time_elapsed_seconds))
+    time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
+    time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
     
     message(paste0("\n Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
     message(paste(" Now running with", n, "obervations of n-vector", paste(n_vec, collapse = ", ")))
@@ -125,10 +122,10 @@ for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter v
 }
 
 message("\n Simulation study complete...")
+
 time_elapsed <- Sys.time() - start_time
-time_elapsed_seconds <- as.numeric(time_elapsed)
-time_elapsed_minutes <- round(time_elapsed_seconds / 60)
-time_elapsed_seconds <- round(as.numeric(time_elapsed_seconds))
+time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
+time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
 message(paste0("Total time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
 
 
