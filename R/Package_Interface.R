@@ -73,7 +73,7 @@ plot_B
 #############
 
 # Optimization algorithm results
-optimization_results <- Optimize_pSpline(Z = Z, y = y, method = "asp23pSpline", criterion = "AIC")
+optimization_results <- Optimize_pSpline(Z = Z, y = y, method = "BFGS", criterion = "AIC")
 
 optimal_lambda <- optimization_results$lambda
 PLS_Z <- optimization_results$spline$PLS_Z # Weighted Penalized Basis Matrix for optimal lambda

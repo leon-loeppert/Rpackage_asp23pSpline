@@ -1,7 +1,3 @@
-# source helper file before: ----
-source("./R/Helper_Functions.R")
-source("./R/Simulate_Data.R")
-
 # Implementation of basis functions: ----
 
 #' CreateBasis

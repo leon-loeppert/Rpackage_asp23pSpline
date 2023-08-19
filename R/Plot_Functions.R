@@ -1,5 +1,3 @@
-source("./R/Helper_Functions.R")
-
 #' PlotData
 #'
 #' Create a plot for the data
@@ -68,7 +66,7 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
     f_hat <- input
     z <- z
     f <- y
-    message("Currently the data variables z and y still have to be be in environment. I will fix this later.") #@ fix me
+    message("Info: Currently the data variables z and y still have to be be in environment. I will fix this later.") #@ fix me
   } else {
     stop("Input must be either full location/scale estimation or fitted mu values.")
   }
