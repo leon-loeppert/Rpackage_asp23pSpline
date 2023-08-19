@@ -30,7 +30,7 @@ time_elapsed <- NA
 for(func in 3:max_func) { #@ hier am Ende eine Fkt., bei dem man nur Parameter variiert, keine 9 unterschieidlichen Funktionen 
                    #@ (siehe ADEMP design): sonst keine Vergleichbarkeit der Kennzahlen
   
-  if(is.na(time_elapsed)) {message("Starting simulation study...")}
+  if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
 
   time_elapsed <- Sys.time() - start_time
   time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
