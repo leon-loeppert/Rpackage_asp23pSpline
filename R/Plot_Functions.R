@@ -126,8 +126,8 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
       geom_ribbon(aes(y = f_hat, ymin = CI_lower, ymax = CI_upper), 
                   alpha = 0.1, fill = colour,
                   show.legend = TRUE) +
-      geom_line(aes(y = CI_upper), linetype = "dashed", colour = colour) +
-      geom_line(aes(y = CI_lower), linetype = "dashed", colour = colour)
+      geom_line(aes(y = CI_upper), linetype = "dashed", colour = colour, alpha = 0.6) +
+      geom_line(aes(y = CI_lower), linetype = "dashed", colour = colour, alpha = 0.6) 
   }
   
   return(plt)
