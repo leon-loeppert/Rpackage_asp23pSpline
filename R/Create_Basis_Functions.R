@@ -101,7 +101,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
     attr(Z, "number_basis_functions") <- d
     attr(Z, "z") <- z
     attr(Z, "n") <- length(z)
-    attr(Z, "transformations") <- "none" 
+    attr(Z, "transformations") <- "none"
     
     return(Z)
   }
@@ -135,5 +135,3 @@ CreateWeightedBasis <- function(Z, weights, purpose) {
   return(weighted_Z)
 }
 
-
-#@how to plot PenalizedBasis?

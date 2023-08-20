@@ -19,12 +19,12 @@ source("./R/Optimization_Lambda.R")
 
 # Simulation study code ----
 RunSimulationStudy <- 
-  function(m, l, d, n_vec, simulation_runs, func_vec, study_B = TRUE, study_P = TRUE) {
+  function(m, l, d, n_vec, simulation_runs, n_functions, study_B = TRUE, study_P = TRUE) {
     
     start_time <- Sys.time()
     time_elapsed <- NA
-    for(func in func_vec) { #@ hier am Ende eine Fkt., bei dem man nur Parameter variiert, keine 9 unterschieidlichen Funktionen 
-      #@ (siehe ADEMP design): sonst keine Vergleichbarkeit der Kennzahlen
+    for(func in 1:n_functions) { 
+
       if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
       
       message("##################")
@@ -49,6 +49,13 @@ RunSimulationStudy <-
       if(ncol(metrics) == 1) {stop("One of \"study_B\" or \"study_P\" must be TRUE.")}
       
       metrics_names <- colnames(metrics)
+      
+      
+      #
+      # @ INSERT HERE: random generation of function parameters list
+      # @ diese übergeben wir dann in allen GenerateData() functions unten
+      #
+      
       
       for(n in n_vec) {
         
@@ -184,12 +191,9 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
   ## Study parameters 
-n_vec <- c(100,200)
-#n_vec <- c(50, 100, 200, 300, 500)
-simulation_runs <- 10
-#simulation_runs <- 30
-func_vec <- c(1)
-#func_vec <- c(1, 2, 3, 4, 5)
+n_vec <- c(50, 100, 200, 300, 500)
+simulation_runs <- 30
+n_functions <- 4 # @ NEU: Es werden 4 verschiedene Funktionen generiert
 study_B <- TRUE
 study_P <- TRUE
 

@@ -1,9 +1,13 @@
-#' Simulate Data
+#' Generate Data
 #'
 #' Creates a dataframe dependend on a predefined function.
 #'
 #' @param func the number of the choosen function
 #' @param size the amount of the datapoints
+#' @param param_list must include parameters a to i
+#' 
+#' #@ hier irgendwie mit LaTex oder so die Formel zeigen, die unsere Daten generiert.
+#' #@ irgendwie auch erklären, dass wenn param_list nicht spezifizert wird, unsere Funktion a-i selbstständig generiert aus ranges blabla
 #' @return data frame
 #' @examples
 
@@ -21,12 +25,11 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
   
   list2env(param_list,environment())
   
-  rand <- function(n, sd, randomness) {
-    if(!randomness) {
-      return(0)
-    } else if (randomness) {
+  rand <- if(!randomness) {
+    return(0)
+  } else if (randomness) {
+    function(n, sd) {
       rand <- rnorm(n = n, sd = sd)
-      return(rand)
     }
   }
   
@@ -39,8 +42,7 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
     } else{
       stop("Please provide x-vector.")
     } 
-  } 
-  else {
+  } else {
     if(randomness){
       x <- x
       n <- length(x)
@@ -52,12 +54,14 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
   }
   
   
-  y <- a*x*sin(b*x) + c*x + d + rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2 , randomness)
+  y <-
+    a * x * sin(b * x) + c * x + d + 
+    rand(n, sd = (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2)
   
   # Dataframe
   dat <- data.frame(x = x, y = y)
-  dat <- dat[sample(nrow(dat), size = n, replace = F), ]
-  dat <- dat[order(dat$x),]
+  dat <- dat[sample(nrow(dat), size = n, replace = F),]
+  dat <- dat[order(dat$x), ]
   rownames(dat) <- seq_along(dat$x)
   
   attr(dat, "parameters") <- param_list
@@ -66,25 +70,24 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
 }
 
 
-#@ Inwiefern ist die Vergleichbarkeit mehr gegeben bei einer Funktion mit austauschbaren 
-# Parametern, als bei unterschiedlichen Daten?
-
 GenerateParameter <- function(){
   
   
   #a*x*sin(b*x) + c*x + d 
-  #+ rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2 , randomness)
+  #+ rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2)
   
-  param_list <- 
-    list( a = runif(1,min = 1, max = 2),
-          b = runif(1,min = -0.5,max = 0.5),
-          c = runif(1,min = -1,max = 1),
-          d = runif(1,min = -5,max = 5),
-          e = runif(1,min = 0,max = 2),
-          f = runif(1, min = 0, max = 1),
-          g = runif(1, min = 5,max = 10),
-          h = runif(1, min = 0.01, max = 0.05),
-          i = runif(1,min = 0, max = 30))
+  param_list <-
+    list(
+      a = runif(1, min = 1, max = 2),
+      b = runif(1, min = -0.5, max = 0.5),
+      c = runif(1, min = -1, max = 1),
+      d = runif(1, min = -5, max = 5),
+      e = runif(1, min = 0, max = 2),
+      f = runif(1, min = 0, max = 1),
+      g = runif(1, min = 5, max = 10),
+      h = runif(1, min = 0.01, max = 0.05),
+      i = runif(1, min = 0, max = 30)
+    )
   
   
   return(param_list)
