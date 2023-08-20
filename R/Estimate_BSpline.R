@@ -20,7 +20,7 @@ EstimateBSpline <- function(Z, y) {
         B_model <- lmls(location = y ~ . - 1, scale = scale_formula, data = regdata, reltol = reltol)
       }, error = function(e) {}
       )
-      if(class(B_model == "lmls")) {break}
+      if(class(B_model) == "lmls") {break}
     }
   }
   )
