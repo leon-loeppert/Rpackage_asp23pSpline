@@ -203,17 +203,17 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, func_vec, study_B, study_P)
 
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
 
-readRDS("./SimulationStudy/metrics_func1.rds")
-readRDS("./SimulationStudy/metrics_func2.rds")
-readRDS("./SimulationStudy/metrics_func3.rds")
-readRDS("./SimulationStudy/metrics_func4.rds")
-readRDS("./SimulationStudy/metrics_func5.rds")
+metrics_func1 <- readRDS("./SimulationStudy/metrics_func1.rds")
+metrics_func2 <- readRDS("./SimulationStudy/metrics_func2.rds")
+metrics_func3 <- readRDS("./SimulationStudy/metrics_func3.rds")
+metrics_func4 <- readRDS("./SimulationStudy/metrics_func4.rds")
+metrics_func5 <- readRDS("./SimulationStudy/metrics_func5.rds")
 
 
 # Bias for mu
 plot(metrics_func2$n, metrics_func2$bias_P, type = "line", col = "red")
 lines(metrics_func3$n, metrics_func3$bias_P, type = "line", col = "blue")
-lines(metrics_func4$n, metrics_func4$bias_P, type = "line", col = "yellow")
+lines(metrics_func4$n, metrics_func4$bias_P, type = "line", col = "orange")
 lines(metrics_func5$n, metrics_func5$bias_P, type = "line", col = "purple")
 lines(metrics_func1$n, metrics_func1$bias_P, type = "line", col = "green")
 abline(h=0)
