@@ -52,7 +52,7 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
   }
   
   
-  y <- a*x*sin(b*x) + c*x + d + rand(n, sd = (g * sin(e * x))^2 + f, randomness)
+  y <- a*x*sin(b*x) + c*x + d + rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2 , randomness)
   
   # Dataframe
   dat <- data.frame(x = x, y = y)
@@ -71,14 +71,20 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
 
 GenerateParameter <- function(){
   
+  
+  #a*x*sin(b*x) + c*x + d 
+  #+ rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2 , randomness)
+  
   param_list <- 
-    list( a = runif(1,min = 0, max = 1),
+    list( a = runif(1,min = 1, max = 2),
           b = runif(1,min = -0.5,max = 0.5),
           c = runif(1,min = -1,max = 1),
           d = runif(1,min = -5,max = 5),
-          e = runif(1,min = 0,max = 0.5),
-          f = runif(1, min = 0, max = 10),
-          g = runif(1, min = 0,max = 1))
+          e = runif(1,min = 0,max = 2),
+          f = runif(1, min = 0, max = 1),
+          g = runif(1, min = 5,max = 10),
+          h = runif(1, min = 0.01, max = 0.05),
+          i = runif(1,min = 0, max = 30))
   
   
   return(param_list)
