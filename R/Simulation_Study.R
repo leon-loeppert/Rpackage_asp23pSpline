@@ -155,19 +155,15 @@ RunSimulationStudy <-
   }
 
 
-
-
-
-
 # Initialize simulation study ----
 
   ## Study parameters 
 n_vec <- c(200, 100, 200, 300, 500)
 simulation_runs <- 30
-func_vec <- c(2, 4, 5, 6)
+func_vec <- c(1, 2, 3, 4, 5)
 study_B <- TRUE
 study_P <- TRUE
-func_vec <- c(1, 2, 3, 4, 5)
+
 
   ## Spline parameters 
 m <- 40

@@ -5,7 +5,8 @@ EstimateBSpline <- function(Z, y) {
   
   regdata <- data.frame(y = y, Z = Z)
   scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
- 
+  B_model <- NA
+  
   tryCatch({
     B_model <- lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
   }, error = function(e) {
@@ -14,13 +15,12 @@ EstimateBSpline <- function(Z, y) {
     max_reltol <- 0.5
     
     while (reltol <= max_reltol) {
+      reltol <- reltol + reltol_steps
       tryCatch({
-        reltol <- reltol + reltol_steps
         B_model <- lmls(location = y ~ . - 1, scale = scale_formula, data = regdata, reltol = reltol)
-        break  # If successful, exit the loop
-      }, error = function(e) {
-      }
+      }, error = function(e) {}
       )
+      if(class(B_model == "lmls")) {break}
     }
   }
   )
