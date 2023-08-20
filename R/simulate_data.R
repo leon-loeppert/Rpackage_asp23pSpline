@@ -15,12 +15,11 @@
 
 GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25) {
   
-  rand <- function(sd) {
+  rand <- function(n, sd, randomness) {
     if(!randomness) {
       return(0)
     } else if (randomness) {
-      rand <- 
-        rnorm(n = length(x), sd = sd)
+      rand <- rnorm(n = n, sd = sd)
       return(rand)
     }
   }
@@ -49,29 +48,28 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   
   # Function 1
   if (func == 1) {
-    y <- sin(0.4 * x) + 0.2 * x + rand(sd = 1)
+    y <- sin(0.4 * x) + 0.2 * x + rand(n, sd = 1, randomness)
   }
-  
   
   # Function 2
   if (func == 2) {
-    y <- 12 * sin(0.15 * x) + 0.3 * x + rand(sd = 2 + sin(max/10*sqrt(x))^2)
+    y <- 12 * sin(0.15 * x) + 0.3 * x + rand(n, sd = 2 + sin(max/10*sqrt(x))^2, randomness)
   }
   
   # Function 3
   if (func == 3) {
-    y <- 10 * cos(0.3 * x) + 34 + rand(sd = sin(0.2 * x) + 2)
+    y <- 10 * cos(0.3 * x) + 34 + rand(n, sd = sin(0.2 * x) + 2, randomness)
   }
   
   # Function 4
   if (func == 4) {
     y <- -0.02 * x ^ 2 + 40 * sin(0.2 * x) + 0.2 * x +
-         rand(sd = sin(0.6 * x) + 20)
+         rand(n, sd = sin(0.6 * x) + 20, randomness)
   }
   
   # Function 5
   else if (func == 5) {
-    y <- cos(0.4 * x) + rand(sd = 0.1 * x)
+    y <- cos(0.4 * x) + rand(n, sd = 0.1 * x, randomness)
   }
   
   # Dataframe
