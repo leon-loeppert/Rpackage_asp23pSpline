@@ -12,7 +12,7 @@
 #' @param first_run argument, if its the first run - important for the knots calculation (default = TRUE)
 #' @param last_run argument, if its the first run (default = TRUE)
 #' @param knots_vec knots vector (default = NULL)
-#' @return Z matrix with evaluated points B(z) at the data points z.
+#' @return element with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation) 
 #' @examples
 #' CreateBasis (z,1,20,20,3)
 CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_run = TRUE, knots_vec = NULL){
@@ -111,18 +111,18 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
 
 # Calculation of weighted basis matrix Z: ----
 
-# Implementation of basis functions: ----
+# Implementation of weighted basis functions: ----
 
 #' CreateWeightedBasis
 #'
-#' Implementation of basis functions
+#' Implementation of weighted basis functions
 #'
 #' @param z data values
 #' @param weights the calculated weights
-#' @param purpose
-#' @return Z matrix with evaluated points B(z) at the data points z.
+#' @param purpose purpose of the calculated Basis ("weighted", "penalized")
+#' @return element with attributes (weighted Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation)
 #' @examples
-#' CreateBasis (z,1,20,20,3)
+#' CreateWeightedBasis (Z, weights, "weighted")
 CreateWeightedBasis <- function(Z, weights, purpose) {
   
   weighted_Z <- Z %*% diag(c(weights))
@@ -130,11 +130,10 @@ CreateWeightedBasis <- function(Z, weights, purpose) {
   colnames(weighted_Z) <- paste0("W", colnames(Z))
   attributes(weighted_Z) <- attributes(Z)
   attr(weighted_Z, "transformations") <- "weighted"
-  attr(weighted_Z, "purpose") <- purpose #@ what is the purpose?
+  attr(weighted_Z, "purpose") <- purpose 
   
   return(weighted_Z)
 }
 
 
-#@where is the CreatePenalizedBasis?
-#@where is the CreatePenalizedWeightedBasis?
+#@how to plot PenalizedBasis?
