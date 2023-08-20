@@ -11,11 +11,6 @@
 #' @return data frame
 #' @examples
 
-#@ WICHTIG: zusammengesetzte Funktionen müssen so konstruiert sein, dass sie an ihren cuttof points differenzierbar sind
-#@ d.h. keine Sprünge! Das betrifft vor allem Funktionen 6,7 und 8. Das fällt in den Punkten nicht auf, aber in den Funktionswerten sieht man das.
-#@ 2 musste ich raushauen. hat nur Probleme gemacht. 6,7,8 wsl auch...
-
-#@ Hab hier alles angepasst auf den aktuellen Stand. 
 
 GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25, param_list = NULL) {
   
