@@ -94,6 +94,6 @@ spline_comparison <- ggarrange(plot_B + ggtitle("B-Spline"),
 annotate_figure(spline_comparison, top = text_grob(paste("B- and P-Spline of degree", l, "and", m, "knots"),
                                                      face = "bold", size = 14))
 
-PlotSplineCompare(z, y, f_hat_B, f_hat_P)
+PlotSplineCompare(data, f_hat_B, f_hat_P)
 
 

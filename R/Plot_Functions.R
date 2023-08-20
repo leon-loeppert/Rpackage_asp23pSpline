@@ -67,7 +67,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @return a plot of the B- or P-Spline with or without CI
 #' @examples
 #' PlotSpline (f_hat_B)
-# Create a plot for the B- or P-Spline
+# Create a plot for the B- or P-Splinew with possible CI
 PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation", legend = TRUE) {
   if(input_type == "full_estimation" & class(input) == "SplineEstimation"){ 
     f_hat <- PredictSpline(input)
@@ -107,6 +107,23 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   color <- ifelse(penalized, "red", "dodgerblue2")
   
+  # Plot with CI
+  if(CI == TRUE){
+    
+    # Calculating CI borders
+    n <- basis_info$n
+    p <- basis_info$number_basis_functions
+    prob <- (1 + level) / 2
+    t <- qt(prob, n - p)
+    
+    sigma <- input$fitted$fitted_sigma
+    plot_data$CI_lower <- f_hat - t * sigma 
+    plot_data$CI_upper <- f_hat + t * sigma
+    
+    CI_label <- paste0(level*100, "% Confidence Interval")
+    CI_alpha <- 0.1
+  }
+  
   # Plot without CI
   plt <- ggplot(data = plot_data, aes(x=x)) +
     geom_point(aes(y = f)) +
@@ -130,19 +147,6 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
   # Plot with CI
   if(CI == TRUE){
     
-    # Calculating CI borders
-      n <- basis_info$n
-      p <- basis_info$number_basis_functions
-      prob <- (1 + level) / 2
-      t <- qt(prob, n - p)
-      
-      sigma <- input$fitted$fitted_sigma
-      plot_data$CI_lower <- f_hat - t * sigma 
-      plot_data$CI_upper <- f_hat + t * sigma
-      
-      CI_label <- paste0(level*100, "% Confidence Interval")
-      CI_alpha <- 0.1
-    
     plt <- 
       plt +
       geom_ribbon(aes(y = f_hat, ymin = CI_lower, ymax = CI_upper, linetype = CI_label), 
@@ -159,18 +163,16 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
 #'
 #' Create a plot which compares the B- or P-Spline 
 #'
-#' @param l degree of the basis functions 
-#' @param weighted_Z the weighted Z-Matrix
-#' @param PLS_Z the penalized Z-Matrix
-#' @param lambda the lambda which should be used, default calculated optimal_lambda
-#' @param dat the data which needed to be estimated
+#' @param data the data which needs to be estimated
+#' @param f_hat_B object with attributes (weighted Z-Matrix, type (= "B-Spline"), degree, knots, number of basis functions, n)
+#' @param f_hat_P object with attributes (penalized Z-Matrix, type (= "P-Spline"), lambda, degree, knots, number of basis functions, n)
 #' @return a plot of the B- or P-Spline 
 #' @examples
-#' PlotSplineCompare (l, weighted_Z, PLS_Z, z, lambda = 23, data)
+#' PlotSplineCompare (z, y, f_hat_B, f_hat_P)
 #' Create a plot which compares the B- or P-Spline 
-PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
+PlotSplineCompare <- function(data, f_hat_B, f_hat_P, legend = TRUE) {
   #data for the plot
-  plot_data <- data.frame(z, y, f_hat_B, f_hat_P)
+  plot_data <- data.frame(z = data$x, y = data$y, f_hat_B, f_hat_P)
   lambda <- attributes(f_hat_P)$lambda
   
   #plot
@@ -195,7 +197,6 @@ PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
 }
 
 
-#@ die Übergabeparameter sollten noch angepasst werden
 
 #' PlotEstimatedRealSpline
 #'
