@@ -1,4 +1,4 @@
-source("./R/Simulate_Data.R")
+source("./R/Generate_Data.R")
 
 
 #@ WICHTIG: zusammengesetzte Funktionen müssen so konstruiert sein, dass sie an ihren cuttof points differenzierbar sind

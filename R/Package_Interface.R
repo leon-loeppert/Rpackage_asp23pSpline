@@ -12,7 +12,7 @@
 
 ## Source functions: ----
 source("./R/Helper_Functions.R")
-source("./R/Simulate_Data.R")
+source("./R/Generate_Data.R")
 source("./R/Create_Basis_Functions.R")
 source("./R/Estimate_BSpline.R")
 source("./R/Estimate_PSpline.R")
@@ -20,7 +20,7 @@ source("./R/Plot_Functions.R")
 source("./R/Optimization_Lambda.R")
 
 # Data simulation: ----
-data <- GenerateData(n = 50, randomness = TRUE)
+data <- GenerateData(n = 500, randomness = TRUE)
 z <- data$x 
 y <- data$y
 
@@ -97,3 +97,4 @@ annotate_figure(spline_comparison, top = text_grob(paste("B- and P-Spline of deg
 PlotSplineCompare(z, y, f_hat_B, f_hat_P) 
 # hier hast du z und y zu data geändert. Ist nicht ganz optimal, denn unser package sollte theoretisch auch generisch sein und nicht jeder Datensatz hat die gleiche Struktur wie unser Sample df...; 
 # In allen anderen Plot functions in R würde man ja auch x und y immer einzeln definieren.
+

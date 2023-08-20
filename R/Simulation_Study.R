@@ -11,7 +11,7 @@
 # @ ggf. anstatt n = 50 als kleinstes n = 100 oder so nehmen und dafür hinten raus höhere Werte?
 
 source("./R/Helper_Functions.R")
-source("./R/Simulate_Data.R")
+source("./R/Generate_Data.R")
 source("./R/Create_Basis_Functions.R")
 source("./R/Estimate_BSpline.R")
 source("./R/Estimate_PSpline.R")
