@@ -76,7 +76,7 @@ PlotSpline <- function(data, input, CI = TRUE, level = 0.95, input_type = "full_
     f <- input$data$y
   } else if(input_type == "prediction") {
     f_hat <- input
-    z <- data$z
+    z <- data$x
     f <- data$y
     message("Info: Currently the data variables z and y still have to be be in environment. I will fix this later.") #@ fix me
   } else {

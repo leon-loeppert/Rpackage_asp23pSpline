@@ -14,6 +14,7 @@
 #@ Hab hier alles angepasst auf den aktuellen Stand. 
 
 GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25) {
+  
   rand <- function(sd) {
     if(!randomness) {
       return(0)
@@ -33,7 +34,8 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
     } else{
       stop("Please provide x-vector.")
     } 
-  } else {
+  } 
+  else {
     if(randomness){
       x <- x
       n <- length(x)
@@ -68,7 +70,7 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   }
   
   # Function 5
-  if (func == 5) {
+  else if (func == 5) {
     y <- cos(0.4 * x) + rand(sd = 0.1 * x)
   }
   
