@@ -137,7 +137,8 @@ RunSimulationStudy <-
       colnames(metrics) <- metrics_names
       assign(
         paste0("metrics_func", func),
-        metrics
+        metrics,
+        envir = .GlobalEnv
       )
       
       message("\n")
@@ -173,6 +174,8 @@ d <- m + l - 1
 
 # Run simulation study ----
 RunSimulationStudy(m, l, d, n_vec, simulation_runs, func_vec, study_B, study_P)
+
+          # Falls doch mal error kommen sollte: Idee: bei error noch mal neue Daten generieren.
 
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
 
