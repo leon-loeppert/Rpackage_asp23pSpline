@@ -6,22 +6,23 @@ EstimateBSpline <- function(Z, y) {
   regdata <- data.frame(y = y, Z = Z)
   scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
  
-  tryCatch({
-    B_model <- lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
+  B_model <- tryCatch({
+    lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
   }, error = function(e) {
-    reltol <- 0
+    B_model <- NA
+    reltol <- 0.001
     reltol_steps <- 0.001
     max_reltol <- 0.5
     
     while (reltol <= max_reltol) {
+      reltol <- reltol + reltol_steps
       tryCatch({
-        reltol <- reltol + reltol_steps
         B_model <- lmls(location = y ~ . - 1, scale = scale_formula, data = regdata, reltol = reltol)
-        break  # If successful, exit the loop
-      }, error = function(e) {
-      }
+      }, error = function(e) {}
       )
+      if(is.list(B_model)){break}
     }
+    return(B_model)
   }
   )
   

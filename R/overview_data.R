@@ -13,7 +13,7 @@ source("./R/Simulate_Data.R")
 ## Plot the datapoints : ----
 par(mfrow = c(3, 3))
 
-for (func in 1:9) {
+for (func in 1:8) {
 dat <- GenerateData(func, n = 500, randomness = TRUE)
 plot(dat)
 }
@@ -30,7 +30,7 @@ par(mfrow = c(1, 1))
 par(mfrow = c(1,1)) # # one plot per function
 par(mfrow = c(3, 3)) # 9 in one plot
 
-func_vec <- c(1, 2, 3, 4, 5, 6, 7, 8, 9) # 2 macht manchmal Probleme
+func_vec <- c(1, 2, 3, 4, 5, 6, 7, 8) 
 
 for (func in func_vec) {
   data <- GenerateData(func, 1500, randomness = TRUE)
