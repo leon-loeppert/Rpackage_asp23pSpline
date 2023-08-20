@@ -13,7 +13,11 @@
 
 #@ Hab hier alles angepasst auf den aktuellen Stand. 
 
-GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25) {
+GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25, param_list) {
+  
+  if(is.null(param_list)) {
+    param_list <- GenerateParameter()
+  }
   
   rand <- function(n, sd, randomness) {
     if(!randomness) {
@@ -46,31 +50,7 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   }
   
   
-  # Function 1
-  if (func == 1) {
-    y <- sin(0.4 * x) + 0.2 * x + rand(n, sd = 1, randomness)
-  }
-  
-  # Function 2
-  if (func == 2) {
-    y <- 12 * sin(0.15 * x) + 0.3 * x + rand(n, sd = 2 + sin(max/10*sqrt(x))^2, randomness)
-  }
-  
-  # Function 3
-  if (func == 3) {
-    y <- 10 * cos(0.3 * x) + 34 + rand(n, sd = sin(0.2 * x) + 2, randomness)
-  }
-  
-  # Function 4
-  if (func == 4) {
-    y <- -0.02 * x ^ 2 + 40 * sin(0.2 * x) + 0.2 * x +
-         rand(n, sd = sin(0.6 * x) + 20, randomness)
-  }
-  
-  # Function 5
-  else if (func == 5) {
-    y <- cos(0.4 * x) + rand(n, sd = 0.1 * x, randomness)
-  }
+  y <- a*x*sin(b*x) + c*x + d + rand(n, sd = 0.1 * x, randomness)
   
   # Dataframe
   dat <- data.frame(x = x, y = y)
@@ -78,9 +58,25 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   dat <- dat[order(dat$x),]
   rownames(dat) <- seq_along(dat$x)
   
+  attr(dat, "parameters") <- param_list
+  
   return(dat)
 }
 
 
 #@ Inwiefern ist die Vergleichbarkeit mehr gegeben bei einer Funktion mit austauschbaren 
 # Parametern, als bei unterschiedlichen Daten?
+
+GenerateParameter <- function(){
+  
+  param_list <- 
+    list( a = runif(1,min = 0, max = 1),
+          b = runif(1,min = -0.5,max = 0.5),
+          c = runif(1,min = -1,max = 1),
+          d = runif(1,min = -5,max = 5))
+  
+  return(param_list)
+  
+}
+
+
