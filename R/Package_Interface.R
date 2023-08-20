@@ -20,7 +20,7 @@ source("./R/Plot_Functions.R")
 source("./R/Optimization_Lambda.R")
 
 # Data simulation: ----
-data <- GenerateData(func = 3, n = 1, randomness = TRUE)
+data <- GenerateData(func = 3, n = 1000, randomness = TRUE)
 z <- data$x 
 y <- data$y
 
@@ -64,7 +64,7 @@ PlotBasisCurves(weighted_Z_loc, legend = FALSE)
 f_hat_B <- PredictSpline(estimation_B, type = "location")
 
 # Visualization of B-splines: ----
-plot_B <- PlotSpline(estimation_B, CI = TRUE, level = 0.95, legend = TRUE)
+plot_B <- PlotSpline(data,estimation_B, CI = TRUE, level = 0.95, legend = TRUE)
 plot_B
 
 
@@ -84,7 +84,7 @@ PlotBasisCurves(PLS_Z)
 
 
 # Visualization of  P-spline: -----
-plot_P <- PlotSpline(f_hat_P, CI = FALSE, input_type = "prediction")
+plot_P <- PlotSpline(data, f_hat_P, CI = FALSE, input_type = "prediction")
 plot_P
 
 # Comparison of B- and P-spline: -----
@@ -94,6 +94,6 @@ spline_comparison <- ggarrange(plot_B + ggtitle("B-Spline"),
 annotate_figure(spline_comparison, top = text_grob(paste("B- and P-Spline of degree", l, "and", m, "knots"),
                                                      face = "bold", size = 14))
 
-PlotSplineCompare(z, y, f_hat_B, f_hat_P)
+PlotSplineCompare(data, f_hat_B, f_hat_P)
 
-
+#@ is the comparison here nesecarry? or just needed in the Simulation study

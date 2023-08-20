@@ -13,13 +13,19 @@
 
 #@ Hab hier alles angepasst auf den aktuellen Stand. 
 
-GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25) {
-  rand <- function(sd) {
+GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25, param_list = NULL) {
+  
+  if(is.null(param_list)) {
+    param_list <- GenerateParameter()
+  }
+  
+  list2env(param_list,environment())
+  
+  rand <- function(n, sd, randomness) {
     if(!randomness) {
       return(0)
     } else if (randomness) {
-      rand <- 
-        rnorm(n = length(x), sd = sd)
+      rand <- rnorm(n = n, sd = sd)
       return(rand)
     }
   }
@@ -33,7 +39,8 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
     } else{
       stop("Please provide x-vector.")
     } 
-  } else {
+  } 
+  else {
     if(randomness){
       x <- x
       n <- length(x)
@@ -45,32 +52,7 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   }
   
   
-  # Function 1
-  if (func == 1) {
-    y <- sin(0.4 * x) + 0.2 * x + rand(sd = 1)
-  }
-  
-  
-  # Function 2
-  if (func == 2) {
-    y <- 12 * sin(0.15 * x) + 0.3 * x + rand(sd = 2 + sin(max/10*sqrt(x))^2)
-  }
-  
-  # Function 3
-  if (func == 3) {
-    y <- 10 * cos(0.3 * x) + 34 + rand(sd = sin(0.2 * x) + 2)
-  }
-  
-  # Function 4
-  if (func == 4) {
-    y <- -0.02 * x ^ 2 + 40 * sin(0.2 * x) + 0.2 * x +
-         rand(sd = sin(0.6 * x) + 20)
-  }
-  
-  # Function 5
-  if (func == 5) {
-    y <- cos(0.4 * x) + rand(sd = 0.1 * x)
-  }
+  y <- a*x*sin(b*x) + c*x + d + rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2 , randomness)
   
   # Dataframe
   dat <- data.frame(x = x, y = y)
@@ -78,5 +60,35 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   dat <- dat[order(dat$x),]
   rownames(dat) <- seq_along(dat$x)
   
+  attr(dat, "parameters") <- param_list
+  
   return(dat)
 }
+
+
+#@ Inwiefern ist die Vergleichbarkeit mehr gegeben bei einer Funktion mit austauschbaren 
+# Parametern, als bei unterschiedlichen Daten?
+
+GenerateParameter <- function(){
+  
+  
+  #a*x*sin(b*x) + c*x + d 
+  #+ rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2 , randomness)
+  
+  param_list <- 
+    list( a = runif(1,min = 1, max = 2),
+          b = runif(1,min = -0.5,max = 0.5),
+          c = runif(1,min = -1,max = 1),
+          d = runif(1,min = -5,max = 5),
+          e = runif(1,min = 0,max = 2),
+          f = runif(1, min = 0, max = 1),
+          g = runif(1, min = 5,max = 10),
+          h = runif(1, min = 0.01, max = 0.05),
+          i = runif(1,min = 0, max = 30))
+  
+  
+  return(param_list)
+  
+}
+
+

@@ -184,9 +184,12 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
   ## Study parameters 
-n_vec <- c(50, 100, 200, 300, 500)
-simulation_runs <- 30
-func_vec <- c(1, 2, 3, 4, 5)
+n_vec <- c(100,200)
+#n_vec <- c(50, 100, 200, 300, 500)
+simulation_runs <- 10
+#simulation_runs <- 30
+func_vec <- c(1)
+#func_vec <- c(1, 2, 3, 4, 5)
 study_B <- TRUE
 study_P <- TRUE
 

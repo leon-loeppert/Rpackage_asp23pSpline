@@ -200,6 +200,8 @@ PlotData(data)
 #---------------------- 
 
 Z <- CreateBasis(z, a, b, m, l)
+
+
 weights <- solve(t(Z)%*%Z)%*%t(Z)%*%y
 
 max_iterations <- 50
