@@ -2,6 +2,14 @@
 # Simulation Study
 ###################
 
+                                  ###################
+                                  #      WIP 
+                                  ###################
+
+# @ muss noch einfügen: real values aus real function
+# @ Anstatt 5 versch. Funktionen wie hier, eine Fkt bei der man nur Parameter variiert (Vergleichbarkeit!)
+# @ ggf. anstatt n = 50 als kleinstes n = 100 oder so nehmen und dafür hinten raus höhere Werte?
+
 source("./R/Helper_Functions.R")
 source("./R/Simulate_Data.R")
 source("./R/Create_Basis_Functions.R")
@@ -79,7 +87,24 @@ RunSimulationStudy <-
           
           if(study_B) {
             # Estimate B-Spline mu
-            estimation_B <- EstimateBSpline(Z, y) 
+            estimation_B <- 
+              try({EstimateBSpline(Z, y)})
+            
+            # Regenerate data on error
+            while(class(estimation_B) == "try-error"){
+              data <- GenerateData(func, n)
+              z <- data$x 
+              y <- data$y
+              
+              a <- min(z)
+              b <- max(z)
+              
+              Z <- CreateBasis(z, a, b, m, l)
+              estimation_B <- 
+                try({EstimateBSpline(Z, y)})
+              }
+             
+                
             f_hat_B <- PredictSpline(estimation_B, type = "location") 
             
             # Bias
@@ -175,7 +200,58 @@ d <- m + l - 1
 # Run simulation study ----
 RunSimulationStudy(m, l, d, n_vec, simulation_runs, func_vec, study_B, study_P)
 
-          # Falls doch mal error kommen sollte: Idee: bei error noch mal neue Daten generieren.
 
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
 
+readRDS("./SimulationStudy/metrics_func1.rds")
+readRDS("./SimulationStudy/metrics_func2.rds")
+readRDS("./SimulationStudy/metrics_func3.rds")
+readRDS("./SimulationStudy/metrics_func4.rds")
+readRDS("./SimulationStudy/metrics_func5.rds")
+
+
+# Bias for mu
+plot(metrics_func2$n, metrics_func2$bias_P, type = "line", col = "red")
+lines(metrics_func3$n, metrics_func3$bias_P, type = "line", col = "blue")
+lines(metrics_func4$n, metrics_func4$bias_P, type = "line", col = "yellow")
+lines(metrics_func5$n, metrics_func5$bias_P, type = "line", col = "purple")
+lines(metrics_func1$n, metrics_func1$bias_P, type = "line", col = "green")
+abline(h=0)
+
+ggplot() +
+  geom_line(aes(x = n, y = bias_P), metrics_func1) +
+  geom_line(aes(x = n, y = bias_P), metrics_func2) +
+  geom_line(aes(x = n, y = bias_P), metrics_func3) +
+  geom_line(aes(x = n, y = bias_P), metrics_func4) +
+  geom_line(aes(x = n, y = bias_P), metrics_func5) 
+
+ggplot() +
+  geom_line(aes(x = n, y = bias_B, color = "1"), metrics_func1) +
+  geom_line(aes(x = n, y = bias_B, color = "2"), metrics_func2) +
+  geom_line(aes(x = n, y = bias_B, color = "3"), metrics_func3) #+
+  #geom_line(aes(x = n, y = bias_B, color = "4"), metrics_func4) +
+  #geom_line(aes(x = n, y = bias_B, color = "5"), metrics_func5) 
+
+# Empirical standard deviation for mu
+plot(metrics_func2$n, metrics_func2$esd_P, type = "line", col = "red")
+plot(metrics_func3$n, metrics_func3$esd_P, type = "line", col = "blue")
+plot(metrics_func4$n, metrics_func4$esd_P, type = "line", col = "yellow")
+plot(metrics_func5$n, metrics_func5$esd_P, type = "line", col = "purple")
+plot(metrics_func1$n, metrics_func1$esd_P, type = "line", col = "green")
+
+
+# Mean squared error for mu
+plot(metrics_func2$n, metrics_func2$mse_P, type = "line", col = "red")
+plot(metrics_func3$n, metrics_func3$mse_P, type = "line", col = "blue")
+plot(metrics_func4$n, metrics_func4$mse_P, type = "line", col = "yellow")
+plot(metrics_func5$n, metrics_func5$mse_P, type = "line", col = "purple")
+plot(metrics_func1$n, metrics_func1$mse_P, type = "line", col = "green")
+abline(h=0)
+
+ggplot() +
+  #geom_line(aes(x = n, y = mse_P), metrics_func1) +
+  geom_line(aes(x = n, y = mse_P), metrics_func2) +
+  geom_line(aes(x = n, y = mse_P), metrics_func3) +
+  geom_line(aes(x = n, y = mse_P), metrics_func4) #+
+  #geom_line(aes(x = n, y = mse_P), metrics_func5) 
+  

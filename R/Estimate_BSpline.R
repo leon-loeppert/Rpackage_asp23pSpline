@@ -12,8 +12,8 @@ EstimateBSpline <- function(Z, y) {
       lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
     }, error = function(e) {
       reltol <- 0
-      reltol_steps <- 0.001
-      max_reltol <- 0.5
+      reltol_steps <- 0.005
+      max_reltol <- 0.8
     
       while (reltol <= max_reltol) {
         reltol <- reltol + reltol_steps
