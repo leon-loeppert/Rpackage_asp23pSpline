@@ -7,7 +7,6 @@
 #' @examples
 #' PlotData (cars_df)
 # Create a plot for the data
-
 PlotData <- function(z, y) {
   
   ggplot() +
@@ -19,7 +18,15 @@ PlotData <- function(z, y) {
     theme(plot.title = element_text(hjust = 0.5))
 }
 
-
+#' PlotBasisCurves
+#'
+#' Create a plot for basis functions data
+#'
+#' @param data the data to plot 
+#' @return a ggplot for the data
+#' @examples
+#' PlotData (cars_df)
+# Create a plot for the data
 PlotBasisCurves <- function(Z, legend = FALSE) {
 
   d <- attributes(Z)$number_basis_functions
