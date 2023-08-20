@@ -194,7 +194,7 @@ PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
           legend.position = ifelse(legend, "bottom", "none"),
           legend.title = element_blank()
           ) 
-  
+  # @ Wenn man lustig ist könnte man noch CI = TRUE/FALSE einfügen und entsprechend des outputs von PlotSpline() CI für B-Spline und P-Spline hinzufügen. Inklusive Legende. Note: CI für p-spline fehlt noch!
 
   return(plt)
 }
