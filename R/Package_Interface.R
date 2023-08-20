@@ -64,7 +64,7 @@ PlotBasisCurves(weighted_Z_loc, legend = FALSE)
 f_hat_B <- PredictSpline(estimation_B, type = "location")
 
 # Visualization of B-splines: ----
-plot_B <- PlotSpline(estimation_B, CI = TRUE, level = 0.95, legend = TRUE)
+plot_B <- PlotSpline(data,estimation_B, CI = TRUE, level = 0.95, legend = TRUE)
 plot_B
 
 
@@ -84,7 +84,7 @@ PlotBasisCurves(PLS_Z)
 
 
 # Visualization of  P-spline: -----
-plot_P <- PlotSpline(f_hat_P, CI = FALSE, input_type = "prediction")
+plot_P <- PlotSpline(data, f_hat_P, CI = FALSE, input_type = "prediction")
 plot_P
 
 # Comparison of B- and P-spline: -----

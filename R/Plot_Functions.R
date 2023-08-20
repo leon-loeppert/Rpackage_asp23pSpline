@@ -59,6 +59,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #'
 #' Create a plot for the B- or P-Spline 
 #'
+#' @param data the data to be estimated
 #' @param input object with objects (Z-matrix, type("B-Spline","P-Spline"), lambda, degree, knots, number of basis functions, n)
 #' @param CI binary value if CI should be displayed
 #' @param level the level [0,1] of the CI 
@@ -68,15 +69,15 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @examples
 #' PlotSpline (f_hat_B)
 # Create a plot for the B- or P-Splinew with possible CI
-PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation", legend = TRUE) {
+PlotSpline <- function(data, input, CI = TRUE, level = 0.95, input_type = "full_estimation", legend = TRUE) {
   if(input_type == "full_estimation" & class(input) == "SplineEstimation"){ 
     f_hat <- PredictSpline(input)
     z <- input$data$z
     f <- input$data$y
   } else if(input_type == "prediction") {
     f_hat <- input
-    z <- z
-    f <- y
+    z <- data$z
+    f <- data$y
     message("Info: Currently the data variables z and y still have to be be in environment. I will fix this later.") #@ fix me
   } else {
     stop("Input must be either full location/scale estimation or fitted mu values.")
