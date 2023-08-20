@@ -96,4 +96,4 @@ annotate_figure(spline_comparison, top = text_grob(paste("B- and P-Spline of deg
 
 PlotSplineCompare(data, f_hat_B, f_hat_P)
 
-
+#@ is the comparison here nesecarry? or just needed in the Simulation study

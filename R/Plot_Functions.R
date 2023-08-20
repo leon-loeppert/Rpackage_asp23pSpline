@@ -168,7 +168,7 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
 #' @param f_hat_P object with attributes (penalized Z-Matrix, type (= "P-Spline"), lambda, degree, knots, number of basis functions, n)
 #' @return a plot of the B- or P-Spline 
 #' @examples
-#' PlotSplineCompare (z, y, f_hat_B, f_hat_P)
+#' PlotSplineCompare (cars_data, f_hat_B, f_hat_P)
 #' Create a plot which compares the B- or P-Spline 
 PlotSplineCompare <- function(data, f_hat_B, f_hat_P, legend = TRUE) {
   #data for the plot
@@ -213,15 +213,25 @@ PlotEstimatedRealSpline <- function(data,estimated_data,real_function_data) {
   
   ggplot(data = data, aes(x = x, y = y)) +
     geom_point() +
-    ggtitle("") +
-    labs(subtitle = "Estimated P-Spline (red) and real underlying function (green)") +
+    #ggtitle("") +
+    #labs(subtitle = "Estimated P-Spline (red) and real underlying function (green)") +
     
     geom_line(data = estimated_data, aes (x = x, y = B_est ), color = "red", linewidth = 1.2) +
     geom_line(data = estimated_data, aes (x = x, y = real), color = "forestgreen" , linewidth = 1.2) +
-    xlab("z-values") +
-    ylab("B(z)") +
     
-    theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) 
+    theme(legend.position="top", plot.subtitle = element_text(hjust = 0.5)) +
+    
+    xlab("z") +
+    ylab(expression(hat(f)*"(z)")) +
+    ggtitle(paste0("B-Spline and P-Spline (penalty parameter = ", round(lambda, 2), ")")) +
+    scale_color_manual(values=c("forestgreen", "red")) +
+    theme_minimal() +
+    theme(plot.title = element_text(hjust = 0.5),
+          legend.spacing = unit(5, 'pt'),
+          legend.margin = margin(t = 0, b = 0, unit = 'pt'),
+          legend.position = ifelse(legend, "bottom", "none"),
+          legend.title = element_blank()
+    ) 
     #annotate("text", x=max(data$x)-3, y=max(data$y) + 2, label= "--- Estimated P-Spline", color = "red", size = 3) +
     #annotate("text", x=max(data$x)-2.5, y=max(data$y) , label= "--- Real underlying function", color = "forestgreen", size = 3) 
   

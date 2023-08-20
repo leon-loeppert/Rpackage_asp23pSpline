@@ -80,3 +80,7 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   
   return(dat)
 }
+
+
+#@ Inwiefern ist die Vergleichbarkeit mehr gegeben bei einer Funktion mit austauschbaren 
+# Parametern, als bei unterschiedlichen Daten?
