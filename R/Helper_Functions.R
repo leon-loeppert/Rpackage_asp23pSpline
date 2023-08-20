@@ -4,6 +4,7 @@ library(ggplot2)
 library(ggpubr)
 library(ggtext)
 library(lmls)
+library(MASS)
 
 
 
@@ -112,3 +113,14 @@ PredictSpline <-
     return(f_hat)
   }
 
+
+
+inverse <- function(matrix) {
+  tryCatch(
+    {
+      solve(matrix)
+    }, 
+    error = function(e) {
+      MASS::ginv(matrix)
+    })
+}

@@ -11,7 +11,7 @@
 #' @examples
 #' CreatePenalizedBasis (Z,data$y,lambda = 30)
 CreatePenalizedBasis <- function(Z, y, lambda, optimization = FALSE, optim_params = NULL) {
-  
+
   if(!optimization){
     K <- PenaltyMatrix(dim(Z)[2], 2)
     
@@ -23,7 +23,8 @@ CreatePenalizedBasis <- function(Z, y, lambda, optimization = FALSE, optim_param
   
   
   #calculate the weights
-  PLS_estimator <- solve(tZZ + (lambda * K)) %*% tZ %*% y
+  PLS_estimator <- 
+        inverse(tZZ + (lambda * K)) %*% tZ %*% y
   
   #weighted Z values
   PLS_Z <- Z %*% diag(c(PLS_estimator))
@@ -34,7 +35,6 @@ CreatePenalizedBasis <- function(Z, y, lambda, optimization = FALSE, optim_param
     attr(PLS_Z, "transformations") <- "weighted and penalized"
     attr(PLS_Z, "lambda") <- lambda
   }
-  
   
   return(PLS_Z)
   

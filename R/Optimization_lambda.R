@@ -1,7 +1,7 @@
 # Optimization for lambda ----
 
 Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", criterion = "AIC", tolerance = 1e-6, h = 1e-6, maxit = 100, trace = TRUE, ...){
-  
+
   # Validate input parameters
   if (initial_lambda < 0) {
     stop("Initial lambda must be positive.")
@@ -55,7 +55,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
       f_hat <- PredictSpline(weighted_penalized_Z = PLS_Z, optimization = TRUE)
       
       S <-
-        Z %*% solve(tZZ + (lambda * K)) %*% tZ # p. 469 - Smoother Matrix
+        Z %*% inverse(tZZ + (lambda * K)) %*% tZ # p. 469 - Smoother Matrix
       trS <- sum(diag(S))
       
       MSE <- 1 / n * sum(((y - f_hat) / (1 - trS / n)) ^ 2)
@@ -66,7 +66,7 @@ Optimize_pSpline <- function(Z, y, initial_lambda = 0, method = "asp23pSpline", 
       PLS_Z <- CreatePenalizedBasis(Z, y, lambda, optimization = TRUE, optim_params)
       f_hat <- PredictSpline(weighted_penalized_Z = PLS_Z, optimization = TRUE)
       
-      S <- Z %*% solve(tZZ + (lambda * K)) %*% tZ # p. 469 - Smoother Matrix
+      S <- Z %*% inverse(tZZ + (lambda * K)) %*% tZ # p. 469 - Smoother Matrix
       trS <- sum(diag(S))
       
       sigma_sq_hat <- sum((y - f_hat) ^ 2) / n

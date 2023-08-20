@@ -29,14 +29,11 @@ start_time <- Sys.time()
 time_elapsed <- NA
 for(func in func_vec) { #@ hier am Ende eine Fkt., bei dem man nur Parameter variiert, keine 9 unterschieidlichen Funktionen 
                    #@ (siehe ADEMP design): sonst keine Vergleichbarkeit der Kennzahlen
-  
   if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
 
-  time_elapsed <- Sys.time() - start_time
-  time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
-  time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
-  if(round(time_elapsed_seconds) != 0) {message(paste0("Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))}
+  message("##################")
   message(paste("Function", func, "of", length(func_vec)))
+  message("##################")
   
   metrics <- 
   data.frame(
@@ -56,6 +53,7 @@ for(func in func_vec) { #@ hier am Ende eine Fkt., bei dem man nur Parameter var
     time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
     
     message(paste0("\n Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
+    message(paste(" Function", func, "of", length(func_vec)))
     message(paste(" Now running with", n, "obervations of n-vector", paste(n_vec, collapse = ", ")))
     
     bias_B <- 0
@@ -120,14 +118,15 @@ for(func in func_vec) { #@ hier am Ende eine Fkt., bei dem man nur Parameter var
   
   message("\n")
 }
-
-message("\n Simulation study complete...")
+message("##################################")
+message("\nSimulation study complete...")
+message("##################################")
 
 time_elapsed <- Sys.time() - start_time
 time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
 time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
 message(paste0("Total time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
 
-
+message("##################################")
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
 
