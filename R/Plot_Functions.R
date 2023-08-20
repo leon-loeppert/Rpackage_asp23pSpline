@@ -59,10 +59,14 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #'
 #' Create a plot for the B- or P-Spline 
 #'
-#' @param f_hat spline predictions to be plotted
-#' @return a plot of the B- or P-Spline 
+#' @param input object with objects (Z-matrix, type("B-Spline","P-Spline"), lambda, degree, knots, number of basis functions, n)
+#' @param CI binary value if CI should be displayed
+#' @param level the level [0,1] of the CI 
+#' @param input_type description which type the input is ("full_estimation", "prediction")
+#' @param legend binary value if th legend should be displayed
+#' @return a plot of the B- or P-Spline with or without CI
 #' @examples
-#' PlotSpline (f_hat)
+#' PlotSpline (f_hat_B)
 # Create a plot for the B- or P-Spline
 PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation", legend = TRUE) {
   if(input_type == "full_estimation" & class(input) == "SplineEstimation"){ 
@@ -93,15 +97,15 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
     lambda <- attr_f$lambda
   }
   
+  # Initializing plot data
+  plot_data <- data.frame(x = z, f = f, f_hat = f_hat)
+  
   # Conditional title and color
   titles <- ifelse(penalized, paste("P-Spline of degree", l, 
                                     ", with", m, "knots and", 
                                     round(lambda, 2), "as penalty parameter"),
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   color <- ifelse(penalized, "red", "dodgerblue2")
-  
-  # Initializing plot data
-  plot_data <- data.frame(x = z, f = f, f_hat = f_hat)
   
   # Calculating CI borders
   if (CI == TRUE){

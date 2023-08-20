@@ -12,7 +12,7 @@
 #' @param first_run argument, if its the first run - important for the knots calculation (default = TRUE)
 #' @param last_run argument, if its the first run (default = TRUE)
 #' @param knots_vec knots vector (default = NULL)
-#' @return element with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation) 
+#' @return object with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation) 
 #' @examples
 #' CreateBasis (z,1,20,20,3)
 CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_run = TRUE, knots_vec = NULL){
@@ -120,7 +120,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
 #' @param z data values
 #' @param weights the calculated weights
 #' @param purpose purpose of the calculated Basis ("weighted", "penalized")
-#' @return element with attributes (weighted Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation)
+#' @return object with attributes (weighted Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation)
 #' @examples
 #' CreateWeightedBasis (Z, weights, "weighted")
 CreateWeightedBasis <- function(Z, weights, purpose) {
