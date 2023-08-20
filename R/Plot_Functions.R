@@ -107,23 +107,7 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
                     paste("B-Spline of Degree", l, "and", m, "knots"))
   color <- ifelse(penalized, "red", "dodgerblue2")
   
-  # Calculating CI borders
-  if (CI == TRUE){
-    n <- basis_info$n
-    p <- basis_info$number_basis_functions
-    prob <- (1 + level) / 2
-    t <- qt(prob, n - p)
-    
-    sigma <- input$fitted$fitted_sigma
-    plot_data$CI_lower <- f_hat - t * sigma 
-    plot_data$CI_upper <- f_hat + t * sigma
-    
-    CI_label <- paste0(level*100, "% Confidence Interval")
-    CI_alpha <- 0.1
-  }
-  
   # Plot without CI
-    
   plt <- ggplot(data = plot_data, aes(x=x)) +
     geom_point(aes(y = f)) +
     geom_line(aes(y = f_hat, color = spline_type), linewidth = 1.2) +
@@ -145,12 +129,27 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
   
   # Plot with CI
   if(CI == TRUE){
+    
+    # Calculating CI borders
+      n <- basis_info$n
+      p <- basis_info$number_basis_functions
+      prob <- (1 + level) / 2
+      t <- qt(prob, n - p)
+      
+      sigma <- input$fitted$fitted_sigma
+      plot_data$CI_lower <- f_hat - t * sigma 
+      plot_data$CI_upper <- f_hat + t * sigma
+      
+      CI_label <- paste0(level*100, "% Confidence Interval")
+      CI_alpha <- 0.1
+    
     plt <- 
       plt +
       geom_ribbon(aes(y = f_hat, ymin = CI_lower, ymax = CI_upper, linetype = CI_label), 
                   alpha = CI_alpha, color = color, fill = color, outline.type = "both")
                                   
   }
+  
   return(plt)
 }
 
