@@ -11,10 +11,10 @@ source("./R/Simulate_Data.R")
 
 #----------------------
 ## Plot the datapoints : ----
-par(mfrow = c(3, 2))
+par(mfrow = c(3, 3))
 
-for (func in 1:5) {
-dat <- GenerateData(func, n = 500, randomness = TRUE)
+for (func in 1:9) {
+dat <- GenerateData( n = 500, randomness = TRUE)
 plot(dat)
 }
 

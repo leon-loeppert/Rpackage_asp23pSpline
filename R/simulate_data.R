@@ -13,11 +13,13 @@
 
 #@ Hab hier alles angepasst auf den aktuellen Stand. 
 
-GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25, param_list) {
+GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25, param_list = NULL) {
   
   if(is.null(param_list)) {
     param_list <- GenerateParameter()
   }
+  
+  list2env(param_list,environment())
   
   rand <- function(n, sd, randomness) {
     if(!randomness) {
@@ -50,7 +52,7 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   }
   
   
-  y <- a*x*sin(b*x) + c*x + d + rand(n, sd = 0.1 * x, randomness)
+  y <- a*x*sin(b*x) + c*x + d + rand(n, sd = (g * sin(e * x))^2 + f, randomness)
   
   # Dataframe
   dat <- data.frame(x = x, y = y)
@@ -73,7 +75,11 @@ GenerateParameter <- function(){
     list( a = runif(1,min = 0, max = 1),
           b = runif(1,min = -0.5,max = 0.5),
           c = runif(1,min = -1,max = 1),
-          d = runif(1,min = -5,max = 5))
+          d = runif(1,min = -5,max = 5),
+          e = runif(1,min = 0,max = 0.5),
+          f = runif(1, min = 0, max = 10),
+          g = runif(1, min = 0,max = 1))
+  
   
   return(param_list)
   
