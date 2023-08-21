@@ -2,8 +2,6 @@
 #'
 #' Creates a dataframe dependend on a predefined function.
 #'
-#' @param func the number of the choosen function
-#' @param size the amount of the datapoints
 #' @param param_list must include parameters a to i
 #' 
 #' #@ hier irgendwie mit LaTex oder so die Formel zeigen, die unsere Daten generiert.
@@ -20,12 +18,19 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
   
   list2env(param_list,environment())
   
-  rand <- if(!randomness) {
-    return(0)
-  } else if (randomness) {
-    function(n, sd) {
-      rand <- rnorm(n = n, sd = sd)
-    }
+  rand <- function(n, sd) {
+    
+      if(!randomness) {
+        
+        return(0)
+        
+      } else if (randomness) {
+        
+        rand <- rnorm(n = n, sd = sd)
+        return(rand)
+        
+      }
+    
   }
   
   if(is.null(x)){
@@ -38,16 +43,14 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
       stop("Please provide x-vector.")
     } 
   } else {
-    if(randomness){
-      x <- x
-      n <- length(x)
+      if(randomness){
+        x <- x
+        n <- length(x)
     } else {
-      x <- seq(min(x), max(x), by = 0.001)
-      n <- length(x)
+        x <- seq(min(x), max(x), by = 0.001)
+        n <- length(x)
     }
-    
   }
-  
   
   y <-
     a * x * sin(b * x) + c * x + d + 

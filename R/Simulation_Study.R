@@ -28,7 +28,7 @@ RunSimulationStudy <-
       if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
       
       message("##################")
-      message(paste("Function", func, "of", length(func_vec)))
+      message(paste("Function", func, "of", n_functions))
       message("##################")
       
       metrics <- 
@@ -50,6 +50,20 @@ RunSimulationStudy <-
       
       metrics_names <- colnames(metrics)
       
+      param_list <- GenerateParameter()
+      
+      message("##################")
+      message(paste("Generated Parameters:"))
+      message(paste(  "a: ", round(param_list$a,2) ,
+                    ", b: ", round(param_list$b,2),
+                    ", c: ", round(param_list$c,2),
+                    ", d: ", round(param_list$d,2),
+                    ", e: ", round(param_list$e,2),
+                    ", f: ", round(param_list$f,2),
+                    ", g: ", round(param_list$g,2),
+                    ", h: ", round(param_list$h,2),
+                    ", i: ", round(param_list$i,2)))
+      message("##################")
       
       #
       # @ INSERT HERE: random generation of function parameters list
@@ -83,7 +97,7 @@ RunSimulationStudy <-
           
           message(paste("  Simulation run", sim_run, "of", simulation_runs))
           
-          data <- GenerateData(func, n)
+          data <- GenerateData(n = n, param_list = param_list)
           z <- data$x 
           y <- data$y
           
@@ -99,7 +113,7 @@ RunSimulationStudy <-
             
             # Regenerate data on error
             while(class(estimation_B) == "try-error"){
-              data <- GenerateData(func, n)
+              data <- GenerateData(n = n, param_list = param_list)
               z <- data$x 
               y <- data$y
               
@@ -191,8 +205,8 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
   ## Study parameters 
-n_vec <- c(50, 100, 200, 300, 500)
-simulation_runs <- 30
+n_vec <- c(50, 100) # 200, 300, 500)
+simulation_runs <- 10
 n_functions <- 4 # @ NEU: Es werden 4 verschiedene Funktionen generiert
 study_B <- TRUE
 study_P <- TRUE
@@ -205,7 +219,7 @@ d <- m + l - 1
 
 
 # Run simulation study ----
-RunSimulationStudy(m, l, d, n_vec, simulation_runs, func_vec, study_B, study_P)
+RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_P)
 
 
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
