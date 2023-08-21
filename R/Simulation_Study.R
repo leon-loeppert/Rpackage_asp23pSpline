@@ -180,6 +180,10 @@ RunSimulationStudy <-
         
       }
       
+      attr(metrics, "DGP_parameters") <- param_list
+      attr(metrics, "sim_runs") <- simulation_runs
+      attr(metrics, "n_vec") <- n_vec
+      
       colnames(metrics) <- metrics_names
       assign(
         paste0("metrics_func", func),
