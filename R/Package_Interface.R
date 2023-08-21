@@ -88,7 +88,7 @@ plot_P
 
 # Comparison of B- and P-spline: -----
 spline_comparison <- ggarrange(plot_B + ggtitle("B-Spline"), 
-                                 plot_P + ggtitle(paste("P-Spline (penalty parameter:", round(optimal_lambda,2),")")), 
+                                 plot_P + ggtitle(paste0("P-Spline (penalty parameter: ", round(optimal_lambda,2),")")), 
                                  ncol = 2, nrow = 1)
 annotate_figure(spline_comparison, top = text_grob(paste("B- and P-Spline of degree", l, "and", m, "knots"),
                                                      face = "bold", size = 14))

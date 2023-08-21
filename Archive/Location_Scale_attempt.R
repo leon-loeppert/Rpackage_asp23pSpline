@@ -26,7 +26,7 @@ derive_log_likelihood_for_mu <- function(y,mu,sigma) {
 
 derive_log_likelihood_for_sigma <- function(y,mu,sigma) {
   
-  res <- ((y - mu)^2-sigma^2)/(sigma^2)
+  res <- (y - mu)^2/sigma^2 - 1/sigma
   return(res)
 }
 

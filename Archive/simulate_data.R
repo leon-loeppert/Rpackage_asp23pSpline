@@ -8,8 +8,7 @@
 #' @examples
 
 #@ WICHTIG: zusammengesetzte Funktionen müssen so konstruiert sein, dass sie an ihren cuttof points differenzierbar sind
-#@ d.h. keine Sprünge! Das betrifft vor allem Funktionen 6,7 und 8. Das fällt in den Punkten nicht auf, aber in den Funktionswerten sieht man das.
-#@ 2 musste ich raushauen. hat nur Probleme gemacht. 6,7,8 wsl auch...
+#@ d.h. keine Sprünge! Das betrifft vor allem Funktionen 7,8 und 9. Das fällt in den Punkten nicht auf, aber in den Funktionswerten sieht man das.
 
 #@ Hab hier alles angepasst auf den aktuellen Stand. 
 
@@ -45,34 +44,51 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
   }
   
   
-  # Function 1
-  if (func == 1) {
-    y <- sin(0.4 * x) + 0.2 * x + rand(sd = 1)
-  }
-  
-  
-  # Function 2
-  if (func == 2) {
-    y <- 12 * sin(0.15 * x) + 0.3 * x + rand(sd = 2 + sin(max/10*sqrt(x))^2)
-  }
-  
-  # Function 3
-  if (func == 3) {
-    y <- 10 * cos(0.3 * x) + 34 + rand(sd = sin(0.2 * x) + 2)
-  }
-  
-  # Function 4
-  if (func == 4) {
-    y <- -0.02 * x ^ 2 + 40 * sin(0.2 * x) + 0.2 * x +
-         rand(sd = sin(0.6 * x) + 20)
-  }
-  
-  # Function 5
-  if (func == 5) {
-    y <- cos(0.4 * x) + rand(sd = 0.1 * x)
-  }
-  
-  if(func >= 6) {
+  if (func <= 6) {
+    
+    
+    # Function 1
+    if (func == 1) {
+      y <- sin(0.4 * x) + 0.2 * x + rand(sd = 1)
+    }
+    
+    # Function 2
+    if (func == 2) {
+      x1 <- sample(seq(0, 11.99, 0.01),
+                   size = 0.3 * n,
+                   replace = T)
+      x2 <- sample(seq(12, 25, 0.01), size = 1.1 * n, replace = T)
+      x <- c(x1, x2)
+      
+      f1 <- function(x) {0.1 * (x - 7) ^ (2) + 3 + rand(sd = 1)}
+      f2 <- function(x) {sin(x) + 0.5 * x + rand(sd = 1.2)}
+      
+      y <- ifelse(x < 0.48 * max,
+                  f1(x),
+                  f2(x))
+    }
+    
+    # Function 3
+    if (func == 3) {
+      y <- 12 * sin(0.15 * x) + 0.3 * x + rand(sd = 2 + sin(max/10*sqrt(x))^2)
+    }
+    
+    # Function 4
+    if (func == 4) {
+      y <- 10 * cos(0.3 * x) + 34 + rand(sd = sin(0.2 * x) + 2)
+    }
+    
+    # Function 5
+    if (func == 5) {
+      y <- -0.02 * x ^ 2 + 40 * sin(0.2 * x) + 0.2 * x +
+           rand(sd = sin(0.6 * x) + 20)
+    }
+    
+    # Function 6
+    if (func == 6) {
+      y <- cos(0.4 * x) + rand(sd = 0.1 * x)
+    }
+  } else {
     cutoff1 <- max * 0.2
     cutoff2 <- max * 0.6
     stepsize <- 0.1
@@ -90,18 +106,20 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
       sample(seq(cutoff2, max, stepsize), size = n_x3, replace = T)
     
     
+    
+    
     x <- c(x1, x2, x3)
     
-    # Function 6
-    if (func == 6) {
+    # Function 7
+    if (func == 7) {
       f1 <- function(x) {3 + 45 * cos(0.78 * x) + rand(sd = 30)}
       f2 <- function(x) {exp(0.22 * x) + rand(sd = 25)}
       
       y <- ifelse(x < cutoff2, f1(x), f2(x))
     }
     
-    # Function 7
-    if (func == 7) {
+    # Function 8
+    if (func == 8) {
       f1 <- function(x) {2 + 10 * cos(0.5 * x) + 190  + rand(sd = 25)}
       f2 <- function(x) {max*sin(x) - x ^ 2 + 155 + rand(sd = 35)}
       f3 <- function(x) {1/max * x ^ 2 + x * 2.5 + rand(sd = 30)}
@@ -113,8 +131,8 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
                          f3(x)))
     }
     
-    # Function 8
-    if (func >= 8) {
+    # Function 9
+    if (func >= 9) {
       f1 <- function(x) {-3 * x + 0.5 * x ^ 2 - 3.5 + rand(sd = 1.5)}
       f2 <- function(x) {-2 + 4 * sin(x) + rand(sd = 2)}
       f3 <- function(x) {(3 * x) - 0.15 * x ^ 2 + rand(sd = 4)}
@@ -129,7 +147,7 @@ GenerateData <- function(func, n = NULL, randomness = TRUE, x = NULL, min = 0, m
     }
   }
   
-  # Dataframe
+  #Dataframe
   dat <- data.frame(x = x, y = y)
   dat <- dat[sample(nrow(dat), size = n, replace = F), ]
   dat <- dat[order(dat$x),]
