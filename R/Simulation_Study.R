@@ -78,7 +78,7 @@ RunSimulationStudy <-
         time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
         
         message(paste0("\n Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
-        message(paste(" Function", func, "of", length(func_vec)))
+        message(paste(" Function", func, "of", n_functions))
         message(paste(" Now running with", n, "obervations of n-vector", paste(n_vec, collapse = ", ")))
         
         if(study_B) {

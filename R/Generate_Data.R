@@ -2,6 +2,9 @@
 #'
 #' Creates a dataframe dependend on a predefined function.
 #'
+#' @description
+#' expression(y = a*x*sin(b*x)+c*x + d + + rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2))
+#' 
 #' @param param_list must include parameters a to i
 #' 
 #' #@ hier irgendwie mit LaTex oder so die Formel zeigen, die unsere Daten generiert.
