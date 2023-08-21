@@ -52,7 +52,7 @@ RunSimulationStudy <-
       
       param_list <- GenerateParameter()
       
-      message("##################")
+      #message("##################")
       message(paste("Generated Parameters:"))
       message(paste(  "a: ", round(param_list$a,2) ,
                     ", b: ", round(param_list$b,2),
