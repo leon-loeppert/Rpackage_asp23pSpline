@@ -17,6 +17,7 @@
 \usepackage{url}
 \usepackage{wrapfig}
 \usepackage{lscape}
+\usepackage{float}
 %% \usepackage{rotating}
 \usepackage{makecell}
 \usepackage{warpcol}
@@ -241,13 +242,22 @@ this approach includes the amount of parameter which need to be estimated and as
 \newpage
 \section{Simulation Study}
 
-\begin{equation*}
-    \textbf{a}  x  \sin(\textbf{b}x) + \textbf{c}x + \textbf{d} \\
-\end{equation*}
+The function underlying the generation of the data for the simulation study is as follows:
 \begin{equation}
-    + \text{ random}\left(\text{sd} = \left(\textbf{e}  \sin(\textbf{f}x)\right)^2 + \textbf{g} + \textbf{h} (x- \textbf{i})^2\right)
+    \textbf{a}  x * \sin(\textbf{b}x) + \textbf{c}x + \textbf{d} 
+    + \text{ r}\left(\text{sd} = \left(\textbf{e} * \sin(\textbf{f}x)\right)^2 + \textbf{g} + \textbf{h} * (x- \textbf{i})^2\right)
 \end{equation}
+where the function $r$ describes the rnorm() function in R and  the different variables are random but fixed numbers from defined intervals:
 %intervalle angeben
+\begin{table} [H]
+    \begin{tabular}{lllll}
+    a $\in$ [1,2] &  b $\in$  [-0.5,0.5] & c $\in$  [-1,1] & d $\in$  [-5,5] & e $\in$  [0,2]  \\
+    f $\in$  [0,1] & g $\in$  [5,10] &  h $\in$  [0.01, 0.05] & i $\in$  [0,30] \\
+    \end{tabular}
+    \label{tab:parameters_simStudy}
+\end{table}
+
+
 
 \section{Appendix}
 
