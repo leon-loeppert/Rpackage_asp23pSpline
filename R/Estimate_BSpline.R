@@ -32,8 +32,20 @@ EstimateBSpline <- function(Z, y) {
   weighted_Z_scale <- CreateWeightedBasis(Z, weights$scale, parameter = "scale")
   
   fit <- B_model$fitted.values
+  mu <- fit$location
+  sigma <- fit$scale
   
   n <- nrow(Z)
+
+  # Degrees of freedom
+  df <- B_model$df
+  df_residual <- B_model$df.residual
+  
+  # Calculating loglik, global deviance, AIC and SBC
+  LLH <- LogLikelihood(y, mu, sigma)
+  global_deviance <- -2 * LLH
+  AIC <- global_deviance + 2 * df
+  SBC <- global_deviance + log(n)
   
   output <-
     list(
@@ -55,10 +67,25 @@ EstimateBSpline <- function(Z, y) {
         ),
       fitted = 
         list(
-          location = fit$location,
-          scale = fit$scale
+          location = mu,
+          scale = sigma
         ),
-      df = n - attributes(Z)$number_basis_functions,
+      algorithm = 
+        list(
+          iterations = B_model$iterations
+        ),
+      goodness_of_fit = 
+        list(
+          global_deviance = global_deviance,
+          loglik = LLH,
+          AIC = AIC,
+          SBC = SBC
+        ),
+      df = 
+        list(
+          fit = df,
+          residual = df_residual
+        ),
       type = "B-Spline"
     )
   

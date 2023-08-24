@@ -205,17 +205,18 @@ outer_iteration <-
                 outer = outer_i,
                 inner_mu_avg = inner_mu_iterations_sum/outer_i,
                 inner_sigma_avg = inner_sigma_iterations_sum/outer_i
-              ),
-            goodness_of_fit = list(
-              global_deviance = global_deviance_outer_new,
-              loglik = global_deviance_outer_new/-2,
-              AIC = AIC,
-              SBC = SBC
-            ), 
-            effective_df = 
-              list(location = trS_mu,
-                   scale = n - trS_mu)
+              )
           ),
+        goodness_of_fit = list(
+          global_deviance = global_deviance_outer_new,
+          loglik = global_deviance_outer_new/-2,
+          AIC = AIC,
+          SBC = SBC
+        ), 
+        effective_df = 
+          list(
+            fit = trS_mu,
+            residual = n - trS_mu),
         type = "P-Spline"
         ) 
     
