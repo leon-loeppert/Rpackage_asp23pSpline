@@ -227,9 +227,13 @@ $\mathbf{S} = \mathbf{Z}(\mathbf{Z}'\mathbf{W}\mathbf{Z})^{-1}\mathbf{Z}'\mathbf
 \end{equation}
 
 
-Generalized Cross Validation criterion (GCV) :
+Generalized Cross Validation criterion ($G_{CV}$) :
 \begin{equation}
-    GCV = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - tr(\mathbf{S})/n}\right)^2 
+    G_{CV} = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - tr(\mathbf{S})/n}\right)^2 
+\end{equation}
+The following quantity is minimized by the local $G_{CV}$ with respect to $\lambda$.
+\begin{equation}
+    V_g = \frac{n || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 }{[n - \text{tr}(\mathbf{S}]^2}
 \end{equation}
 
 Akaike's information criterion (AIC):
@@ -238,6 +242,11 @@ Akaike's information criterion (AIC):
 \end{equation}
 this approach includes the amount of parameter which need to be estimated and as in a linear model, $\hat{\sigma}^2$ refers to the ML estimate for the error variance.
 
+Generalized Akaike information criterion ($G_{AIC}$):
+The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and for given penalty $\kappa$:
+\begin{equation}
+    G_{AIC} = || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 + \kappa \text{ tr}(\mathbf{S})
+\end{equation}
 
 \newpage
 \section{Simulation Study}
@@ -257,7 +266,7 @@ where the function $r$ describes the rnorm() function in R and  the different va
     \label{tab:parameters_simStudy}
 \end{table}
 
-
+\newpage
 
 \section{Appendix}
 
