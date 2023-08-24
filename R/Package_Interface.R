@@ -31,7 +31,7 @@ m <- 40 # number of knots
 l <- 3 # degree of the Basis Functions
 
 # Plot data: ----
-PlotData(z, y) 
+PlotSplines(data = data)
 
 ##################
 # Basis functions
@@ -63,7 +63,9 @@ PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 B_mu_hat <- PredictSpline(B_estimation, parameter = "location")
 
 # Visualization of B-splines: ----
-plot_B <- PlotSpline(B_estimation, CI = TRUE, level = 0.95, legend = TRUE)
+plot_B <- PlotSplines(B_estimation = B_estimation,
+                      CI = TRUE, level = 0.95, 
+                      legend = TRUE)
 plot_B
 
 
@@ -79,17 +81,19 @@ P_estimation <- outer_iteration(Z = Z, y = y,
                                 lambda_criterion = "GAIC",
                                 max_lambda_mu = 100, max_lambda_sigma = 1e5, 
                                 lambda_optim_step = 0.2,
-                                trace = FALSE)
+                                trace = FALSE) # @ Zur Nachverfolgung aktivieren
 
 P_penweighted_Z_loc <- P_estimation$weighted_basis$location # Weighted Penalized Basis Matrix for mu
 P_mu_hat <- PredictSpline(P_estimation, parameter = "location") # P-Spline mu (predictions)
 P_sigma_hat <- PredictSpline(P_estimation, parameter = "location")
 
-# Visualization of penalized weighted basis functions: ----
+# Visualization of penalized weighted basis functions for mu: ----
 PlotBasisCurves(P_penweighted_Z_loc)
 
-# Visualization of  P-spline: -----
-plot_P <- PlotSpline(P_estimation, CI = TRUE)
+# Visualization of P-spline: -----
+plot_P <- PlotSplines(P_estimation = P_estimation, 
+                      CI = T, level = 0.95, 
+                      legend = T)
 plot_P
 
 # Comparison of B- and P-spline: -----
@@ -97,5 +101,10 @@ ggarrange(plot_B,
           plot_P, 
           ncol = 2, nrow = 1)
 
-PlotSplineCompare(B_estimation, P_estimation, CI = TRUE, level = 0.95, legend = TRUE) 
+PlotSplines(B_estimation = B_estimation,
+            P_estimation = P_estimation, 
+            CI = TRUE, level = 0.95, legend = TRUE,
+            show_B = TRUE, show_P = TRUE, # @ adjust as you wish :)
+            show_DGP = TRUE, data = data,
+            show_data = TRUE) # @ You can now plot real data generating function
 

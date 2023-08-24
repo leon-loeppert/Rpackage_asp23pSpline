@@ -19,7 +19,7 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
     param_list <- GenerateParameter()
   }
   
-  list2env(param_list,environment())
+  list2env(param_list, environment())
   
   rand <- function(n, sd) {
     
@@ -59,15 +59,15 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
     a * x * sin(b * x) + c * x + d + 
     rand(n, sd = (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2)
   
-  # Dataframe
-  dat <- data.frame(x = x, y = y)
-  dat <- dat[sample(nrow(dat), size = n, replace = F),]
-  dat <- dat[order(dat$x), ]
-  rownames(dat) <- seq_along(dat$x)
+  # dataaframe
+  data <- data.frame(x = x, y = y)
+  data <- data[sample(nrow(data), size = n, replace = F),]
+  data <- data[order(data$x), ]
+  rownames(data) <- seq_along(data$x)
   
-  attr(dat, "parameters") <- param_list
+  attr(data, "parameters") <- param_list
   
-  return(dat)
+  return(data)
 }
 
 
@@ -75,7 +75,7 @@ GenerateParameter <- function(){
   
   
   #a*x*sin(b*x) + c*x + d 
-  #+ rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2)
+  #+ rand(n, sd = (e * sin(f * x))^2 + g + h * (x-i)^2)
   
   param_list <-
     list(
