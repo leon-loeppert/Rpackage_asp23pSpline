@@ -17,7 +17,7 @@ plot(data$x, data$y, type = "p")
 # y <- data$y
 
 
-optimize_psline <- function(Z, y, method = "asp23pSpline", criterion = "AIC", tolerance = 1e-8, h = 1e-5){
+optimize_pspline <- function(Z, y, method = "asp23pSpline", criterion = "AIC", tolerance = 1e-8, h = 1e-5){
   
 }
 # Optimization using Generalized Cross Validation (GCV) - Minimizing MSE: ----

@@ -123,14 +123,18 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
 #' @return object with attributes (weighted Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation)
 #' @examples
 #' CreateWeightedBasis (Z, weights, "weighted")
-CreateWeightedBasis <- function(Z, weights, purpose) {
-  
+CreateWeightedBasis <- function(Z, weights, parameter, penalized = FALSE) {
   weighted_Z <- Z %*% diag(c(weights))
   
   colnames(weighted_Z) <- paste0("W", colnames(Z))
   attributes(weighted_Z) <- attributes(Z)
-  attr(weighted_Z, "transformations") <- "weighted"
-  attr(weighted_Z, "purpose") <- purpose 
+  if(penalized) {
+    attr(weighted_Z, "transformations") <- "weighted and penalized"
+  } else {
+    attr(weighted_Z, "transformations") <- "weighted"
+  }
+
+  attr(weighted_Z, "parameter") <- parameter 
   
   return(weighted_Z)
 }

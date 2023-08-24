@@ -15,9 +15,9 @@ source("./R/Helper_Functions.R")
 source("./R/Generate_Data.R")
 source("./R/Create_Basis_Functions.R")
 source("./R/Estimate_BSpline.R")
-source("./R/Estimate_PSpline.R")
+source("./R./Helper_Functions_pOptimization.R")
+source("./R/Estimate_PSpline_Optimization.R")
 source("./R/Plot_Functions.R")
-source("./R/Optimization_Lambda.R")
 
 # Data simulation: ----
 data <- GenerateData(n = 500, randomness = TRUE)
@@ -48,22 +48,22 @@ PlotBasisCurves(Z, legend = FALSE)
 #############
 
 # Estimation of location, scale and its components: ----
-estimation_B <- EstimateBSpline(Z, y) 
+B_estimation <- EstimateBSpline(Z, y) 
 
 # Extraction of beta (basis matrix weights for location): ----
-betas <- estimation_B$weights$location
+betas <- B_estimation$weights$location
 
 # Extraction of weighted basis matrix for location: ----
-weighted_Z_loc <- estimation_B$weighted_basis$location
+B_weighted_Z_loc <- B_estimation$weighted_basis$location
 
 # Visualization of weighted basis functions: ----
-PlotBasisCurves(weighted_Z_loc, legend = FALSE)
+PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 
 # Extraction of prediction mu: ----
-f_hat_B <- PredictSpline(estimation_B, type = "location")
+B_mu_hat <- PredictSpline(B_estimation, parameter = "location")
 
 # Visualization of B-splines: ----
-plot_B <- PlotSpline(estimation_B, CI = TRUE, level = 0.95, legend = TRUE)
+plot_B <- PlotSpline(B_estimation, CI = TRUE, level = 0.95, legend = TRUE)
 plot_B
 
 
@@ -71,29 +71,30 @@ plot_B
 # P-splines
 #############
 
-# Optimization algorithm results
-optimization_results <- Optimize_pSpline(Z = Z, y = y, method = "BFGS", criterion = "AIC")
+# Estimation of location, scale and its components: ----
+P_estimation <- outer_iteration(init_method = "lmls", 
+                                outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
+                                maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+                                lambda_criterion = "GAIC",
+                                max_lambda_mu = 100, max_lambda_sigma = 1e5, 
+                                lambda_optim_step = 0.2,
+                                trace = FALSE)
 
-optimal_lambda <- optimization_results$lambda
-PLS_Z <- optimization_results$spline$PLS_Z # Weighted Penalized Basis Matrix for optimal lambda
-f_hat_P <- optimization_results$spline$f_hat # P-Spline mu (predictions) for optimal lambda
+P_penweighted_Z_loc <- P_estimation$weighted_basis$location # Weighted Penalized Basis Matrix for mu
+P_mu_hat <- PredictSpline(P_estimation, parameter = "location") # P-Spline mu (predictions)
+P_sigma_hat <- PredictSpline(P_estimation, parameter = "location")
 
 # Visualization of penalized weighted basis functions: ----
-PlotBasisCurves(PLS_Z)
-
+PlotBasisCurves(P_penweighted_Z_loc)
 
 # Visualization of  P-spline: -----
-plot_P <- PlotSpline(f_hat_P, CI = FALSE, input_type = "prediction")
+plot_P <- PlotSpline(P_estimation, CI = TRUE)
 plot_P
 
 # Comparison of B- and P-spline: -----
-spline_comparison <- ggarrange(plot_B + ggtitle("B-Spline"), 
-                                 plot_P + ggtitle(paste0("P-Spline (penalty parameter: ", round(optimal_lambda,2),")")), 
-                                 ncol = 2, nrow = 1)
-annotate_figure(spline_comparison, top = text_grob(paste("B- and P-Spline of degree", l, "and", m, "knots"),
-                                                     face = "bold", size = 14))
+ggarrange(plot_B, 
+          plot_P, 
+          ncol = 2, nrow = 1)
 
-PlotSplineCompare(z, y, f_hat_B, f_hat_P) 
-# hier hast du z und y zu data geändert. Ist nicht ganz optimal, denn unser package sollte theoretisch auch generisch sein und nicht jeder Datensatz hat die gleiche Struktur wie unser Sample df...; 
-# In allen anderen Plot functions in R würde man ja auch x und y immer einzeln definieren.
+PlotSplineCompare(B_estimation, P_estimation, CI = TRUE, level = 0.95, legend = TRUE) 
 

@@ -10,7 +10,7 @@
 PlotData <- function(z, y) {
   
   ggplot() +
-    geom_point(aes(x = z, y = y)) +
+    geom_point(aes(x = z, y = y), alpha = 0.8) +
     xlab("z") +
     ylab("y") +
     ggtitle(paste("Data")) +
@@ -43,10 +43,13 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
     ylab("B(z)") +
     labs(color = "Basis Function") +
     ggtitle(ifelse(type_plot == "none", 
-                   paste("Basis Functions of Degree", l, "and", m, "knots"),
+                   paste("Basis functions of degree", l, "and with", m, "knots"),
                    ifelse(type_plot == "weighted", 
-                          paste("Weighted Basis Functions of Degree", l, "and", m, "knots"),
-                          paste("Penalized weighted Basis Functions of Degree", l, "and", m, "knots")))) +
+                          paste("Weighted basis functions"),
+                          paste("Penalized weighted basis functions")))) +
+    ## @ Bei weighted und Penalized Sachen wie l, m, lambda_mu, lambda_sigma ggf. lieber als Textzeile unter Plot?
+    # @Es get vor allem auch um lambda; sonst Titel zu lang
+
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
 }
@@ -63,71 +66,72 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @param legend binary value if th legend should be displayed
 #' @return a plot of the B- or P-Spline with or without CI
 #' @examples
-#' PlotSpline (f_hat_B)
+#' PlotSpline (B_estimation)
 # Create a plot for the B- or P-Splinew with possible CI
-PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estimation", legend = TRUE) {
-  if(input_type == "full_estimation" & class(input) == "SplineEstimation"){ 
-    f_hat <- PredictSpline(input)
-    z <- input$data$z
-    f <- input$data$y
-  } else if(input_type == "prediction") {
-    f_hat <- input
-    z <- z
-    f <- y
-    message("Info: Currently the data variables z and y still have to be be in environment. I will fix this later.") #@ fix me
-  } else {
-    stop("Input must be either full location/scale estimation or fitted mu values.")
+PlotSpline <- function(estimation, CI = TRUE, level = 0.95, legend = TRUE) {
+
+  # Input validation
+  if(class(estimation) != "SplineEstimation"){ 
+    stop("Input object must be of class \"SplineEstimation\".")
   }
   
-  penalized <- FALSE
+  f_hat <- estimation$fitted$location
+  z <- estimation$data$z
+  f <- estimation$data$y
   
-  attr_f <- attributes(f_hat)
-  spline_type <- attr_f$type
-  basis_info <- attr_f$basis_function_info
+  attr_input <- attributes(estimation)
+  spline_type <- estimation$type
+  basis_info <- attributes(estimation$basis_matrix)
   l <- basis_info$degree
-  m <- basis_info$knots
+  m <- basis_info$knots 
+  # @ Sachen wie l, m, lambda_mu, lambda_sigma noch als Textzeile unter legende
+  # @ sowas wie Note: Spline is calculated with ...
+  # @ lambda ist in P_estimation output
   
   
-  # P-Spline specific parameter
+  # P-Spline specific parameters
   if(spline_type == "P-Spline"){
     penalized <- TRUE
-    lambda <- attr_f$lambda
+    lambda_mu <- estimation$penalization_parameters$location
+    lambda_sigma <- estimation$penalization_parameters$scale
+  } else {
+    penalized <- FALSE
   }
   
   # Initializing plot data
   plot_data <- data.frame(x = z, f = f, f_hat = f_hat)
   
   # Conditional title and color
-  titles <- ifelse(penalized, paste("P-Spline of degree", l, 
-                                    ", with", m, "knots and", 
-                                    round(lambda, 2), "as penalty parameter"),
-                    paste("B-Spline of Degree", l, "and", m, "knots"))
+  title <- ifelse(penalized, "P-Spline", "B-Spline")
   color <- ifelse(penalized, "red", "dodgerblue2")
   
   # Plot with CI
   if(CI == TRUE){
     
     # Calculating CI borders
-    n <- basis_info$n
-    p <- basis_info$number_basis_functions
+    if(spline_type == "P-Spline") {
+      df <- estimation$effective_df    
+    } else if (spline_type == "B-Spline") {
+      df <- estimation$df
+    }
     prob <- (1 + level) / 2
-    t <- qt(prob, n - p)
+    t <- qt(prob, df) # @ Anzahl Freiheitsgrade bei p-Spline anders? trS
     
-    sigma <- input$fitted$fitted_sigma
-    plot_data$CI_lower <- f_hat - t * sigma 
+    sigma <- estimation$fitted$scale
+    plot_data$CI_lower <- f_hat - t * sigma
     plot_data$CI_upper <- f_hat + t * sigma
     
-    CI_label <- paste0(level*100, "% Confidence Interval")
+    CI_label <- paste0(level*100, "% confidence interval")
     CI_alpha <- 0.1
   }
   
   # Plot without CI
   plt <- ggplot(data = plot_data, aes(x=x)) +
-    geom_point(aes(y = f)) +
+    geom_point(aes(y = f), alpha = 0.8) +
     geom_line(aes(y = f_hat, color = spline_type), linewidth = 1.2) +
     xlab("z") +
     ylab(expression(hat(f)*"(z)")) +
-    ggtitle(titles) +
+    ggtitle(title) +
     theme_minimal() +
     theme(
       plot.title = element_text(hjust = 0.5),
@@ -162,31 +166,74 @@ PlotSpline <- function(input, CI = TRUE, level = 0.95, input_type = "full_estima
 #'
 #' @param z 
 #' @param y
-#' @param f_hat_B object with attributes (weighted Z-Matrix, type (= "B-Spline"), degree, knots, number of basis functions, n)
-#' @param f_hat_P object with attributes (penalized Z-Matrix, type (= "P-Spline"), lambda, degree, knots, number of basis functions, n)
+#' @param B_estimation B-Spline estimation object of class "SplineEstimation"
+#' @param P_estimation P-Spline estimation object of class "SplineEstimation"
 #' @return a plot of the B- or P-Spline 
 #' @examples
-#' PlotSplineCompare (z, y, f_hat_B, f_hat_P)
+#' PlotSplineCompare (z, y, B_estimation, P_estimation)
 #' Create a plot which compares the B- or P-Spline 
-PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
-  #data for the plot
-  plot_data <- data.frame(z, y, f_hat_B, f_hat_P)
-  lambda <- attributes(f_hat_P)$lambda
+PlotSplineCompare <- function(B_estimation, P_estimation, 
+                              CI = TRUE, level = 0.95, 
+                              legend = TRUE) {
   
-  #plot
-  plt <- ggplot(data = plot_data, aes(x = z, y = y)) +
-    geom_point() +
-    geom_line(aes(y = f_hat_B, color = "B-Spline"), linewidth = 1.2) + # @ das kannst du machen mit color = spline_type so wie oben. dann ist es generischer für was was ich unten mit dem input beschrieben hab
-    geom_line(aes(y = f_hat_P, color = "P-Spline"), linewidth = 1.2) +
+  # Input validation
+  if((class(B_estimation) != "SplineEstimation") | (class(P_estimation) != "SplineEstimation")){ 
+    stop("Input object must be of class \"SplineEstimation\".")
+  }
+  
+  P_f_hat <- P_estimation$fitted$location
+  B_f_hat <- B_estimation$fitted$location
+  z <- B_estimation$data$z
+  f <- B_estimation$data$y
+  
+  attr_input <- attributes(B_estimation)
+  basis_info <- attributes(B_estimation$basis_matrix)
+  l <- basis_info$degree
+  m <- basis_info$knots 
+  # @ Sachen wie l, m, lambda_mu, lambda_sigma noch als Textzeile unter legende
+  # @ sowas wie Note: Spline is calculated with ...
+  
+  
+  # Initializing plot data
+  plot_data <- data.frame(x = z, f = f, 
+                          B_f_hat = B_f_hat, P_f_hat = P_f_hat)
+  
+  # Conditional title and color
+  spline_type <- c("P-Spline", "B-Spline")
+  color <- c("dodgerblue2", "red")
+  
+  # Plot with CI
+  if(CI == TRUE){
     
+    prob <- (1 + level) / 2
+    
+    # Calculating CI borders for B-Spline
+    B_df <- B_estimation$df
+    B_t <- qt(prob, B_df)
+    B_sigma <- B_estimation$fitted$scale
+    plot_data$B_CI_lower <- B_f_hat - B_t * B_sigma
+    plot_data$B_CI_upper <- B_f_hat + B_t * B_sigma
+    
+    # Calculating CI borders for P-Spline
+    P_df <- P_estimation$effective_df    
+    P_t <- qt(prob, P_df) 
+    P_sigma <- P_estimation$fitted$scale
+    plot_data$P_CI_lower <- P_f_hat - P_t * P_sigma
+    plot_data$P_CI_upper <- P_f_hat + P_t * P_sigma
+    
+    CI_label <- rep(paste0(level*100, "% confidence interval"), 2)
+    CI_alpha <- 0.1
+  }
+  
+  # Plot without CI
+  plt <- ggplot(data = plot_data, aes(x = x)) +
+    geom_point(aes(y = f), alpha = 0.8) +
+    geom_line(aes(y = B_f_hat, color = spline_type[2]), linewidth = 1.2) + 
+    geom_line(aes(y = P_f_hat, color = spline_type[1]), linewidth = 1.2) +
     xlab("z") +
-    ylab(expression(hat(f)*"(z)")) + #@ doof ist halt, dass das theoretisch auch f ist und nicht nur f_hat
-    ggtitle(paste0("B-Spline and P-Spline (penalty parameter = ", round(lambda, 2), ")")) + # @ passt nicht als titel; real function fehlt; vllt sowas wie real function vs. splines
-    # @ idee wäre noch automatische Erkennung ob ein f_hat_B und/oder f_hat_P als Input gegeben wurde
-    # @ bspw. wenn nur f_hat_B übergeben wurde, dann check in attributes ob B-Spline und je nachdem mit ifelse() entsprechenden Titel. 
-    # @ d.h. variabler Titel und auch variabler Plot, falls man nicht alle 3 Kurven haben will
-    # @ Bspw. wenn ich nur p-Spline und Real function will
-    scale_color_manual(values=c("dodgerblue2", "red")) + 
+    ylab(expression(hat(f)*"(z)")) +
+    ggtitle("B-Spline and P-Spline") + 
+    scale_color_manual(values=color) + 
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5),
           legend.spacing = unit(5, 'pt'),
@@ -194,8 +241,26 @@ PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
           legend.position = ifelse(legend, "bottom", "none"),
           legend.title = element_blank()
           ) 
-  # @ Wenn man lustig ist könnte man noch CI = TRUE/FALSE einfügen und entsprechend des outputs von PlotSpline() CI für B-Spline und P-Spline hinzufügen. Inklusive Legende. Note: CI für p-spline fehlt noch!
-
+  
+  if(CI == TRUE){
+    
+    plt <- 
+      plt +
+      geom_ribbon(aes(y = B_f_hat, ymin = B_CI_lower, ymax = B_CI_upper, 
+                      linetype = CI_label[1]), fill = color[1], color = color[1], 
+                  alpha = CI_alpha, outline.type = "both") +
+      
+      geom_ribbon(aes(y = P_f_hat, ymin = P_CI_lower, ymax = P_CI_upper, linetype = "P"), 
+                  fill = color[2], color = color[2], alpha = CI_alpha, outline.type = "both") +
+      
+      scale_linetype_manual(values = rep("dashed", 2),
+                            label = CI_label) +
+      guides(linetype = guide_legend(order = 2, override.aes = list(color = color, fill = color)), # P-Spline 
+             color = guide_legend(order = 1)) # B-Spline
+      
+    
+  }
+  
   return(plt)
 }
 
@@ -209,6 +274,8 @@ PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
 # @diese Information findest du in den attributes von f_hat
 # die z und y einzeln übergeben. Begründung siehe weiter oben irgendwann mal
 
+# @ Laura, da sich viel geändert hat, würde ich einfach den PlotSpline von oben anpassen; mit einem input argument für die Parameter a,b,c,d...
+# @ Dann die GenerateData mit randomness = FALSE integrieren
 
 #' PlotEstimatedRealSpline
 #'
@@ -224,7 +291,7 @@ PlotSplineCompare <- function(z, y, f_hat_B, f_hat_P, legend = TRUE) {
 PlotEstimatedRealSpline <- function(data,estimated_data,real_function_data) {
   
   ggplot(data = data, aes(x = x, y = y)) +
-    geom_point() +
+    geom_point(alpha = 0.8) +
     #ggtitle("") +
     #labs(subtitle = "Estimated P-Spline (red) and real underlying function (green)") +
     

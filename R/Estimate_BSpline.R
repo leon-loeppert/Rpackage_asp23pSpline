@@ -2,7 +2,6 @@
 
   # Performing calculation of weights and fitted values (location/scale) with lmls package
 EstimateBSpline <- function(Z, y) {
-  
   regdata <- data.frame(y = y, Z = Z)
   scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
   B_model <- NA
@@ -29,10 +28,12 @@ EstimateBSpline <- function(Z, y) {
   
   weights <- B_model$coefficients
   
-  weighted_Z_loc <- CreateWeightedBasis(Z, weights$location, purpose = "location")
-  weighted_Z_scale <- CreateWeightedBasis(Z, weights$scale, purpose = "scale")
+  weighted_Z_loc <- CreateWeightedBasis(Z, weights$location, parameter = "location")
+  weighted_Z_scale <- CreateWeightedBasis(Z, weights$scale, parameter = "scale")
   
   fit <- B_model$fitted.values
+  
+  n <- nrow(Z)
   
   output <-
     list(
@@ -54,9 +55,11 @@ EstimateBSpline <- function(Z, y) {
         ),
       fitted = 
         list(
-          fitted_mu = fit$location,
-          fitted_sigma = fit$scale
-        )
+          location = fit$location,
+          scale = fit$scale
+        ),
+      df = n - attributes(Z)$number_basis_functions,
+      type = "B-Spline"
     )
   
   class(output) <- "SplineEstimation"

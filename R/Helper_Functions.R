@@ -1,10 +1,9 @@
-
 # load dependencies
 library(ggplot2)
 library(ggpubr)
 library(ggtext)
 library(lmls)
-library(MASS)
+library(MASS) # @ mich dann auch löschen, wenn inverse() gelöscht
 
 
 
@@ -81,40 +80,25 @@ PenaltyMatrix <- function(k, order = 2){
 
 # Create a prediction for Spline
 PredictSpline <-
-  function(estimation = NULL, weighted_penalized_Z = NULL, type = "location", optimization = FALSE) {
+  function(estimation = NULL, parameter = "location") {
     
-    if(is.null(weighted_penalized_Z) & !is.null(estimation) & class(estimation) == "SplineEstimation") {
-      input <- estimation
-      weighted_penalized_Z <- input$weighted_basis$location
-      f_hat <- input$fitted$fitted_mu
-    } else if(!is.null(weighted_penalized_Z) & is.null(estimation) & class(weighted_penalized_Z)[1] == "matrix"){
-      input <- weighted_penalized_Z
-      f_hat <- rowSums(input)
+    if(parameter == "location") {
+      weighted_Z <- estimation$weighted_basis$location
+      prediction <- estimation$fitted$location
+    } else if(parameter == "scale") {
+      weighted_Z <- estimation$weighted_basis$scale
+      prediction <- estimation$fitted$scale
+    } else {
+      stop("Parameter must be either location or scale.")
     }
     
-    if (!optimization) {
-      attrZ <- attributes(weighted_penalized_Z)
-      type <- attrZ$transformations
+      attr(prediction, "type") <- attributes(estimation)$type
       
-      attr(f_hat, "type") <-
-        ifelse(type == "weighted and penalized", "P-Spline", "B-Spline")
-      
-      if (type == "weighted and penalized") {
-        attr(f_hat, "lambda") <- attributes(weighted_penalized_Z)$lambda
-      }
-      attr(f_hat, "basis_function_info") <- 
-        list(
-          degree = attrZ$degree,
-          knots = attrZ$knots,
-          number_basis_functions = attrZ$number_basis_functions,
-          n = attrZ$n
-        )
-    }
-    return(f_hat)
+    return(prediction)
   }
 
 
-
+# @ Am Ende wieder löschen....
 inverse <- function(matrix) {
   tryCatch(
     {
@@ -124,3 +108,6 @@ inverse <- function(matrix) {
       MASS::ginv(matrix)
     })
 }
+
+
+
