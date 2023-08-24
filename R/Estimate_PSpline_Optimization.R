@@ -154,12 +154,17 @@ outer_iteration <-
     }
     
     # Calculate effective degrees of freedom (for mu) ----
-    W <- diag(1/c(sigma)^2)
+    w <- 1/c(sigma)^2
+    W <- diag(w)
     tZW <- tZ %*% W
-    S <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
-    trS <- sum(diag(S))
+    S_mu <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
+    trS_mu <- sum(diag(S_mu))
     
-    # Calculate penalized weighted Basis functions
+    # AIC and SBC
+    AIC <- global_deviance_outer_new + 2 * trS_mu
+    SBC <- global_deviance_outer_new + log(n) * trS_mu
+    
+    # Calculate penalized weighted Basis functions ----
     penweighted_Z_loc <- CreateWeightedBasis(Z, beta, parameter = "location", penalized = TRUE)
     penweighted_Z_scale <- CreateWeightedBasis(Z, gamma, parameter = "scale", penalized = TRUE)
 
@@ -201,9 +206,16 @@ outer_iteration <-
                 inner_mu_avg = inner_mu_iterations_sum/outer_i,
                 inner_sigma_avg = inner_sigma_iterations_sum/outer_i
               ),
-            global_deviance = global_deviance_outer_new
+            goodness_of_fit = list(
+              global_deviance = global_deviance_outer_new,
+              loglik = global_deviance_outer_new/-2,
+              AIC = AIC,
+              SBC = SBC
+            ), 
+            effective_df = 
+              list(location = trS_mu,
+                   scale = n - trS_mu)
           ),
-        effective_df = trS - 2, # - 2: linear additive and penalization part
         type = "P-Spline"
         ) 
     
@@ -445,11 +457,11 @@ InitializeOptim <-
     
     if(init_method == "lmls") {
       # Initialization with estimation of parameters in unpenalized estimation (B-Spline):
-      estimation_B <- EstimateBSpline(Z, y)
+      B_estimation <- EstimateBSpline(Z, y)
       
-      mu <- estimation_B$fitted$location
-      sigma <- estimation_B$fitted$scale
-      rm(estimation_B)
+      mu <- B_estimation$fitted$location
+      sigma <- B_estimation$fitted$scale
+      rm(B_estimation)
       
     } else if(init_method == "ols") {
       # Initialize with OLS:
@@ -485,7 +497,7 @@ InitializeOptim <-
 
 
  #Try out ----
-#estimation_P <- outer_iteration(Z, y,
+#P_estimation <- outer_iteration(Z, y,
 #                                init_method = "lmls", 
 #                                outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
 #                                maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
