@@ -168,6 +168,9 @@ outer_iteration <-
     penweighted_Z_loc <- CreateWeightedBasis(Z, beta, parameter = "location", penalized = TRUE)
     penweighted_Z_scale <- CreateWeightedBasis(Z, gamma, parameter = "scale", penalized = TRUE)
 
+    # Calculate residuals ----
+    residuals <- c(y - mu)
+    names(residuals) <- 1:n
     
     # Create output object ----
     output <-
@@ -177,6 +180,7 @@ outer_iteration <-
             z = attributes(Z)$z,
             y = y
           ),
+        N = n,
         basis_matrix = Z,
         weighted_basis =
           list(
@@ -193,6 +197,7 @@ outer_iteration <-
             location = mu,
             scale = sigma
           ),
+        residuals = residuals,
         penalization_parameters = 
           list(
             location = lambda_mu,

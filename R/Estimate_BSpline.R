@@ -47,6 +47,9 @@ EstimateBSpline <- function(Z, y) {
   AIC <- global_deviance + 2 * df
   SBC <- global_deviance + log(n)
   
+  # Calculate residuals
+  residuals <- y - mu
+  
   output <-
     list(
       data = 
@@ -54,6 +57,7 @@ EstimateBSpline <- function(Z, y) {
           z = attributes(Z)$z,
           y = y
         ),
+      N = n,
       basis_matrix = Z,
       weighted_basis =
         list(
@@ -70,6 +74,7 @@ EstimateBSpline <- function(Z, y) {
           location = mu,
           scale = sigma
         ),
+      residuals = residuals,
       algorithm = 
         list(
           iterations = B_model$iterations
