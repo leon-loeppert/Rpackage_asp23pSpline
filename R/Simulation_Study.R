@@ -49,15 +49,15 @@ RunSimulationStudy <-
       
       #message("##################")
       message(paste("Generated Parameters:"))
-      message(paste(  "a: ", round(param_list$a,2) ,
-                    ", b: ", round(param_list$b,2),
-                    ", c: ", round(param_list$c,2),
-                    ", d: ", round(param_list$d,2),
-                    ", e: ", round(param_list$e,2),
-                    ", f: ", round(param_list$f,2),
-                    ", g: ", round(param_list$g,2),
-                    ", h: ", round(param_list$h,2),
-                    ", i: ", round(param_list$i,2)))
+      message(paste(  "a: ", round(param_list$a, 2) ,
+                    ", b: ", round(param_list$b, 2),
+                    ", c: ", round(param_list$c, 2),
+                    ", d: ", round(param_list$d, 2),
+                    ", e: ", round(param_list$e, 2),
+                    ", f: ", round(param_list$f, 2),
+                    ", g: ", round(param_list$g, 2),
+                    ", h: ", round(param_list$h, 2),
+                    ", i: ", round(param_list$i, 2)))
       message("##################")
       
       #

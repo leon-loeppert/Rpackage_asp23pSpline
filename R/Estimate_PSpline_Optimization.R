@@ -1,4 +1,3 @@
-
 # Outer  iteration: ----
 
 outer_iteration <-
@@ -11,6 +10,7 @@ outer_iteration <-
            max_lambda_mu = 100, max_lambda_sigma = 1e5, lambda_optim_step = 0.2,
            trace = TRUE){ 
     
+    start_time <- Sys.time()
     outer_i <- 1
     inner_mu_iterations_sum <- 0
     inner_sigma_iterations_sum <- 0
@@ -32,8 +32,7 @@ outer_iteration <-
         cat("          Starting outer optimization - Iteration", outer_i, "\n")
         cat("==============================================================\n")
       }
-      
-      
+        
       # Calculate outer LLH: ----
       LLH_outer_old <- LogLikelihood(y, mu, sigma)
       global_deviance_outer_old <- -2 * LLH_outer_old
@@ -47,6 +46,7 @@ outer_iteration <-
       environment(InnerMu) <- environment() 
       inner_mu_results <- InnerMu(mu, sigma, lambda_mu, maxit_inner_mu)
       list2env(inner_mu_results, env = environment())
+      
       inner_mu_iterations_sum <- inner_mu_iterations_sum + inner_mu_iterations
       
       # Optimize penalization parameter lambda for mu by minimizing GAIC/GCV criterion ----
@@ -59,13 +59,14 @@ outer_iteration <-
         max_lambda_mu <- max_lambda_mu + 0.5 * max_lambda_mu
         warning("Maximum value for lambda mu was not sufficient.")
       } else {
-        max_lambda_mu <- lambda_mu + lambda_optim_step * lambda_mu
+        max_lambda_mu <- (1 + lambda_optim_step) * lambda_mu
       }
       
-      min_lambda_mu <- lambda_mu - lambda_optim_step * lambda_mu
+      min_lambda_mu <- (1 - lambda_optim_step) * lambda_mu
       
       # Update beta and mu with optimal lambda for mu ----
-      beta <- solve(tZ %*% W_mu %*% Z + (lambda_mu * K)) %*% tZ %*% W_mu %*% z_mu
+      tZW_mu <- tZ %*% W_mu
+      beta <- solve(tZW_mu  %*% Z + (lambda_mu * K)) %*% tZW_mu %*% z_mu
       mu <- Z %*% beta
       global_deviance_penal_mu <- -2 * LogLikelihood(y, mu, sigma)
       if(trace) {
@@ -95,7 +96,8 @@ outer_iteration <-
       min_lambda_sigma <- lambda_sigma - lambda_optim_step * lambda_sigma
       
       # Update gamma and sigma with optimal lambda ----
-      gamma <- solve(tZ %*% W_sigma %*% Z + (lambda_sigma * K)) %*% tZ %*% W_sigma %*% z_sigma
+      tZW_sigma <- tZ %*% W_sigma
+      gamma <- solve(tZW_sigma %*% Z + (lambda_sigma * K)) %*% tZW_sigma %*% z_sigma
       sigma <- exp(Z %*% gamma)
       
       global_deviance_penal_sigma <- -2 * LogLikelihood(y, mu, sigma)
@@ -145,13 +147,16 @@ outer_iteration <-
     }
     
     if(trace) {
+      time_elapsed <- Sys.time() - start_time
       cat("Optimization algorithm finished after", outer_i, "outer iterations.\n")
       cat("------------------------------------------------------------------------\n") 
+      cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", sep = "")
     }
     
     # Calculate effective degrees of freedom (for mu) ----
     W <- diag(1/c(sigma)^2)
-    S <- Z %*% solve(tZ %*% W %*% Z + lambda_mu * K) %*% tZ %*% W
+    tZW <- tZ %*% W
+    S <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
     trS <- sum(diag(S))
     
     # Calculate penalized weighted Basis functions
@@ -198,7 +203,7 @@ outer_iteration <-
               ),
             global_deviance = global_deviance_outer_new
           ),
-        effective_df = trS - 2,
+        effective_df = trS - 2, # - 2: linear additive and penalization part
         type = "P-Spline"
         ) 
     
@@ -225,8 +230,7 @@ InnerMu <-
     phi <- 1
     
     # Calculate LLH and global deviance before updating mu
-    LLH_old <- LogLikelihood(y, mu, sigma)
-    global_deviance_old <- -2 * LLH_old
+    global_deviance_old <- -2 * LogLikelihood(y, mu, sigma)
     
     while(TRUE) {
   
@@ -241,16 +245,15 @@ InnerMu <-
       z_mu <- mu + 1/u_mu
       
       # Update beta via PWLS Estimation
-      beta <- solve(tZ %*% W_mu %*% Z + lambda_mu * K) %*% tZ %*% W_mu %*% z_mu
+      tZW_mu <- tZ %*% W_mu
+      beta <- solve(tZW_mu %*% Z + lambda_mu * K) %*% tZW_mu %*% z_mu
       
       # Recalculate mu
       mu <- phi * (Z %*% beta) + (1 - phi) * mu
       
       # Check for convergence
-      LLH_new <- LogLikelihood(y, mu, sigma)
-      
       # CaLulate global deviance
-      global_deviance_new <- -2 * LLH_new
+      global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
       
       if(trace) {
         global_deviance_chg <- global_deviance_new - global_deviance_old
@@ -279,14 +282,15 @@ InnerMu <-
       global_deviance_old <- global_deviance_new
       i <- i + 1
       
-      if(phi > 1 / 32) { # @ only 5 times!
+      if(i < 6) { # @ only 5 times!
         phi <- phi / 2 
       }
     }
+
     result <- 
       list(
         mu = mu,
-        global_deviance_mu = LLH_new,
+        global_deviance_mu = global_deviance_new,
         z_mu = z_mu,
         w_mu = w_mu,
         W_mu = W_mu,
@@ -299,6 +303,13 @@ InnerMu <-
 # Defining function for finding penalization parameter lambda my minimizing GAIC or GCV criterion: ----
 FindLambda <- 
   function(criterion = "GAIC", parameter, lower = 0, upper, GAIC_kappa = 2) {
+    
+    if(trace){
+      cat("\n")
+      cat("---------------------------------------------------------------------------\n")
+      cat("Finding optimal penalization parameter lambda for", parameter, "by minimizing", criterion, "\n")
+      cat("---------------------------------------------------------------------------\n") 
+    }
     
     if(parameter == "mu") {
       w <- w_mu
@@ -315,16 +326,13 @@ FindLambda <-
 
     optimization_result <- 
       optimize(target, interval = c(lower, upper)) # @ Which algorithm does it use? Brent?
+    
     lambda <- optimization_result$minimum
     value <- optimization_result$objective
     
     if(trace) {
-      cat("\n")
-      cat("---------------------------------------------------------------------------\n")
-      cat("Finding optimal penalization parameter lambda for", parameter, "by minimizing", criterion, "\n")
-      cat("---------------------------------------------------------------------------\n") 
-      cat(paste(" Optimal lambda:", sprintf("%.2f", lambda), "|", 
-                criterion, "=", sprintf("%.2f", value),  "\n"))
+      cat(" Optimal lambda:", sprintf("%.2f", lambda), "|", 
+                criterion, "=", sprintf("%.2f", value),  "\n")
     }
     return(lambda)
   }
@@ -347,8 +355,7 @@ InnerSigma <-
     phi <- 1
     
     # Calculate LLH and global deviance before updating sigma
-    LLH_old <- LogLikelihood(y, mu, sigma)
-    global_deviance_old <- -2 * LLH_old
+    global_deviance_old <- -2 * LogLikelihood(y, mu, sigma)
     
     while(TRUE) {
       
@@ -363,16 +370,15 @@ InnerSigma <-
       z_sigma <- log(sigma) + 1/u_sigma
       
       # Update gamma via PWLS Estimation
-      gamma <- solve(tZ %*% W_sigma %*% Z + lambda_sigma * K) %*% tZ %*% W_sigma %*% z_sigma
+      tZW_sigma <- tZ %*% W_sigma
+      gamma <- solve(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma %*% z_sigma
       
       # Recalculate sigma
       sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
       
       # Check for convergence
-      LLH_new <- LogLikelihood(y, mu, sigma)
-      
       # CaLulate global deviance
-      global_deviance_new <- -2 * LLH_new
+      global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
       
       if(trace) {
         global_deviance_chg <- global_deviance_new - global_deviance_old
@@ -399,16 +405,17 @@ InnerSigma <-
       }
       
       global_deviance_old <- global_deviance_new
-      i <- i + 1
       
-      if(phi > 1 / 32) { # @ only 5 times!
+      if(i < 6) { # @ only 5 times!
         phi <- phi / 2 
       }
+      i <- i + 1
     }
+    
     result <- 
       list(
         sigma = sigma,
-        global_deviance_mu = LLH_new,
+        global_deviance_sigma = global_deviance_new,
         z_sigma = z_sigma,
         w_sigma = w_sigma,
         W_sigma = W_sigma,
@@ -477,7 +484,7 @@ InitializeOptim <-
 
 
 
-# Try out ----
+ #Try out ----
 #estimation_P <- outer_iteration(Z, y,
 #                                init_method = "lmls", 
 #                                outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
@@ -485,7 +492,16 @@ InitializeOptim <-
 #                                lambda_criterion = "GAIC",
 #                                max_lambda_mu = 100, max_lambda_sigma = 1e5, 
 #                                lambda_optim_step = 0.2,
-#                                trace = FALSE)
+#                                trace = TRUE)
+#
+#microbenchmark(outer_iteration(Z, y,
+#                               init_method = "lmls", 
+#                               outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
+#                               maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+#                               lambda_criterion = "GAIC",
+#                               max_lambda_mu = 100, max_lambda_sigma = 1e5, 
+#                               lambda_optim_step = 0.2,
+#                               trace = TRUE), times = 1)
 
 
 # Finding optimal default parameters ----

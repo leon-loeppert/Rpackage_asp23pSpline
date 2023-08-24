@@ -17,7 +17,7 @@ MuScore <- function(y, mu, sigma) {
 # Definition of score function for sigma:
 SigmaScore <- function(y, mu, sigma) {
   
-  result <- ((y - mu)^2 - sigma^2)/sigma^2
+  result <- (y - mu)^2/sigma^2 - 1
   return(result)
 }
 
@@ -26,14 +26,15 @@ getTarget <- function(criterion) {
   if(criterion == "GAIC") {
     
     target <- function(lambda) {
-      common_term <- solve(tZ %*% W %*% Z + (lambda * K)) %*% tZ %*% W
+      #common_term <- solve(tZ %*% W %*% Z + (lambda * K)) %*% tZ %*% W
       
-      basis_weight <- common_term %*% e
+      # basis_weight <- common_term %*% e // I substituted Z %*% basis_weight with with S %*% e to increase runtime
       
-      S <- Z %*% common_term #  Smoother Matrix
+      tZW <- tZ %*% W
+      S <- Z %*% solve(tZW %*% Z + (lambda * K)) %*% tZW #  Smoother Matrix
       trS <- sum(diag(S)) # effective df
       
-      GAIC <- norm(sqrt(w) * (e - Z %*% basis_weight), type = "F")^2 + GAIC_kappa * trS 
+      GAIC <- norm(sqrt(w) * (e - S %*% e), type = "F")^2 + GAIC_kappa * trS 
       
       return(GAIC)
       
@@ -41,14 +42,15 @@ getTarget <- function(criterion) {
   } else if(criterion == "GCV") {
     
   target <- function(lambda) {
-    common_term <- solve(tZ %*% W %*% Z + (lambda * K)) %*% tZ %*% W
+    #common_term <- solve(tZ %*% W %*% Z + (lambda * K)) %*% tZ %*% W
     
-    basis_weight <- common_term %*% e
+    # basis_weight <- common_term %*% e
     
-    S <- Z %*% common_term # p. 266 - Smoother Matrix
-    trS <- sum(diag(S)) #df
+    tZW <- tZ %*% W
+    S <- Z %*% solve(tZW %*% Z + (lambda * K)) %*% tZW # Smoother Matrix
+    trS <- sum(diag(S)) # effective df
     
-    GCV <- (n * norm(sqrt(w) * (e - Z %*% basis_weight), type = "F")^2)/(n- trS)^2
+    GCV <- (n * norm(sqrt(w) * (e - S %*% e), type = "F")^2)/(n - trS)^2
       
     return(GCV)
   }

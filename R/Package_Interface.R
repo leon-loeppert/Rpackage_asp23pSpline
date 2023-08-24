@@ -20,7 +20,7 @@ source("./R/Estimate_PSpline_Optimization.R")
 source("./R/Plot_Functions.R")
 
 # Data simulation: ----
-data <- GenerateData(n = 1000, randomness = TRUE, min = 0, max = 25)
+data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 25)
 z <- data$x 
 y <- data$y
 
