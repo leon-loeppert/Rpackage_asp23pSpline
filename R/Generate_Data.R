@@ -85,7 +85,7 @@ GenerateParameter <- function(){
       d = runif(1, min = -5, max = 5),
       e = runif(1, min = 0, max = 2),
       f = runif(1, min = 0, max = 1),
-      g = runif(1, min = 5, max = 10),
+      g = runif(1, min = 5, max = 20), # hab ich angepasst für etwas mehr Grundstreuung in den Daten
       h = runif(1, min = 0.01, max = 0.05),
       i = runif(1, min = 0, max = 30)
     )

@@ -9,10 +9,8 @@ source("./R/Helper_Functions.R")
 source("./R/Generate_Data.R")
 source("./R/Create_Basis_Functions.R")
 source("./R/Estimate_BSpline.R")
-source("./R./Helper_Functions_pOptimization.R")
+source("./R/Helper_Functions_pOptimization.R")
 source("./R/Estimate_PSpline_Optimization.R")
-source("./R/Estimate_PSpline.R")
-source("./R/Optimization_Lambda.R")
 
 # Simulation study code ----
 RunSimulationStudy <- 
@@ -105,11 +103,11 @@ RunSimulationStudy <-
           
           if(study_B) {
             # Estimate B-Spline mu
-            estimation_B <- 
-              try({EstimateBSpline(Z, y)})
+           B_estimation <- 
+              EstimateBSpline(Z, y) # @ try()
             
             # Regenerate data on error
-            while(class(estimation_B) == "try-error"){
+            while(class(B_estimation) == "try-error"){
               data <- GenerateData(n = n, param_list = param_list)
               z <- data$x 
               y <- data$y
@@ -118,7 +116,7 @@ RunSimulationStudy <-
               b <- max(z)
               
               Z <- CreateBasis(z, a, b, m, l)
-              estimation_B <- 
+              B_estimation <- 
                 try({EstimateBSpline(Z, y)})
               }
              
@@ -135,9 +133,20 @@ RunSimulationStudy <-
           }
           
           if(study_P) {
+            
+            if(study_B) {
+              init_method <- "estimation_result" # Such that it will take the same B-Spline data
+              estimation_result <- B_estimation
+            } else {
+              init_metod <- "lmls"
+              estimation_result <- NULL
+            }
+            
             # Estimate P-Spline mu
             P_estimation <-
-              outer_iteration(init_method = "lmls", 
+              outer_iteration(Z, y, 
+                              init_method = init_method, 
+                              estimation_result = estimation_result,
                               outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
                               maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
                               lambda_criterion = "GAIC",
@@ -209,7 +218,7 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
   ## Study parameters 
-n_vec <- c(50, 100) # 200, 300, 500)
+n_vec <- c(100, 200) # 200, 300, 500)
 simulation_runs <- 10
 n_functions <- 4 # @ NEU: Es werden 4 verschiedene Funktionen generiert
 study_B <- TRUE

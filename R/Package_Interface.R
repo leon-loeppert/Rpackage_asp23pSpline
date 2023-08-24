@@ -15,12 +15,12 @@ source("./R/Helper_Functions.R")
 source("./R/Generate_Data.R")
 source("./R/Create_Basis_Functions.R")
 source("./R/Estimate_BSpline.R")
-source("./R./Helper_Functions_pOptimization.R")
+source("./R//Helper_Functions_pOptimization.R")
 source("./R/Estimate_PSpline_Optimization.R")
 source("./R/Plot_Functions.R")
 
 # Data simulation: ----
-data <- GenerateData(n = 500, randomness = TRUE)
+data <- GenerateData(n = 1000, randomness = TRUE, min = 0, max = 25)
 z <- data$x 
 y <- data$y
 
@@ -72,7 +72,8 @@ plot_B
 #############
 
 # Estimation of location, scale and its components: ----
-P_estimation <- outer_iteration(init_method = "lmls", 
+P_estimation <- outer_iteration(Z = Z, y = y, 
+                                init_method = "lmls", 
                                 outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
                                 maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
                                 lambda_criterion = "GAIC",

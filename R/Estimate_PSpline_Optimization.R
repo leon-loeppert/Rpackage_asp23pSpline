@@ -2,7 +2,9 @@
 # Outer  iteration: ----
 
 outer_iteration <-
-  function(init_method = "lmls", 
+  function(Z, y,
+           init_method = "lmls", 
+           estimation_result = NULL,
            outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
            maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
            lambda_criterion = "GAIC",
@@ -21,7 +23,7 @@ outer_iteration <-
     
     # Initialize parameters based on different methods ----
     init_results <- 
-      InitializeOptim(init_method, trace = trace)
+      InitializeOptim(Z, y, init_method, trace = trace, estimation_result = estimation_result)
     list2env(init_results, env = environment())  
     
     while(TRUE) {
@@ -418,7 +420,7 @@ InnerSigma <-
 
 # Defining function for initialization of P-Spline optimization algorithm: ----
 InitializeOptim <- 
-  function(init_method = "lmls", trace = trace){
+  function(Z, y, init_method = "lmls", trace = trace, estimation_result = NULL){
     if(trace) {
       cat("Initializing P-Spline model with", init_method, "results... \n\n")
     }
@@ -454,9 +456,12 @@ InitializeOptim <-
       # Initialize with empirical mean and standard deviation
       mu <- matrix(mean(y), nrow = n)
       sigma <- matrix(sd(y), nrow = n)
-      
+    } else if(init_method == "estimation_result") {
+      mu <- estimation_result$fitted$location
+      sigma <- estimation_result$fitted$scale
     } else {
-      stop("\"init_method\" must be one of \"lmls\", \"ols\" or \"sample_statistics\".")
+      stop("\"init_method\" must be one of \"lmls\", \"ols\",  
+           \"sample_statistics\" or \"estimation_result\"..")
     }
     params <- 
       list(lambda_mu = lambda_mu,
@@ -473,7 +478,8 @@ InitializeOptim <-
 
 
 # Try out ----
-#estimation_P <- outer_iteration(init_method = "lmls", 
+#estimation_P <- outer_iteration(Z, y,
+#                                init_method = "lmls", 
 #                                outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
 #                                maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
 #                                lambda_criterion = "GAIC",
