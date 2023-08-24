@@ -517,23 +517,23 @@ InitializeOptim <-
 
 # Compare results with GAMLSS package: ----
 
-mu <- P_estimation$fitted$location
-sigma <- P_estimation$fitted$scale
-
-library(gamlss)
-
-gamlss_model <- gamlss(formula = y ~ pb(z) -1, sigma.formula = y ~ pb(z) - 1)
-
-gamlss_mu <- fv(gamlss_model, "mu")
-gamlss_sigma <- fv(gamlss_model, "sigma")
-plot(z, y, col = "lightgrey")
-lines(z, gamlss_mu, type = "line", col = "green")
-lines(z, gamlss_mu + 1.96*gamlss_sigma, col = "green", lty = "dotted")
-lines(z, gamlss_mu - 1.96*gamlss_sigma, col = "green", lty = "dotted")
-
-lines(z, mu, col = "red")
-lines(z, mu + 1.96*sigma, lty = "dotted", col = "red")
-lines(z, mu - 1.96*sigma, lty = "dotted", col = "red")
-
-gamlss_model$G.deviance
+#mu <- P_estimation$fitted$location
+#sigma <- P_estimation$fitted$scale
+#
+#library(gamlss)
+#
+#gamlss_model <- gamlss(formula = y ~ pb(z) -1, sigma.formula = y ~ pb(z) - 1)
+#
+#gamlss_mu <- fv(gamlss_model, "mu")
+#gamlss_sigma <- fv(gamlss_model, "sigma")
+#plot(z, y, col = "lightgrey")
+#lines(z, gamlss_mu, type = "line", col = "green")
+#lines(z, gamlss_mu + 1.96*gamlss_sigma, col = "green", lty = "dotted")
+#lines(z, gamlss_mu - 1.96*gamlss_sigma, col = "green", lty = "dotted")
+#
+#lines(z, mu, col = "red")
+#lines(z, mu + 1.96*sigma, lty = "dotted", col = "red")
+#lines(z, mu - 1.96*sigma, lty = "dotted", col = "red")
+#
+#gamlss_model$G.deviance
 

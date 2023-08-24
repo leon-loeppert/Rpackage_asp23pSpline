@@ -2,18 +2,15 @@
 # Simulation Study
 ###################
 
-                                  ###################
-                                  #      WIP 
-                                  ###################
-
 # @ muss noch einfügen: real values aus real function
-# @ Anstatt 5 versch. Funktionen wie hier, eine Fkt bei der man nur Parameter variiert (Vergleichbarkeit!)
 # @ ggf. anstatt n = 50 als kleinstes n = 100 oder so nehmen und dafür hinten raus höhere Werte?
 
 source("./R/Helper_Functions.R")
 source("./R/Generate_Data.R")
 source("./R/Create_Basis_Functions.R")
 source("./R/Estimate_BSpline.R")
+source("./R./Helper_Functions_pOptimization.R")
+source("./R/Estimate_PSpline_Optimization.R")
 source("./R/Estimate_PSpline.R")
 source("./R/Optimization_Lambda.R")
 
@@ -126,32 +123,35 @@ RunSimulationStudy <-
               }
              
                 
-            f_hat_B <- PredictSpline(estimation_B, type = "location") 
+            B_f_hat <- B_estimation$fitted$location
             
             # Bias
-            bias_B <- bias_B + mean(f_hat_B - y)
+            bias_B <- bias_B + mean(B_f_hat - y)
             # Empirical Standard Deviation
-            esd_B <- esd_B + sqrt(1/(n-1)*sum((f_hat_B - y))^2)
+            esd_B <- esd_B + sqrt(1/(n-1)*sum((B_f_hat - y))^2)
             # MSE
-            mse_B <- mse_B + 1/n * sum(f_hat_B - y)^2
+            mse_B <- mse_B + 1/n * sum(B_f_hat - y)^2
             
           }
           
           if(study_P) {
             # Estimate P-Spline mu
-            optimization_results <- Optimize_pSpline(Z = Z, y = y, 
-                                                     method = "BFGS", criterion = "AIC", 
-                                                     maxit = 500, trace = FALSE)
-            optimal_lambda <- optimization_results$lambda
-            PLS_Z <- optimization_results$spline$PLS_Z # Weighted Penalized Basis Matrix for optimal lambda
-            f_hat_P <- optimization_results$spline$f_hat # P-Spline mu (predictions) for optimal lambda
+            P_estimation <-
+              outer_iteration(init_method = "lmls", 
+                              outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
+                              maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+                              lambda_criterion = "GAIC",
+                              max_lambda_mu = 100, max_lambda_sigma = 1e5, 
+                              lambda_optim_step = 0.2,
+                              trace = FALSE)
+            P_f_hat <- P_estimation$fitted$location
             
             # Bias
-            bias_P <- bias_P + mean(f_hat_P - y)
+            bias_P <- bias_P + mean(P_f_hat - y)
             # Empirical Standard Deviation
-            esd_P <- esd_P + sqrt(1/(n-1)*sum((f_hat_P - y))^2)
+            esd_P <- esd_P + sqrt(1/(n-1)*sum((P_f_hat - y))^2)
             # MSE
-            mse_P <- mse_P + 1/n * sum(f_hat_P - y)^2
+            mse_P <- mse_P + 1/n * sum(P_f_hat - y)^2
           }
         }
         
