@@ -1,17 +1,147 @@
+# Estimate P-Spline: ----
+
+# @ add init_method to algorithm
+
+EstimatePSpline <- 
+  function(
+    Z, y,
+    init_method = "lmls", 
+    estimation_result = NULL,
+    outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
+    maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+    lambda_criterion = "GAIC",
+    max_lambda_mu = 100, max_lambda_sigma = 1e5, lambda_optim_step = 0.2,
+    trace = TRUE
+    ) {
+    
+    start_time <- Sys.time()
+    
+    # Initialize parameters based on different methods ----
+    init_results <- 
+      InitializeOptim(Z, y, init_method, trace = trace, estimation_result = estimation_result)
+    list2env(init_results, env = environment()) 
+    
+    environment(outer_iteration) <- environment()
+    
+    outer_results <-
+      outer_iteration(
+        Z, y,
+        outer_tol, mu_tol, sigma_tol, 
+        maxit_outer, 
+        maxit_inner_mu, maxit_inner_sigma,
+        lambda_criterion,
+        max_lambda_mu, max_lambda_sigma, lambda_optim_step,
+        trace
+      )
+    
+    list2env(outer_results, envir = environment())
+    
+    if(trace) {
+      time_elapsed <- Sys.time() - start_time
+      cat("Optimization algorithm finished after", outer_i, "outer iterations.\n")
+      cat("------------------------------------------------------------------------\n") 
+      cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", sep = "")
+    }
+    
+    # Composing output list: ----
+    
+      # Calculate effective degrees of freedom (for mu) ----
+    w <- 1/c(sigma)^2
+    W <- diag(w)
+    tZW <- tZ %*% W
+    S_mu <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
+    trS_mu <- sum(diag(S_mu))
+    
+      # AIC and SBC
+    AIC <- global_deviance_outer_new + 2 * trS_mu
+    SBC <- global_deviance_outer_new + log(n) * trS_mu
+    
+      # Calculate penalized weighted Basis functions ----
+    penweighted_Z_loc <- CreateWeightedBasis(Z, beta, parameter = "location", penalized = TRUE)
+    penweighted_Z_scale <- CreateWeightedBasis(Z, gamma, parameter = "scale", penalized = TRUE)
+    
+      # Calculate residuals ----
+    residuals <- c(y - mu)
+    names(residuals) <- 1:n
+    
+      # Create output object ----
+    output <-
+      list(
+        data = 
+          list(
+            z = attributes(Z)$z,
+            y = y
+          ),
+        N = n,
+        basis_matrix = Z,
+        weighted_basis =
+          list(
+            location = penweighted_Z_loc,
+            scale = penweighted_Z_scale
+          ),
+        weights = 
+          list(
+            location = beta,
+            scale = gamma
+          ),
+        fitted = 
+          list(
+            location = mu,
+            scale = sigma
+          ),
+        residuals = residuals,
+        penalization_parameters = 
+          list(
+            location = lambda_mu,
+            scale = lambda_sigma
+          ),
+        algorithm = 
+          list(
+            iterations = 
+              list(
+                outer = outer_i,
+                inner_mu_avg = inner_mu_iterations_sum/outer_i,
+                inner_sigma_avg = inner_sigma_iterations_sum/outer_i
+              )
+          ),
+        goodness_of_fit = list(
+          global_deviance = global_deviance_outer_new,
+          loglik = global_deviance_outer_new/-2,
+          AIC = AIC,
+          SBC = SBC
+        ), 
+        effective_df = 
+          list(
+            fit = trS_mu,
+            residual = n - trS_mu),
+        type = "P-Spline"
+      ) 
+    
+    class(output) <- "SplineEstimation"
+    
+    return(output)
+    
+  
+}
+                             
+
+
+
+
 # Outer  iteration: ----
 
 outer_iteration <-
-  function(Z, y,
-           init_method = "lmls", 
-           estimation_result = NULL,
-           outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-           maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
-           lambda_criterion = "GAIC",
-           max_lambda_mu = 100, max_lambda_sigma = 1e5, lambda_optim_step = 0.2,
-           trace = TRUE){ 
+  function(
+    Z, y,
+    outer_tol, mu_tol, sigma_tol, 
+    maxit_outer, maxit_inner_mu, maxit_inner_sigma,
+    lambda_criterion,
+    max_lambda_mu, max_lambda_sigma, lambda_optim_step,
+    trace
+    ){
     
-    start_time <- Sys.time()
     outer_i <- 1
+    
     inner_mu_iterations_sum <- 0
     inner_sigma_iterations_sum <- 0
     
@@ -20,11 +150,6 @@ outer_iteration <-
     if(lambda_optim_step < 0.1 | lambda_optim_step > 1) {
       stop("\"lambda_optim_step\" must be between 0.1 and 1.")
     }
-    
-    # Initialize parameters based on different methods ----
-    init_results <- 
-      InitializeOptim(Z, y, init_method, trace = trace, estimation_result = estimation_result)
-    list2env(init_results, env = environment())  
     
     while(TRUE) {
       if(trace) {
@@ -146,95 +271,29 @@ outer_iteration <-
       outer_i <- outer_i + 1
     }
     
-    if(trace) {
-      time_elapsed <- Sys.time() - start_time
-      cat("Optimization algorithm finished after", outer_i, "outer iterations.\n")
-      cat("------------------------------------------------------------------------\n") 
-      cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", sep = "")
-    }
-    
-    # Calculate effective degrees of freedom (for mu) ----
-    w <- 1/c(sigma)^2
-    W <- diag(w)
-    tZW <- tZ %*% W
-    S_mu <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
-    trS_mu <- sum(diag(S_mu))
-    
-    # AIC and SBC
-    AIC <- global_deviance_outer_new + 2 * trS_mu
-    SBC <- global_deviance_outer_new + log(n) * trS_mu
-    
-    # Calculate penalized weighted Basis functions ----
-    penweighted_Z_loc <- CreateWeightedBasis(Z, beta, parameter = "location", penalized = TRUE)
-    penweighted_Z_scale <- CreateWeightedBasis(Z, gamma, parameter = "scale", penalized = TRUE)
-
-    # Calculate residuals ----
-    residuals <- c(y - mu)
-    names(residuals) <- 1:n
-    
-    # Create output object ----
-    output <-
+    result <-
       list(
-        data = 
-          list(
-            z = attributes(Z)$z,
-            y = y
-          ),
-        N = n,
-        basis_matrix = Z,
-        weighted_basis =
-          list(
-            location = penweighted_Z_loc,
-            scale = penweighted_Z_scale
-          ),
-        weights = 
-          list(
-            location = beta,
-            scale = gamma
-          ),
-        fitted = 
-          list(
-            location = mu,
-            scale = sigma
-          ),
-        residuals = residuals,
-        penalization_parameters = 
-          list(
-            location = lambda_mu,
-            scale = lambda_sigma
-          ),
-        algorithm = 
-          list(
-            iterations = 
-              list(
-                outer = outer_i,
-                inner_mu_avg = inner_mu_iterations_sum/outer_i,
-                inner_sigma_avg = inner_sigma_iterations_sum/outer_i
-              )
-          ),
-        goodness_of_fit = list(
-          global_deviance = global_deviance_outer_new,
-          loglik = global_deviance_outer_new/-2,
-          AIC = AIC,
-          SBC = SBC
-        ), 
-        effective_df = 
-          list(
-            fit = trS_mu,
-            residual = n - trS_mu),
-        type = "P-Spline"
-        ) 
-    
-    class(output) <- "SplineEstimation"
-    
-    return(output)
+        outer_i = outer_i,
+        inner_mu_iterations_sum = inner_mu_iterations_sum,
+        inner_sigma_iterations_sum = inner_sigma_iterations_sum,
+        global_deviance_outer_new = global_deviance_outer_new,
+        beta = beta,
+        gamma = gamma,
+        mu = mu,
+        sigma = sigma,
+        lambda_mu = lambda_mu,
+        lambda_sigma = lambda_sigma
+      )
+    return(result)
   }
 
 
 # Defining inner mu optimization function ----
   # Inner optimization of mu; sigma held constant
 InnerMu <- 
-  function(mu, sigma, lambda_mu, maxit_inner_mu) {
+  function(
+    mu, sigma, lambda_mu, maxit_inner_mu
+    ) {
     
     if(trace) {
       cat("\n")
@@ -320,7 +379,9 @@ InnerMu <-
 
 # Defining function for finding penalization parameter lambda my minimizing GAIC or GCV criterion: ----
 FindLambda <- 
-  function(criterion = "GAIC", parameter, lower = 0, upper, GAIC_kappa = 2) {
+  function(
+    criterion = "GAIC", parameter, lower = 0, upper, GAIC_kappa = 2
+    ) {
     
     if(trace){
       cat("\n")
@@ -359,7 +420,9 @@ FindLambda <-
 # Defining inner sigma optimization function ----
   # Inner optimization of sigma; mu held constant
 InnerSigma <- 
-  function(mu, sigma, lambda_sigma, maxit_inner_sigma) {
+  function(
+    mu, sigma, lambda_sigma, maxit_inner_sigma
+    ) {
     
     if(trace) {
       cat("\n")
@@ -445,10 +508,13 @@ InnerSigma <-
 
 # Defining function for initialization of P-Spline optimization algorithm: ----
 InitializeOptim <- 
-  function(Z, y, init_method = "lmls", trace = trace, estimation_result = NULL){
+  function(
+    Z, y, init_method = "lmls", trace = trace, estimation_result = NULL
+    ) {
     if(trace) {
       cat("Initializing P-Spline model with", init_method, "results... \n\n")
     }
+    
     
     # Initialize lambdas 
     lambda_mu <- 0
@@ -503,23 +569,31 @@ InitializeOptim <-
 
 
  #Try out ----
-#P_estimation <- outer_iteration(Z, y,
-#                                init_method = "lmls", 
-#                                outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-#                                maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
-#                                lambda_criterion = "GAIC",
-#                                max_lambda_mu = 100, max_lambda_sigma = 1e5, 
-#                                lambda_optim_step = 0.2,
-#                                trace = TRUE)
+#p_estimation_new <- 
+#  EstimatePSpline(
+#    Z, y,
+#    init_method = "lmls", 
+#    outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
+#    maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+#    lambda_criterion = "GAIC",
+#    max_lambda_mu = 100, max_lambda_sigma = 1e5, 
+#    lambda_optim_step = 0.2,
+#    trace = TRUE
+#  )
 #
-#microbenchmark(outer_iteration(Z, y,
-#                               init_method = "lmls", 
-#                               outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-#                               maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
-#                               lambda_criterion = "GAIC",
-#                               max_lambda_mu = 100, max_lambda_sigma = 1e5, 
-#                               lambda_optim_step = 0.2,
-#                               trace = TRUE), times = 1)
+#microbenchmark(
+#  EstimatePSpline(
+#    Z, y,
+#    init_method = "lmls", 
+#    outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
+#    maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+#    lambda_criterion = "GAIC",
+#    max_lambda_mu = 100, max_lambda_sigma = 1e5, 
+#    lambda_optim_step = 0.2,
+#    trace = TRUE
+#  ), 
+#  times = 1
+#)
 
 
 # Finding optimal default parameters ----

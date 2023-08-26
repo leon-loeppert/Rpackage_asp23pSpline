@@ -74,14 +74,17 @@ plot_B
 #############
 
 # Estimation of location, scale and its components: ----
-P_estimation <- outer_iteration(Z = Z, y = y, 
-                                init_method = "lmls", 
-                                outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-                                maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
-                                lambda_criterion = "GAIC",
-                                max_lambda_mu = 100, max_lambda_sigma = 1e5, 
-                                lambda_optim_step = 0.2,
-                                trace = FALSE) # @ Zur Nachverfolgung aktivieren
+P_estimation <-
+  EstimatePSpline(
+    Z, y,
+    init_method = "lmls", 
+    outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
+    maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+    lambda_criterion = "GAIC",
+    max_lambda_mu = 100, max_lambda_sigma = 1e5, 
+    lambda_optim_step = 0.2,
+    trace = TRUE
+    ) # @ Zur Nachverfolgung aktivieren
 
 P_penweighted_Z_loc <- P_estimation$weighted_basis$location # Weighted Penalized Basis Matrix for mu
 P_mu_hat <- PredictSpline(P_estimation, parameter = "location") # P-Spline mu (predictions)
