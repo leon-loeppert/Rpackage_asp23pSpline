@@ -18,6 +18,7 @@ source("./R/Estimate_BSpline.R")
 source("./R//Helper_Functions_pOptimization.R")
 source("./R/Estimate_PSpline_Optimization.R")
 source("./R/Plot_Functions.R")
+source("./R/EstimateSplines_Final_Function.R")
 
 # Data simulation: ----
 data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 25)
@@ -48,7 +49,7 @@ PlotBasisCurves(Z, legend = FALSE)
 #############
 
 # Estimation of location, scale and its components: ----
-B_estimation <- EstimateBSpline(Z, y) 
+B_estimation <- EstimateSplines(z, y, spline_type = "B")
 
 # Extraction of beta (basis matrix weights for location): ----
 betas <- B_estimation$weights$location
@@ -60,7 +61,7 @@ B_weighted_Z_loc <- B_estimation$weighted_basis$location
 PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 
 # Extraction of prediction mu: ----
-B_mu_hat <- PredictSpline(B_estimation, parameter = "location")
+B_mu_hat <- PredictSpline(B_estimation, parameter = "location") #@ einfach ersetzen durch fitted() und FUnktion löschen weil unnötig
 
 # Visualization of B-splines: ----
 plot_B <- PlotSplines(B_estimation = B_estimation,
@@ -75,15 +76,13 @@ plot_B
 
 # Estimation of location, scale and its components: ----
 P_estimation <-
-  EstimatePSpline(
-    Z, y,
-    init_method = "lmls", 
-    outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-    maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+  EstimateSplines(
+    z, y, 
+    m = 40, l = 3,
+    spline_type = "P", # @ user has to specify these three arguments (mandatory!!)
+    init_method = "lmls",
     lambda_criterion = "GAIC",
-    max_lambda_mu = 100, max_lambda_sigma = 1e5, 
-    lambda_optim_step = 0.2,
-    trace = TRUE
+    trace = F
     ) # @ Zur Nachverfolgung aktivieren
 
 P_penweighted_Z_loc <- P_estimation$weighted_basis$location # Weighted Penalized Basis Matrix for mu

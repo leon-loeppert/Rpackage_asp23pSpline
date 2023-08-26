@@ -13,7 +13,6 @@ EstimatePSpline <-
     max_lambda_mu = 100, max_lambda_sigma = 1e5, lambda_optim_step = 0.2,
     trace = TRUE
     ) {
-    
     start_time <- Sys.time()
     
     # Initialize parameters based on different methods ----
@@ -27,8 +26,7 @@ EstimatePSpline <-
       outer_iteration(
         Z, y,
         outer_tol, mu_tol, sigma_tol, 
-        maxit_outer, 
-        maxit_inner_mu, maxit_inner_sigma,
+        maxit_outer, maxit_inner_mu, maxit_inner_sigma,
         lambda_criterion,
         max_lambda_mu, max_lambda_sigma, lambda_optim_step,
         trace
@@ -139,7 +137,6 @@ outer_iteration <-
     max_lambda_mu, max_lambda_sigma, lambda_optim_step,
     trace
     ){
-    
     outer_i <- 1
     
     inner_mu_iterations_sum <- 0
