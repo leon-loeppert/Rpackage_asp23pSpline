@@ -117,7 +117,10 @@ summary.SplineEstimation <- function(obj){
   
   # @laura add the data from the start
   cat("\n")
-  cat("Data\n")
+  cat("Data                        Inital\n")
+  cat("                           degree: ", obj$inital$degree, "\n")
+  cat("                            knots: ", obj$inital$knots, "\n")
+  cat("        number of basis functions: ", obj$inital$number_basis_functions, "\n")
   cat("--------------------------------------------------------------\n")
   
   if(obj$type == "B-Spline") {

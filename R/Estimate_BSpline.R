@@ -62,9 +62,9 @@ EstimateBSpline <- function(Z, y) {
       basis_matrix = Z,
       inital = 
         list(
-          attributes(Z)$degree,
-          attributes(Z)$knots,
-          attributes(Z)$number_basis_functions
+          degree = attributes(Z)$degree,
+          knots = attributes(Z)$knots,
+          number_basis_functions = attributes(Z)$number_basis_functions
         ),
       
       # add here the inital infos from the data
