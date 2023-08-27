@@ -74,9 +74,9 @@ EstimatePSpline <-
         basis_matrix = Z,
         initial = 
           list(
-            attributes(Z)$degree,
-            attributes(Z)$knots,
-            attributes(Z)$number_basis_functions,
+            degree = attributes(Z)$degree,
+            knots = attributes(Z)$knots,
+            number_basis_functions = attributes(Z)$number_basis_functions,
             init_method = init_method,
             lambda_criterion = lambda_criterion,
             init_results =
