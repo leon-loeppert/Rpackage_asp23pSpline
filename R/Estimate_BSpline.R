@@ -60,6 +60,15 @@ EstimateBSpline <- function(Z, y) {
         ),
       N = n,
       basis_matrix = Z,
+      inital = 
+        list(
+          attributes(Z)$degree,
+          attributes(Z)$knots,
+          attributes(Z)$number_basis_functions
+        ),
+      
+      # add here the inital infos from the data
+      
       weighted_basis =
         list(
           location = weighted_Z_loc,
