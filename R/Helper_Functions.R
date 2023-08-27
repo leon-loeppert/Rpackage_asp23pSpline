@@ -115,6 +115,11 @@ summary.SplineEstimation <- function(obj){
   cat("------------------------", obj$type, "----------------------------\n")
   cat("==============================================================\n")
   
+  # @laura add the data from the start
+  cat("\n")
+  cat("Data\n")
+  cat("--------------------------------------------------------------\n")
+  
   if(obj$type == "B-Spline") {
   
     cat(" \n")
@@ -161,5 +166,4 @@ summary.SplineEstimation <- function(obj){
   }
 }
 
-obj2$goodness_of_fit
-obj$type
+

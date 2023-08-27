@@ -72,6 +72,21 @@ EstimatePSpline <-
           ),
         N = n,
         basis_matrix = Z,
+        initial = 
+          list(
+            init_method = init_method,
+            lambda_criterion = lambda_criterion,
+            init_results =
+              list(
+                lambda_mu = lambda_mu,
+                lambda_sigma = lambda_sigma,
+                sigma = sigma,
+                mu = mu,
+                K = K,
+                tZ = tZ,
+                n = n
+              )
+          ),
         weighted_basis =
           list(
             location = penweighted_Z_loc,
