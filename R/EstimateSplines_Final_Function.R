@@ -19,7 +19,11 @@ EstimateSplines <-
     z <- x
     
     # Creation of basis matrix: ----
-    Z <- CreateBasis(z, a, b, m, l)
+    if(init_method == "estimation_result") {
+      Z <- estimation_result$basis_matrix$Z
+    } else {
+      Z <- CreateBasis(z, a, b, m, l)
+    }
     
     if(spline_type == "B") {
       estimation <- 

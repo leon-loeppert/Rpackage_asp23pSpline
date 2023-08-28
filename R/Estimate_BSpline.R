@@ -6,7 +6,7 @@ EstimateBSpline <- function(Z, y) {
   regdata <- data.frame(y = y, Z = Z)
   scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
   B_model <- NA
-  
+
   B_model <- 
     tryCatch({
       lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
@@ -22,7 +22,11 @@ EstimateBSpline <- function(Z, y) {
         }, error = function(e) {}
         )
         if(class(B_model) == "lmls") {break}
-        }
+      }
+      if(reltol > max_reltol) {
+        stop("lmls package had problems calculating the weights.")
+      }
+      
       return(B_model)
       } 
     ) 

@@ -2,8 +2,10 @@
 # Simulation Study
 ###################
 
-# @ muss noch einfügen: real values aus real function
-# @ ggf. anstatt n = 50 als kleinstes n = 100 oder so nehmen und dafür hinten raus höhere Werte?
+# @ Note wenn folgender Error kommt:
+# Error in solve.default(tZW_mu %*% Z + lambda_mu * K) : 
+# system is computationally singular: reciprocal condition number = 1.10516e-18
+# @ Da bin ich gerade dran. Quentin hat schon mail deswegen bekommen
 
 source("./R/Helper_Functions.R")
 source("./R/Generate_Data.R")
@@ -22,9 +24,9 @@ RunSimulationStudy <-
 
       if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
       
-      message("##################")
+      message("######################")
       message(paste("Function", func, "of", n_functions))
-      message("##################")
+      message("----------------------")
       
       metrics <- 
         data.frame(
@@ -47,7 +49,6 @@ RunSimulationStudy <-
       
       param_list <- GenerateParameter()
       
-      #message("##################")
       message(paste("Generated Parameters:"))
       message(paste(  "a: ", round(param_list$a, 2) ,
                     ", b: ", round(param_list$b, 2),
@@ -58,7 +59,7 @@ RunSimulationStudy <-
                     ", g: ", round(param_list$g, 2),
                     ", h: ", round(param_list$h, 2),
                     ", i: ", round(param_list$i, 2)))
-      message("##################")
+      message("######################")
       
       #
       # @ INSERT HERE: random generation of function parameters list
@@ -95,29 +96,23 @@ RunSimulationStudy <-
           data <- GenerateData(n = n, param_list = param_list)
           z <- data$x 
           y <- data$y
-          
-          a <- min(z)
-          b <- max(z)
-          
-          Z <- CreateBasis(z, a, b, m, l)
+        
           
           if(study_B) {
             # Estimate B-Spline mu
            B_estimation <- 
-              EstimateBSpline(Z, y) # @ try()
+              try({EstimateSplines(x = z, y = y, spline_type = "B")})
             
-            # Regenerate data on error
-            while(class(B_estimation) == "try-error"){
+            # Regenerate data on error (workaround)
+            while(class(B_estimation) == "try-error"){ 
+              # @ Leon: When lmls weiter stress macht, entweder einfach unseren Algorithmus nehmen und eine Option für unpenalized einbauen
+              # @ Leon: oder hier hinkriegen, dass Daten neu generieren richtig funktioniert.
               data <- GenerateData(n = n, param_list = param_list)
               z <- data$x 
               y <- data$y
               
-              a <- min(z)
-              b <- max(z)
-              
-              Z <- CreateBasis(z, a, b, m, l)
               B_estimation <- 
-                try({EstimateBSpline(Z, y)})
+                try({EstimateSplines(x = z, y = y, spline_type = "B")})
               }
              
                 
@@ -144,15 +139,15 @@ RunSimulationStudy <-
             
             # Estimate P-Spline mu
             P_estimation <-
-              outer_iteration(Z, y, 
-                              init_method = init_method, 
-                              estimation_result = estimation_result,
-                              outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-                              maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
-                              lambda_criterion = "GAIC",
-                              max_lambda_mu = 100, max_lambda_sigma = 1e5, 
-                              lambda_optim_step = 0.2,
-                              trace = FALSE)
+              EstimateSplines(
+                z, y, 
+                m = 40, l = 3,
+                spline_type = "P", 
+                init_method = init_method,
+                estimation_result = estimation_result,
+                lambda_criterion = "GAIC",
+                trace = FALSE
+              )
             P_f_hat <- P_estimation$fitted$location
             
             # Bias
@@ -218,9 +213,9 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
   ## Study parameters 
-n_vec <- c(100, 200) # 200, 300, 500)
-simulation_runs <- 10
-n_functions <- 4 # @ NEU: Es werden 4 verschiedene Funktionen generiert
+n_vec <- c(200, 300, 500, 800, 1200)
+simulation_runs <- 30
+n_functions <- 10 # @ NEU: Es werden 4 verschiedene Funktionen generiert
 study_B <- TRUE
 study_P <- TRUE
 

@@ -53,7 +53,7 @@ EstimatePSpline <-
     w <- 1/c(sigma)^2
     W <- diag(w)
     tZW <- tZ %*% W
-    S_mu <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
+    S_mu <- Z %*% inverse(tZW %*% Z + lambda_mu * K) %*% tZW
     trS_mu <- sum(diag(S_mu))
     
       # AIC and SBC
@@ -198,7 +198,7 @@ outer_iteration <-
       
       # Update beta and mu with optimal lambda for mu ----
       tZW_mu <- tZ %*% W_mu
-      beta <- solve(tZW_mu  %*% Z + (lambda_mu * K)) %*% tZW_mu %*% z_mu
+      beta <- inverse(tZW_mu  %*% Z + (lambda_mu * K)) %*% tZW_mu %*% z_mu
       mu <- Z %*% beta
       global_deviance_penal_mu <- -2 * LogLikelihood(y, mu, sigma)
       if(trace) {
@@ -225,7 +225,7 @@ outer_iteration <-
       
       # Update gamma and sigma with optimal lambda ----
       tZW_sigma <- tZ %*% W_sigma
-      gamma <- solve(tZW_sigma %*% Z + (lambda_sigma * K)) %*% tZW_sigma %*% z_sigma
+      gamma <- inverse(tZW_sigma %*% Z + (lambda_sigma * K)) %*% tZW_sigma %*% z_sigma
       sigma <- exp(Z %*% gamma)
       
       global_deviance_penal_sigma <- -2 * LogLikelihood(y, mu, sigma)
@@ -328,7 +328,7 @@ InnerMu <-
       
       # Update beta via PWLS Estimation
       tZW_mu <- tZ %*% W_mu
-      beta <- solve(tZW_mu %*% Z + lambda_mu * K) %*% tZW_mu %*% z_mu
+      beta <- inverse(tZW_mu %*% Z + lambda_mu * K) %*% tZW_mu %*% z_mu
       
       # Recalculate mu
       mu <- phi * (Z %*% beta) + (1 - phi) * mu
@@ -483,7 +483,7 @@ InnerSigma <-
       
       # Update gamma via PWLS Estimation
       tZW_sigma <- tZ %*% W_sigma
-      gamma <- solve(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma %*% z_sigma
+      gamma <- inverse(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma %*% z_sigma
       
       # Recalculate sigma
       sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
@@ -566,7 +566,7 @@ InitializeOptim <-
       
     } else if(init_method == "ols") {
       # Initialize with OLS:
-      beta <- solve(crossprod(Z)) %*% tZ %*% y
+      beta <- inverse(crossprod(Z)) %*% tZ %*% y
       residual <- y - Z %*% beta
       
       mu <- Z %*% beta
