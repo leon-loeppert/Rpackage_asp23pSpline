@@ -59,7 +59,13 @@ EstimateBSpline <- function(Z, y) {
           y = y
         ),
       N = n,
-      basis_matrix = Z,
+      basis_matrix = 
+        list(
+          Z = Z,
+          degree = attributes(Z)$degree,
+          knots = attributes(Z)$knots,
+          number_basis_functions = attributes(Z)$number_basis_functions
+      ),
       weighted_basis =
         list(
           location = weighted_Z_loc,
@@ -83,7 +89,7 @@ EstimateBSpline <- function(Z, y) {
       goodness_of_fit = 
         list(
           global_deviance = global_deviance,
-          loglik = LLH,
+          logLik = LLH,
           AIC = AIC,
           SBC = SBC
         ),

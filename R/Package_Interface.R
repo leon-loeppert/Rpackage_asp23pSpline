@@ -17,11 +17,11 @@ source("./R/Create_Basis_Functions.R")
 source("./R/Estimate_BSpline.R")
 source("./R//Helper_Functions_pOptimization.R")
 source("./R/Estimate_PSpline_Optimization.R")
-source("./R/Plot_Functions.R")
 source("./R/EstimateSplines_Final_Function.R")
+source("./R/Plot_Functions.R")
 
 # Data simulation: ----
-data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 25)
+data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 40, ordered = TRUE)
 z <- data$x 
 y <- data$y
 
@@ -34,6 +34,7 @@ l <- 3 # degree of the Basis Functions
 # Plot data: ----
 PlotSplines(data = data)
 
+
 ##################
 # Basis functions
 ##################
@@ -43,6 +44,7 @@ Z <- CreateBasis(z, a, b, m, l)
 
 # Visualization of basis functions: ----
 PlotBasisCurves(Z, legend = FALSE)
+
 
 #############
 # B-splines
@@ -61,13 +63,13 @@ B_weighted_Z_loc <- B_estimation$weighted_basis$location
 PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 
 # Extraction of prediction mu: ----
-B_mu_hat <- PredictSpline(B_estimation, parameter = "location") #@ einfach ersetzen durch fitted() und FUnktion löschen weil unnötig
+B_mu_hat <- fitted(B_estimation)$location
 
 # Visualization of B-splines: ----
-plot_B <- PlotSplines(B_estimation = B_estimation,
+B_plot <- PlotSplines(B_estimation = B_estimation,
                       CI = TRUE, level = 0.95, 
                       legend = TRUE)
-plot_B
+B_plot
 
 
 #############
@@ -82,21 +84,21 @@ P_estimation <-
     spline_type = "P", # @ user has to specify these three arguments (mandatory!!)
     init_method = "lmls",
     lambda_criterion = "GAIC",
-    trace = F
+    trace = T
     ) # @ Zur Nachverfolgung aktivieren
 
 P_penweighted_Z_loc <- P_estimation$weighted_basis$location # Weighted Penalized Basis Matrix for mu
-P_mu_hat <- PredictSpline(P_estimation, parameter = "location") # P-Spline mu (predictions)
-P_sigma_hat <- PredictSpline(P_estimation, parameter = "location")
+P_mu_hat <- fitted(P_estimation)$location # P-Spline mu (predictions)
+P_sigma_hat <- fitted(P_estimation)$scale
 
 # Visualization of penalized weighted basis functions for mu: ----
 PlotBasisCurves(P_penweighted_Z_loc)
 
 # Visualization of P-spline: -----
-plot_P <- PlotSplines(P_estimation = P_estimation, 
+P_plot <- PlotSplines(P_estimation = P_estimation, 
                       CI = T, level = 0.95, 
                       legend = T)
-plot_P
+P_plot
 
 # Comparison of B- and P-spline: -----
 ggarrange(plot_B, 

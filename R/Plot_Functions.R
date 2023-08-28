@@ -98,7 +98,8 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
     plot_input_data <- data.frame(x = z, f = f)
     }
   
-  
+  n <- length(z)
+
   # @ Sachen wie l, m, lambda_mu, lambda_sigma noch als Textzeile unter legende
   # @ sowas wie Note: Spline is calculated with ...
   
@@ -116,8 +117,9 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       B_df <- B_estimation$df$fit
       B_t <- qt(prob, B_df)
       B_sigma <- B_estimation$fitted$scale
-      plot_input_data$B_CI_lower <- B_f_hat - B_t * B_sigma
-      plot_input_data$B_CI_upper <- B_f_hat + B_t * B_sigma 
+      plot_input_data$B_CI_lower <- B_f_hat - B_t * B_sigma # @ correct?
+      plot_input_data$B_CI_upper <- B_f_hat + B_t * B_sigma # @ correct?
+
     }
     
     if(show_P == TRUE) {
@@ -125,8 +127,8 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       P_df <- P_estimation$effective_df$fit    
       P_t <- qt(prob, P_df) 
       P_sigma <- P_estimation$fitted$scale
-      plot_input_data$P_CI_lower <- P_f_hat - P_t * P_sigma
-      plot_input_data$P_CI_upper <- P_f_hat + P_t * P_sigma
+      plot_input_data$P_CI_lower <- P_f_hat - P_t * P_sigma # @ correct?
+      plot_input_data$P_CI_upper <- P_f_hat + P_t * P_sigma # @ correct?
     
     }
     CI_alpha <- 0.1
@@ -141,10 +143,10 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       stop("When plotting DGP you must specifiy \"data\" argument with an object from GenerateData() function.")
     }
     DGP_fn_mu <- function(x, a, b, c, d) {a * x * sin(b * x) + c * x + d}
-    DGP_params_mu <- attributes(data)$parameters[1:4]
+    DGP_params_mu <- attributes(data)$DGP_parameters[1:4]
     
     if(CI == TRUE) {
-      DGP_params_sigma <- attributes(data)$parameters[5:10]
+      DGP_params_sigma <- attributes(data)$DGP_parameters[5:10]
       DGP_fn_sigma <- function(x, e, f, g, h, i) {(e * sin(f * x))^2 + g + h * (x-i)^2}
       list2env(DGP_params_mu, envir = environment())
       list2env(DGP_params_sigma, envir = environment())
@@ -153,8 +155,8 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       DGP_mu <- DGP_fn_mu(DGP_x, a, b, c, d)
       DGP_sigma <- DGP_fn_sigma(DGP_x, e, f, g, h, i)
       crit_val <- qnorm(prob)
-      DGP_CI_upper <- DGP_mu + crit_val * DGP_sigma
-      DGP_CI_lower <- DGP_mu - crit_val * DGP_sigma
+      DGP_TI_upper <- DGP_mu + crit_val * DGP_sigma
+      DGP_TI_lower <- DGP_mu - crit_val * DGP_sigma
     }
     
   }
@@ -192,7 +194,7 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
     
     if(CI == TRUE) {
       plt <- plt + 
-        geom_ribbon(aes(y = DGP_mu, ymin = DGP_CI_lower, ymax = DGP_CI_upper, linetype = spline_type[3]), 
+        geom_ribbon(aes(y = DGP_mu, ymin = DGP_TI_lower, ymax = DGP_TI_upper, linetype = spline_type[3]), 
                     fill = color[3], color = color[3], alpha = CI_alpha, outline.type = "both",
                     data = data.frame(x = DGP_x, y = DGP_mu)) 
       }

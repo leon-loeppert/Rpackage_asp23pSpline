@@ -5,12 +5,12 @@
 EstimatePSpline <- 
   function(
     Z, y,
-    init_method = "lmls", 
+    init_method, 
     estimation_result = NULL,
-    outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-    maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
-    lambda_criterion = "GAIC",
-    max_lambda_mu = 100, max_lambda_sigma = 1e5, lambda_optim_step = 0.2,
+    outer_tol, mu_tol, sigma_tol, 
+    maxit_outer, maxit_inner_mu, maxit_inner_sigma,
+    lambda_criterion,
+    max_lambda_mu, max_lambda_sigma, lambda_optim_step,
     trace = TRUE
     ) {
     start_time <- Sys.time()
@@ -38,7 +38,13 @@ EstimatePSpline <-
       time_elapsed <- Sys.time() - start_time
       cat("Optimization algorithm finished after", outer_i, "outer iterations.\n")
       cat("------------------------------------------------------------------------\n") 
-      cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", sep = "")
+      
+      if (units(time_elapsed) == "secs") {
+        cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", sep = "") 
+      } else if (units(time_elapsed == "mins")) {
+        time_elapsed_secs <- sprintf("%.f", (as.numeric((time_elapsed)) %% 1)*100)
+        cat("Time elapsed: [", sprintf("%.f", time_elapsed), "m ", time_elapsed_secs, "s]\n", sep = "") 
+      }
     }
     
     # Composing output list: ----
@@ -51,6 +57,7 @@ EstimatePSpline <-
     trS_mu <- sum(diag(S_mu))
     
       # AIC and SBC
+    global_deviance_outer_new <- -2 * LogLikelihood(y, mu, sigma)
     AIC <- global_deviance_outer_new + 2 * trS_mu
     SBC <- global_deviance_outer_new + log(n) * trS_mu
     
@@ -71,7 +78,12 @@ EstimatePSpline <-
             y = y
           ),
         N = n,
-        basis_matrix = Z,
+        basis_matrix = list(
+          Z = Z,
+          degree = attributes(Z)$degree,
+          knots = attributes(Z)$knots,
+          number_basis_functions = attributes(Z)$number_basis_functions
+        ),
         weighted_basis =
           list(
             location = penweighted_Z_loc,
@@ -95,6 +107,8 @@ EstimatePSpline <-
           ),
         algorithm = 
           list(
+            init_method = init_method,
+            lambda_criterion = lambda_criterion,
             iterations = 
               list(
                 outer = outer_i,
@@ -104,7 +118,7 @@ EstimatePSpline <-
           ),
         goodness_of_fit = list(
           global_deviance = global_deviance_outer_new,
-          loglik = global_deviance_outer_new/-2,
+          logLik = global_deviance_outer_new/-2,
           AIC = AIC,
           SBC = SBC
         ), 
@@ -122,8 +136,6 @@ EstimatePSpline <-
   
 }
                              
-
-
 
 
 # Outer  iteration: ----
@@ -144,17 +156,16 @@ outer_iteration <-
     
     min_lambda_mu <- 0
     min_lambda_sigma <- 0
-    if(lambda_optim_step < 0.1 | lambda_optim_step > 1) {
-      stop("\"lambda_optim_step\" must be between 0.1 and 1.")
+    if(lambda_optim_step < 0.1) {
+      stop("\"lambda_optim_step\" must larger than 0.1.")
     }
-    
     while(TRUE) {
       if(trace) {
         cat("==============================================================\n")
         cat("          Starting outer optimization - Iteration", outer_i, "\n")
         cat("==============================================================\n")
       }
-        
+
       # Calculate outer LLH: ----
       LLH_outer_old <- LogLikelihood(y, mu, sigma)
       global_deviance_outer_old <- -2 * LLH_outer_old
@@ -174,17 +185,16 @@ outer_iteration <-
       # Optimize penalization parameter lambda for mu by minimizing GAIC/GCV criterion ----
       environment(FindLambda) <- environment() 
       lambda_mu <- FindLambda(criterion = lambda_criterion, parameter = "mu", 
-                              lower = min_lambda_mu, upper = max_lambda_mu, 
-                              GAIC_kappa = 2)
+                              min_lambda = min_lambda_mu, max_lambda = max_lambda_mu, 
+                              lambda_optim_step,
+                              GAIC_kappa = 2, trace)
       
-      if((max_lambda_mu - lambda_mu) < 1e-12){ 
-        max_lambda_mu <- max_lambda_mu + 0.5 * max_lambda_mu
-        warning("Maximum value for lambda mu was not sufficient.")
-      } else {
-        max_lambda_mu <- (1 + lambda_optim_step) * lambda_mu
-      }
+      lambda_mu_interval <- max(c(lambda_mu * lambda_optim_step), 0.1)
+
       
-      min_lambda_mu <- (1 - lambda_optim_step) * lambda_mu
+      
+      max_lambda_mu <- lambda_mu + lambda_mu_interval
+      min_lambda_mu <- lambda_mu - lambda_mu_interval
       
       # Update beta and mu with optimal lambda for mu ----
       tZW_mu <- tZ %*% W_mu
@@ -205,17 +215,13 @@ outer_iteration <-
       
       # Optimize penalization parameter lambda for sigma by minimizing GAIC/GCV criterion ----
       lambda_sigma <- FindLambda(criterion = lambda_criterion, parameter = "sigma", 
-                                 lower = min_lambda_mu, upper = max_lambda_sigma, 
-                                 GAIC_kappa = 2)
+                                 min_lambda = min_lambda_sigma, max_lambda = max_lambda_sigma,
+                                 lambda_optim_step,
+                                 GAIC_kappa = 2, trace)
       
-      if((max_lambda_sigma - lambda_sigma) < 1e-12){ 
-        max_lamba_sigma <- max_lamba_sigma + 0.5 * max_lamba_sigma 
-        warning("Maximum value for lambda sigma was not sufficient.")
-      } else {
-        max_lambda_sigma <- lambda_sigma + lambda_optim_step * lambda_sigma
-      }
-      
-      min_lambda_sigma <- lambda_sigma - lambda_optim_step * lambda_sigma
+      lambda_sigma_interval <- lambda_sigma * lambda_optim_step
+      max_lambda_sigma <- lambda_sigma + lambda_sigma_interval
+      min_lambda_sigma <- lambda_sigma - lambda_sigma_interval
       
       # Update gamma and sigma with optimal lambda ----
       tZW_sigma <- tZ %*% W_sigma
@@ -265,6 +271,8 @@ outer_iteration <-
         cat("\n")
       }
       
+      if (outer_i < 5)
+      lambda_optim_step <- lambda_optim_step / 2
       outer_i <- outer_i + 1
     }
     
@@ -336,7 +344,7 @@ InnerMu <-
       }
 
       if(trace) {
-        cat(" It. ", i, ": Global deviance = ", formatted_gd, " | Deviance change: ", formatted_chg, "\n", sep = "")
+        cat(" It. ", i, ": Global deviance: ", formatted_gd, " | Deviance change: ", formatted_chg, "\n", sep = "")
       }
       
       if (all.equal(global_deviance_new, global_deviance_old, tol = mu_tol) == TRUE) {
@@ -377,7 +385,8 @@ InnerMu <-
 # Defining function for finding penalization parameter lambda my minimizing GAIC or GCV criterion: ----
 FindLambda <- 
   function(
-    criterion = "GAIC", parameter, lower = 0, upper, GAIC_kappa = 2
+    criterion = "GAIC", parameter, min_lambda = 0, max_lambda, lambda_optim_step, 
+    GAIC_kappa = 2, trace
     ) {
     
     if(trace){
@@ -396,18 +405,43 @@ FindLambda <-
       W <- W_sigma
       e <- z_sigma
     }
+    # To speed up optimization calculate fix terms
+    tZW <- tZ %*% W
+    tZWZ <- tZW %*% Z
+    sqrt_w <- sqrt(w)
+    sqrt_w_e <- sqrt_w * e
+    n2 <- n^2
     
+    min_lambda <- max(c(0, min_lambda)) # may not be smaller than zero!
+    
+    if(trace) {
+      cat(" Looking for minimum in the interval [", sprintf("%.2f", min_lambda), ", ", sprintf("%.2f", max_lambda), "]...\n", sep = "")
+    }
     target <- getTarget(criterion)
     environment(target) <- environment() 
-
-    optimization_result <- 
-      optimize(target, interval = c(lower, upper)) # @ Which algorithm does it use? Brent?
     
-    lambda <- optimization_result$minimum
+    while(TRUE){ 
+      optimization_result <- #optim(par = lambda_old, fn = target, method = "BFGS")
+        optimize(target, interval = c(min_lambda, max_lambda)) # @ Which algorithm does it use? Brent?
+      
+      lambda <- optimization_result$minimum
+      
+      if((1 - lambda/max_lambda) < 1e-4) { # lambda reaches upper bound: extend upper bound
+        max_lambda <- max_lambda * 10
+        if (trace) {
+          cat(" Maximum value for the lambda of ", parameter, " was not sufficient.\n", 
+          "The upper bound was automatically adjusted to ", sprintf("%.2f", max_lambda), ".\n", sep = "")
+        }
+        next
+      }
+      break
+    }
+    
+    
     value <- optimization_result$objective
     
     if(trace) {
-      cat(" Optimal lambda:", sprintf("%.2f", lambda), "|", 
+      cat(" => Optimal lambda:", sprintf("%.2f", lambda), "|", 
                 criterion, "=", sprintf("%.2f", value),  "\n")
     }
     return(lambda)
@@ -464,15 +498,13 @@ InnerSigma <-
         formatted_chg <- sprintf("%.2f", global_deviance_chg) 
       }
       
-      
-      
       if (all.equal(global_deviance_new, global_deviance_old, tol = mu_tol) == TRUE) {
         if(trace) {
-          cat(" It. ", i, ": Global deviance = ", formatted_gd, " | Deviance change: ", formatted_chg, "\n Sigma converged!\n", sep = "")
+          cat(" It. ", i, ": Global deviance: ", formatted_gd, " | Deviance change: ", formatted_chg, "\n Sigma converged!\n", sep = "")
         }
         break
       } else if(trace) {
-        cat(" It. ", i, ": Global deviance = ", formatted_gd, " | Deviance change: ", formatted_chg, "\n", sep = "")
+        cat(" It. ", i, ": Global deviance: ", formatted_gd, " | Deviance change: ", formatted_chg, "\n", sep = "")
       }
       
       if(i == maxit_inner_sigma) {
@@ -647,4 +679,16 @@ InitializeOptim <-
 #lines(z, mu - 1.96*sigma, lty = "dotted", col = "red")
 #
 #gamlss_model$G.deviance
+
+
+
+
+# Also compare sigma with real function: ----
+#mysigmadf <- GenerateData(x = z, param_list = attributes(data)$DGP_parameters, dgp_sd_only = TRUE)
+#
+#
+#
+#plot(z, P_estimation$fitted$scale)
+#lines(mysigmadf$x, mysigmadf$y, col = "green" )
+
 

@@ -13,8 +13,35 @@
 #' @examples
 
 
-GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 25, param_list = NULL) {
+GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, 
+                         min = 0, max = 25, param_list = NULL,
+                         ordered = FALSE, dgp_sd_only = FALSE) {
+
+    # Note: You can either give out random x and y 
+  # or you can pass a x-vector and generate random data 
+  # or the corresponding function values from the DGP
+
+  # Validate input
+  if(is.null(x)){ 
+    if(is.null(n)) {
+      stop("Arguments \"n\" or \"x\" are missing, with no default.") # case: neither n nor x provided
+    } else {
+      if(randomness) {
+        x <- runif(n, min, max) # case: only n provided + randomness => random generation of x from the uniform
+      } else {
+        x <- seq(min, max, length.out = n) # case: only n provided + no randomness => even sequence of x created 
+      }
+    }
+  }  else { # if only x provided and n not, then the x-vector is taken as it is
+    if(!is.null(n)){
+      warning("n is ignored, when a vector for x is provided.") # both n and x provided => x is taken and n ignored
+      n <- length(x)
+    }
+  }
+
+
   
+  # Generate Parameters (if not provided)
   if(is.null(param_list)) {
     param_list <- GenerateParameter()
   }
@@ -22,50 +49,35 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, min = 0, max = 2
   list2env(param_list, environment())
   
   rand <- function(n, sd) {
-    
-      if(!randomness) {
-        
-        return(0)
-        
-      } else if (randomness) {
-        
-        rand <- rnorm(n = n, sd = sd)
-        return(rand)
-        
-      }
-    
-  }
-  
-  if(is.null(x)){
-    if(is.null(n)) {
-      stop("Argument \"n\" is missing, with no default")
-    }
-    if(randomness){
-      x <- seq(min, max, length.out = n)
-    } else{
-      stop("Please provide x-vector.")
-    } 
-  } else {
-      if(randomness){
-        x <- x
-        n <- length(x)
-    } else {
-        x <- seq(min(x), max(x), by = 0.001)
-        n <- length(x)
+    if(!randomness) {
+      return(0)
+    } else if (randomness) {
+      rand <- rnorm(n = n, sd = sd)
+      return(rand)
     }
   }
   
-  y <-
-    a * x * sin(b * x) + c * x + d + 
-    rand(n, sd = (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2)
+  # Definie DGP
+  if(!dgp_sd_only){
+    y <-
+      a * x * sin(b * x) + c * x + d + 
+      rand(n, sd = (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2) 
+  } else(
+    # In case you want to generate sd of error term function 
+    # (for comparison with estimated sigma or to calculate tolerance interval)
+    y <- (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2
+  )
   
-  # dataaframe
+  # Dataframe generation
   data <- data.frame(x = x, y = y)
-  data <- data[sample(nrow(data), size = n, replace = F),]
-  data <- data[order(data$x), ]
-  rownames(data) <- seq_along(data$x)
   
-  attr(data, "parameters") <- param_list
+  # Order data
+  if(ordered) {
+    data <- data[order(data$x), ]
+    rownames(data) <- 1:n
+  }
+
+  attr(data, "DGP_parameters") <- param_list
   
   return(data)
 }
@@ -83,8 +95,8 @@ GenerateParameter <- function(){
       b = runif(1, min = -0.5, max = 0.5),
       c = runif(1, min = -1, max = 1),
       d = runif(1, min = -5, max = 5),
-      e = runif(1, min = 0, max = 2),
-      f = runif(1, min = 0, max = 1),
+      e = runif(1, min = 0, max = 3),
+      f = runif(1, min = 0, max = 0.2), # hab ich angepasst, da sonst die sigmas zu wellig sind
       g = runif(1, min = 5, max = 20), # hab ich angepasst für etwas mehr Grundstreuung in den Daten
       h = runif(1, min = 0.01, max = 0.05),
       i = runif(1, min = 0, max = 30)

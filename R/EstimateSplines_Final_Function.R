@@ -9,10 +9,10 @@ EstimateSplines <-
     init_method = "lmls", 
     estimation_result = NULL,
     outer_tol = 1e-5, mu_tol = 1e-5, sigma_tol = 1e-5, 
-    maxit_outer = 20, maxit_inner_mu = 20, maxit_inner_sigma = 100,
+    maxit_outer = 40, maxit_inner_mu = 80, maxit_inner_sigma = 100,
     lambda_criterion = "GAIC",
-    max_lambda_mu = 100, max_lambda_sigma = 1e5, 
-    lambda_optim_step = 0.2,
+    max_lambda_mu = 20, max_lambda_sigma = 1e8, 
+    lambda_optim_step = 2,
     trace = TRUE
   ) {
     
@@ -43,6 +43,10 @@ EstimateSplines <-
     else {
       stop("\"spline_type\" type must be one of \"P\" or \"B\" which stands for \"P-Spline\" or \"B-Spline\" respectively.")
     }
+    
+    # Define methods
+    
+
     
     return(estimation)
   }
