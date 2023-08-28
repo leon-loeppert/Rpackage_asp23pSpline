@@ -74,9 +74,6 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
     plot_input_data <- data.frame(x = z, f = f)
     plot_input_data$B_f_hat <- B_f_hat 
     
-    basis_info <- attributes(B_estimation$basis_matrix)
-    l <- basis_info$degree
-    m <- basis_info$knots 
   }
   if(show_P) {
     P_f_hat <- P_estimation$fitted$location
@@ -84,10 +81,6 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
     f <- P_estimation$data$y
     plot_input_data <- data.frame(x = z, f = f)
     plot_input_data$P_f_hat <- P_f_hat 
-    
-    basis_info <- attributes(P_estimation$basis_matrix)
-    l <- basis_info$degree
-    m <- basis_info$knots 
     
     lambda_mu <- P_estimation$penalization_parameters$location
     lambda_sigma <- P_estimation$penalization_parameters$scale
@@ -105,7 +98,7 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
   
   
   # Conditional title and color
-  spline_type <- c("B-Spline", "P-Spline", "Data generating process")
+  spline_type <- c("B-Spline", "P-Spline", "DGP")
   color <- c("dodgerblue2", "red", "black")
   # Plot with CI
   if(CI == TRUE){
@@ -117,8 +110,8 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       B_df <- B_estimation$df$fit
       B_t <- qt(prob, B_df)
       B_sigma <- B_estimation$fitted$scale
-      plot_input_data$B_CI_lower <- B_f_hat - B_t * B_sigma # @ correct?
-      plot_input_data$B_CI_upper <- B_f_hat + B_t * B_sigma # @ correct?
+      plot_input_data$B_CI_lower <- B_f_hat - B_t * B_sigma 
+      plot_input_data$B_CI_upper <- B_f_hat + B_t * B_sigma 
 
     }
     
@@ -127,21 +120,22 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       P_df <- P_estimation$effective_df$fit    
       P_t <- qt(prob, P_df) 
       P_sigma <- P_estimation$fitted$scale
-      plot_input_data$P_CI_lower <- P_f_hat - P_t * P_sigma # @ correct?
-      plot_input_data$P_CI_upper <- P_f_hat + P_t * P_sigma # @ correct?
+      plot_input_data$P_CI_lower <- P_f_hat - P_t * P_sigma 
+      plot_input_data$P_CI_upper <- P_f_hat + P_t * P_sigma 
     
     }
     CI_alpha <- 0.1
   }
   
-  CI_label <- c(rep(paste0(level*100, "% confidence interval"), 2), 
-                paste0(level*100, "% tolerance interval"))
+  CI_label <- c(rep(paste0(level*100, "% CI"), 2), 
+                paste0(level*100, "% TI"))
   
   # Include DGP function values
   if(show_DGP) {
     if(is.null(data)) {
       stop("When plotting DGP you must specifiy \"data\" argument with an object from GenerateData() function.")
     }
+
     DGP_fn_mu <- function(x, a, b, c, d) {a * x * sin(b * x) + c * x + d}
     DGP_params_mu <- attributes(data)$DGP_parameters[1:4]
     
@@ -189,7 +183,7 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       geom_function(fun = DGP_fn_mu,
                     args = DGP_params_mu,
                     linewidth = 1.2,
-                    aes(color  = "Data generating process")) +
+                    aes(color  = "DGP")) +
       ggtitle("Data generating process")
     
     if(CI == TRUE) {
@@ -286,7 +280,42 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       ggtitle("Data and underlying generating process")
   }
   
+  if(legend == TRUE & (show_P | show_B)) {
+    
+    basis_info <-
+      try(B_estimation$basis_matrix)
+    basis_info <-
+      try(P_estimation$basis_matrix)
+    
+    m <- basis_info$knots
+    l <- basis_info$degree
+    d <- basis_info$number_basis_functions
+    spline_s <- ifelse(show_B & show_P, "Splines use", "Spline uses")
+    
+      caption_text <- 
+        substitute(
+          "Note:" ~spline_s ~m~ "knots and degree" ~l~ "resulting in" ~d~ "basis functions.")
+      if(show_P) {
+        lambda_mu_formatted <- sprintf("%.2f", lambda_mu)
+        lambda_sigma_formatted <- sprintf("%.2f", lambda_sigma)
+        caption_text <-
+          substitute(
+            caption_text~ "For penalization optimal" 
+            ~lambda[mu]~ "=" ~lambda_mu_formatted~
+            "and" ~lambda[sigma]~ "=" ~lambda_sigma_formatted~ "are taken.")
+      }
+
+    plt <-
+      plt + 
+      labs(caption = caption_text) +
+      theme(plot.caption = element_text(hjust = 0,
+                                        size = 8)
+      )
+      
+  }
+  
   return(plt)
 }
+
 
 

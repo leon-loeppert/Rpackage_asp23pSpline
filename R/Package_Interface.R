@@ -21,7 +21,7 @@ source("./R/EstimateSplines_Final_Function.R")
 source("./R/Plot_Functions.R")
 
 # Data simulation: ----
-data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 40, ordered = TRUE)
+data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 25, ordered = TRUE)
 z <- data$x 
 y <- data$y
 

@@ -659,10 +659,9 @@ InitializeOptim <-
 
 
 # Compare results with GAMLSS package: ----
-
 #mu <- P_estimation$fitted$location
 #sigma <- P_estimation$fitted$scale
-#
+
 #library(gamlss)
 #
 #gamlss_model <- gamlss(formula = y ~ pb(z) -1, sigma.formula = y ~ pb(z) - 1)
