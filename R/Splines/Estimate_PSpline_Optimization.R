@@ -14,7 +14,7 @@ EstimatePSpline <-
     trace = TRUE
     ) {
     start_time <- Sys.time()
-    
+
     # Initialize parameters based on different methods ----
     init_results <- 
       InitializeOptim(Z, y, init_method, trace = trace, estimation_result = estimation_result)
@@ -151,7 +151,7 @@ outer_iteration <-
     trace
     ){
     outer_i <- 1
-    
+
     inner_mu_iterations_sum <- 0
     inner_sigma_iterations_sum <- 0
     
@@ -548,10 +548,13 @@ InitializeOptim <-
   function(
     Z, y, init_method = "lmls", trace = trace, estimation_result = NULL
     ) {
-    
+
     # Initialize lambdas 
     lambda_mu <- 0
     lambda_sigma <- 0
+    
+    n <- nrow(Z)
+    d <- attributes(Z)$number_basis_functions
     
     # For avoiding unnecessary double calculations
     tZ <- t(Z)
@@ -562,12 +565,6 @@ InitializeOptim <-
       
       mu <- B_estimation$fitted$location
       sigma <- B_estimation$fitted$scale
-      
-      # In case number of knots were to large and basis matrix was recalculated:
-      Z <- B_estimation$basis_matrix$Z
-      tZ <- t(Z) 
-
-      rm(B_estimation)
       
     } else if(init_method == "ols") {
       # Initialize with OLS:

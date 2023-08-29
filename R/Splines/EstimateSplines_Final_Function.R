@@ -35,11 +35,15 @@ EstimateSplines <-
     
     # Creation of basis matrix: ----
     if(init_method == "estimation_result") {
+      if(is.null(estimation_result)) {
+        stop("When \"estimation_result\" is choosen as initialization method, 
+        an estimation_result has to be provided.")
+      }
       Z <- estimation_result$basis_matrix$Z
     } else {
       Z <- CreateBasis(z, a, b, m, l)
     }
-    
+
     # Calculation of B-Spline: ----
     if(spline_type == "B") {
       estimation <-
