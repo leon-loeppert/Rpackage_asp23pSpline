@@ -11,6 +11,7 @@
 \usepackage{amsfonts}
 \usepackage{titletoc}
 \usepackage{graphicx}
+\usepackage{multirow}
 \usepackage[table]{xcolor}
 %\usepackage{hyperref}
 \usepackage[style=index]{glossaries}
@@ -78,24 +79,20 @@ Secondly, the basis functions are constructed. This is done with the recursive f
 
 \begin{equation}
 \label{eq_recursive_formula}
-    B^{'}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}},
+    B^{'}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(z),
 \end{equation}
 !!explain equation!!
-m - total number of knots
-d - number of basis functions
-m - number of knots
-l - degree of basis functions
-$l$ is the degree of the basis function, 
-$j = 1,...,d$ and $d=m+l-1$
+The formula calculates the basis functions of degree $l$ and the count of the number of basis function $j = 1,...,d$ where
+$m$ is the total number of knots and $\kappa_i$ describes a knot in the knot vector. 
 
 To calculate the basis function of degree 0, the following indicator formula is used.
 \begin{equation}
 \label{eq_indicator_function}
-    B^{0}_{1}(z)= \mathbbm{1}{_{[\kappa_{1},\kappa_{2})} (z) },
+    B^{0}_{1}(z)= \mathbbm{1}{_{[\kappa_{1},\kappa_{2})} (z) }
 \end{equation}
 
 
-Based on equation ~\ref{eq_recursive_formula} and ~\ref{eq_indicator_function} the Z matrix is derived with the dimensions $n\times d$. Where $n$ is the number of observations and $d$ is the number of basis functions. 
+Based on equation (\ref{eq_recursive_formula}) and (\ref{eq_indicator_function}) the Z matrix is derived with the dimensions $n\times d$. Where $n$ is the number of observations and $d$ is the number of basis functions. 
 
 \begin{equation}
 Z=\left( \begin{array}{rrr}
@@ -249,6 +246,17 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 \end{equation}
 
 \newpage
+\section{Implementation}
+
+The \textit{CreateBasis()} function takes several parameters: z (data values), a (start of the interval), b (end of the interval), m (number of knots), l (degree of basis functions) and knots\_vec (the vector of the knots).
+This function calculates a basis matrix for a given set of data values using basis functions. Basis functions are often used in techniques like splines for approximating curves or surfaces.The basis matrix is constructed based on the calculated knot positions and other parameters using a series of calculations.
+The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
+
+The \textit{CreateWeightedBasis()} function takes the Z matrix (a basis matrix created using \textit{CreateBasis()}) and a boolean parameter, if the looked at scenario is the penalized one or not.
+This function calculates a weighted basis matrix by element-wise multiplication of the Z matrix with a diagonal matrix created from the weights.
+Attributes of the weighted matrix are copied from the original Z matrix, and a new attribute "transformations" is added to indicate if the matrix is weighted and possibly penalized. The function returns the weighted basis matrix.
+
+\newpage
 \section{Simulation Study}
 
 Performing a simulation study when programming a package can be highly benefical for several reasons. Firstly, we want to verify the correctness of our algorithm and implementation. By looking at estimated outcomes in comparison to the expected we can ensure our package functions as intended. Furthermore, we can uncover unexpected behaviour and handle them. We can also evaluate the performance of our functions and test different scenarios with different parameters as well as edge cases. 
@@ -284,6 +292,33 @@ We look at the quality of performance using the following measurements:
     \end{tabular}
     \label{tab:my_label}
 \end{table}
+
+To evaluate the performance we 
+
+\subsection{Results}
+
+
+\begin{tabular}{| *{10}{c|} } 
+    \hline
+    \multirow{2}{*}{functions} & \multicolumn{3}{c|}{Bias} & \multicolumn{3}{c|}{ESD} & \multicolumn{3}{c|}{MSE} \\
+    
+     & \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500 & 
+    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500 & 
+    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500\\ 
+    \hline
+    1 & &  & &&&&&&\\ 
+    2 &  &  & &&&&&&\\ 
+    3 &  &  & &&&&&&\\
+    4 &  &  & &&&&&&\\
+    5 & cell8 & cell9 & &&&&&&\\
+    6 & cell8 & cell9 & &&&&&&\\
+    7 & cell8 & cell9 & &&&&&&\\
+    8 & cell8 & cell9 & &&&&&&\\
+    9 & cell8 & cell9 & &&&&&&\\
+    10& cell8 & cell9 & &&&&&&\\
+    \hline
+\end{tabular}
+
 
 \newpage
 
