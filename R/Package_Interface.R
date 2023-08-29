@@ -117,6 +117,6 @@ PlotSplines(B_estimation = B_estimation,
             P_estimation = P_estimation, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = TRUE, show_P = TRUE, # @ adjust as you wish :)
-            show_DGP = TRUE, data = data,
-            show_data = TRUE) # @ You can now plot real data generating function
+            show_DGP = TRUE, data = data, # @ You can now plot real data generating function; only works with data generated with GenerateData() function
+            show_data = TRUE) 
 

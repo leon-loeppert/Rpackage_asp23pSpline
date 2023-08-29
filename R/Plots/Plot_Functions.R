@@ -137,24 +137,28 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
     if(is.null(data)) {
       stop("When plotting DGP you must specifiy \"data\" argument with an object from GenerateData() function.")
     }
-
-    DGP_fn_mu <- function(x, a, b, c, d) {a * x * sin(b * x) + c * x + d}
-    DGP_params_mu <- attributes(data)$DGP_parameters[1:4]
-    
-    if(CI == TRUE) {
-      DGP_params_sigma <- attributes(data)$DGP_parameters[5:10]
-      DGP_fn_sigma <- function(x, e, f, g, h, i) {(e * sin(f * x))^2 + g + h * (x-i)^2}
-      list2env(DGP_params_mu, envir = environment())
-      list2env(DGP_params_sigma, envir = environment())
+    if(!("DGP_parameters" %in% names(attributes(data)))) {
+      warning("Input data must be from GenerateData() function. DGP is unknown and thus can not be shown.")
+      show_DGP <- FALSE
+    } else {
+      DGP_fn_mu <- function(x, a, b, c, d) {a * x * sin(b * x) + c * x + d}
+      DGP_params_mu <- attributes(data)$DGP_parameters[1:4]
       
-      DGP_x <- seq(min(z), max(z), by = 0.01)
-      DGP_mu <- DGP_fn_mu(DGP_x, a, b, c, d)
-      DGP_sigma <- DGP_fn_sigma(DGP_x, e, f, g, h, i)
-      crit_val <- qnorm(prob)
-      DGP_TI_upper <- DGP_mu + crit_val * DGP_sigma
-      DGP_TI_lower <- DGP_mu - crit_val * DGP_sigma
+      if(CI == TRUE) {
+        DGP_params_sigma <- attributes(data)$DGP_parameters[5:10]
+        DGP_fn_sigma <- function(x, e, f, g, h, i) {(e * sin(f * x))^2 + g + h * (x-i)^2}
+        list2env(DGP_params_mu, envir = environment())
+        list2env(DGP_params_sigma, envir = environment())
+        
+        DGP_x <- seq(min(z), max(z), by = 0.01)
+        DGP_mu <- DGP_fn_mu(DGP_x, a, b, c, d)
+        DGP_sigma <- DGP_fn_sigma(DGP_x, e, f, g, h, i)
+        crit_val <- qnorm(prob)
+        DGP_TI_upper <- DGP_mu + crit_val * DGP_sigma
+        DGP_TI_lower <- DGP_mu - crit_val * DGP_sigma
+      }
+      
     }
-    
   }
   
   # Plot basis
