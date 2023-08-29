@@ -19,12 +19,12 @@ EstimatePSpline <-
     init_results <- 
       InitializeOptim(Z, y, init_method, trace = trace, estimation_result = estimation_result)
     list2env(init_results, env = environment()) 
-    
     environment(outer_iteration) <- environment()
     
     outer_results <-
       outer_iteration(
         Z, y,
+        init_method,
         outer_tol, mu_tol, sigma_tol, 
         maxit_outer, maxit_inner_mu, maxit_inner_sigma,
         lambda_criterion,
@@ -53,7 +53,7 @@ EstimatePSpline <-
     w <- 1/c(sigma)^2
     W <- diag(w)
     tZW <- tZ %*% W
-    S_mu <- Z %*% inverse(tZW %*% Z + lambda_mu * K) %*% tZW
+    S_mu <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
     trS_mu <- sum(diag(S_mu))
     
       # AIC and SBC
@@ -143,6 +143,7 @@ EstimatePSpline <-
 outer_iteration <-
   function(
     Z, y,
+    init_method,
     outer_tol, mu_tol, sigma_tol, 
     maxit_outer, maxit_inner_mu, maxit_inner_sigma,
     lambda_criterion,
@@ -156,11 +157,10 @@ outer_iteration <-
     
     min_lambda_mu <- 0
     min_lambda_sigma <- 0
-    if(lambda_optim_step < 0.1) {
-      stop("\"lambda_optim_step\" must larger than 0.1.")
-    }
+    
     while(TRUE) {
       if(trace) {
+        cat("\n")
         cat("==============================================================\n")
         cat("          Starting outer optimization - Iteration", outer_i, "\n")
         cat("==============================================================\n")
@@ -172,6 +172,14 @@ outer_iteration <-
       
       if(trace) {
         cat("\n")
+        if(outer_i == 1) {
+          attrZ <- attributes(Z)
+          d <- attrZ$number_basis_functions
+          m <- attrZ$knots
+          l <- attrZ$degree
+          cat(" Optimization algorithm initialized with", init_method, "results using",
+              d, "basis functions of degree", l, "based on", m, "knots.\n")
+        }
         cat(" Starting global deviance =", sprintf("%.2f", global_deviance_outer_old), "\n") 
       }
       
@@ -198,7 +206,7 @@ outer_iteration <-
       
       # Update beta and mu with optimal lambda for mu ----
       tZW_mu <- tZ %*% W_mu
-      beta <- inverse(tZW_mu  %*% Z + (lambda_mu * K)) %*% tZW_mu %*% z_mu
+      beta <- solve(tZW_mu  %*% Z + (lambda_mu * K)) %*% tZW_mu %*% z_mu
       mu <- Z %*% beta
       global_deviance_penal_mu <- -2 * LogLikelihood(y, mu, sigma)
       if(trace) {
@@ -225,7 +233,7 @@ outer_iteration <-
       
       # Update gamma and sigma with optimal lambda ----
       tZW_sigma <- tZ %*% W_sigma
-      gamma <- inverse(tZW_sigma %*% Z + (lambda_sigma * K)) %*% tZW_sigma %*% z_sigma
+      gamma <- solve(tZW_sigma %*% Z + (lambda_sigma * K)) %*% tZW_sigma %*% z_sigma
       sigma <- exp(Z %*% gamma)
       
       global_deviance_penal_sigma <- -2 * LogLikelihood(y, mu, sigma)
@@ -299,7 +307,7 @@ InnerMu <-
   function(
     mu, sigma, lambda_mu, maxit_inner_mu
     ) {
-    
+
     if(trace) {
       cat("\n")
       cat("---------------------------------------------------------------------------\n")
@@ -328,7 +336,7 @@ InnerMu <-
       
       # Update beta via PWLS Estimation
       tZW_mu <- tZ %*% W_mu
-      beta <- inverse(tZW_mu %*% Z + lambda_mu * K) %*% tZW_mu %*% z_mu
+      beta <- solve(tZW_mu %*% Z + lambda_mu * K) %*% tZW_mu %*% z_mu
       
       # Recalculate mu
       mu <- phi * (Z %*% beta) + (1 - phi) * mu
@@ -483,7 +491,7 @@ InnerSigma <-
       
       # Update gamma via PWLS Estimation
       tZW_sigma <- tZ %*% W_sigma
-      gamma <- inverse(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma %*% z_sigma
+      gamma <- solve(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma %*% z_sigma
       
       # Recalculate sigma
       sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
@@ -540,33 +548,30 @@ InitializeOptim <-
   function(
     Z, y, init_method = "lmls", trace = trace, estimation_result = NULL
     ) {
-    if(trace) {
-      cat("Initializing P-Spline model with", init_method, "results... \n\n")
-    }
-    
     
     # Initialize lambdas 
     lambda_mu <- 0
     lambda_sigma <- 0
     
-    # Calculating penalty matrix and other constant input values
-    attrZ <- attributes(Z)
-    d <- attrZ$number_basis_functions
-    n <- attrZ$n
-    K <- PenaltyMatrix(d, 2)
+    # For avoiding unnecessary double calculations
     tZ <- t(Z)
     
     if(init_method == "lmls") {
-      # Initialization with estimation of parameters in unpenalized estimation (B-Spline):
+      # Initialization with parameters from unpenalized lmls estimation (B-Spline):
       B_estimation <- EstimateBSpline(Z, y)
       
       mu <- B_estimation$fitted$location
       sigma <- B_estimation$fitted$scale
+      
+      # In case number of knots were to large and basis matrix was recalculated:
+      Z <- B_estimation$basis_matrix$Z
+      tZ <- t(Z) 
+
       rm(B_estimation)
       
     } else if(init_method == "ols") {
       # Initialize with OLS:
-      beta <- inverse(crossprod(Z)) %*% tZ %*% y
+      beta <- solve(crossprod(Z)) %*% tZ %*% y
       residual <- y - Z %*% beta
       
       mu <- Z %*% beta
@@ -579,18 +584,28 @@ InitializeOptim <-
     } else if(init_method == "estimation_result") {
       mu <- estimation_result$fitted$location
       sigma <- estimation_result$fitted$scale
-    } else {
-      stop("\"init_method\" must be one of \"lmls\", \"ols\",  
-           \"sample_statistics\" or \"estimation_result\"..")
     }
+    
+    # Calculating penalty matrix and other constant input values
+    attrZ <- attributes(Z)
+    m <- attrZ$knots
+    d <- attrZ$number_basis_functions
+    n <- attrZ$n
+    K <- PenaltyMatrix(d, 2)
+    
+    # Composing initialization output
     params <- 
-      list(lambda_mu = lambda_mu,
-           lambda_sigma = lambda_sigma,
-           sigma = sigma,
-           mu = mu,
-           K = K,
-           tZ = tZ,
-           n = n)
+      list(
+        Z = Z,
+        d = d,
+        m = m,
+        lambda_mu = lambda_mu,
+        lambda_sigma = lambda_sigma,
+        sigma = sigma,
+        mu = mu,
+        K = K,
+        tZ = tZ,
+        n = n)
     
     return(params)
   }

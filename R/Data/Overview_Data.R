@@ -1,4 +1,4 @@
-source("./R/Generate_Data.R")
+source("./R/Data/Generate_Data.R")
 
 
 #----------------------

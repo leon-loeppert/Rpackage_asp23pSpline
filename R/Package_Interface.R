@@ -6,30 +6,29 @@
 ##########################################################
 
 
-#################
-# Initialization
-#################
+###################
+# Source functions
+###################
 
-## Source functions: ----
-source("./R/Helper_Functions.R")
-source("./R/Generate_Data.R")
-source("./R/Create_Basis_Functions.R")
-source("./R/Estimate_BSpline.R")
-source("./R//Helper_Functions_pOptimization.R")
-source("./R/Estimate_PSpline_Optimization.R")
-source("./R/EstimateSplines_Final_Function.R")
-source("./R/Plot_Functions.R")
+source("./R/Helper/Helper_Functions.R")
+source("./R/Data/Generate_Data.R")
+source("./R/BasisFunctions/Create_Basis_Functions.R")
+source("./R/Splines/Estimate_BSpline.R")
+source("./R/Helper/Helper_Functions_pOptimization.R")
+source("./R/Splines/Estimate_PSpline_Optimization.R")
+source("./R/Splines/EstimateSplines_Final_Function.R")
+source("./R/Plots/Plot_Functions.R")
+source("./R/Splines/Class_SplineEstimation.R")
+
+
+#######
+# Data 
+#######
 
 # Data simulation: ----
-data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 25, ordered = TRUE)
+data <- GenerateData(n = 2000, randomness = TRUE, min = 0, max = 25, ordered = TRUE)
 z <- data$x 
 y <- data$y
-
-# Set parameters: ----
-a <- min(z) # left border; recommended to set min(z)
-b <- max(z) # right border; recommended to set max(z)
-m <- 40 # number of knots 
-l <- 3 # degree of the Basis Functions
 
 # Plot data: ----
 PlotSplines(data = data)
@@ -38,6 +37,12 @@ PlotSplines(data = data)
 ##################
 # Basis functions
 ##################
+
+# Set parameters: ----
+a <- min(z) # left border; recommended to set min(z)
+b <- max(z) # right border; recommended to set max(z)
+m <- 40 # number of knots 
+l <- 3 # degree of the Basis Functions
 
 # Creation of basis matrix: ----
 Z <- CreateBasis(z, a, b, m, l)
@@ -51,7 +56,10 @@ PlotBasisCurves(Z, legend = FALSE)
 #############
 
 # Estimation of location, scale and its components: ----
-B_estimation <- EstimateSplines(z, y, spline_type = "B")
+B_estimation <- EstimateSplines(z, y, spline_type = "B", m = m, l = l)
+  # In case number of knots was to large and basis matrix was recalculated with lower m:
+    # Z <- B_estimation$basis_matrix$Z
+    # m <- B_estimation$basis_matrix$knots
 
 # Extraction of beta (basis matrix weights for location): ----
 betas <- B_estimation$weights$location
@@ -80,7 +88,7 @@ B_plot
 P_estimation <-
   EstimateSplines(
     z, y, 
-    m = 40, l = 3,
+    m = m, l = l,
     spline_type = "P", # @ user has to specify these three arguments (mandatory!!)
     init_method = "lmls",
     lambda_criterion = "GAIC",
@@ -101,8 +109,8 @@ P_plot <- PlotSplines(P_estimation = P_estimation,
 P_plot
 
 # Comparison of B- and P-spline: -----
-ggarrange(plot_B, 
-          plot_P, 
+ggarrange(B_plot, 
+          P_plot, 
           ncol = 2, nrow = 1)
 
 PlotSplines(B_estimation = B_estimation,

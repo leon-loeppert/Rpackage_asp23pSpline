@@ -2,17 +2,12 @@
 # Simulation Study
 ###################
 
-# @ Note wenn folgender Error kommt:
-# Error in solve.default(tZW_mu %*% Z + lambda_mu * K) : 
-# system is computationally singular: reciprocal condition number = 1.10516e-18
-# @ Da bin ich gerade dran. Quentin hat schon mail deswegen bekommen
-
-source("./R/Helper_Functions.R")
-source("./R/Generate_Data.R")
-source("./R/Create_Basis_Functions.R")
-source("./R/Estimate_BSpline.R")
-source("./R/Helper_Functions_pOptimization.R")
-source("./R/Estimate_PSpline_Optimization.R")
+source("./R/Helper/Helper_Functions.R")
+source("./R/Data/Generate_Data.R")
+source("./R/BasisFunctions/Create_Basis_Functions.R")
+source("./R/Splines/Estimate_BSpline.R")
+source("./R/Helper/Helper_Functions_pOptimization.R")
+source("./R/Splines/Estimate_PSpline_Optimization.R")
 
 # Simulation study code ----
 RunSimulationStudy <- 
@@ -61,11 +56,6 @@ RunSimulationStudy <-
                     ", i: ", round(param_list$i, 2)))
       message("######################")
       
-      #
-      # @ INSERT HERE: random generation of function parameters list
-      # @ diese übergeben wir dann in allen GenerateData() functions unten
-      #
-      
       
       for(n in n_vec) {
         
@@ -103,10 +93,8 @@ RunSimulationStudy <-
            B_estimation <- 
               try({EstimateSplines(x = z, y = y, spline_type = "B")})
             
-            # Regenerate data on error (workaround)
+            # Regenerate data on numerical computation error (workaround) 
             while(class(B_estimation) == "try-error"){ 
-              # @ Leon: When lmls weiter stress macht, entweder einfach unseren Algorithmus nehmen und eine Option für unpenalized einbauen
-              # @ Leon: oder hier hinkriegen, dass Daten neu generieren richtig funktioniert.
               data <- GenerateData(n = n, param_list = param_list)
               z <- data$x 
               y <- data$y
@@ -116,14 +104,14 @@ RunSimulationStudy <-
               }
              
                 
-            B_f_hat <- B_estimation$fitted$location
+            B_mu_hat <- B_estimation$fitted$location
             
             # Bias
-            bias_B <- bias_B + mean(B_f_hat - y)
+            bias_B <- bias_B + mean(B_mu_hat - y)
             # Empirical Standard Deviation
-            esd_B <- esd_B + sqrt(1/(n-1)*sum((B_f_hat - y))^2)
+            esd_B <- esd_B + sqrt(1/(n-1)*sum((B_mu_hat - y))^2)
             # MSE
-            mse_B <- mse_B + 1/n * sum(B_f_hat - y)^2
+            mse_B <- mse_B + 1/n * sum(B_mu_hat - y)^2
             
           }
           
@@ -141,21 +129,21 @@ RunSimulationStudy <-
             P_estimation <-
               EstimateSplines(
                 z, y, 
-                m = 40, l = 3,
+                m = m, l = l,
                 spline_type = "P", 
                 init_method = init_method,
                 estimation_result = estimation_result,
                 lambda_criterion = "GAIC",
                 trace = FALSE
               )
-            P_f_hat <- P_estimation$fitted$location
+            P_mu_hat <- P_estimation$fitted$location
             
             # Bias
-            bias_P <- bias_P + mean(P_f_hat - y)
+            bias_P <- bias_P + mean(P_mu_hat - y)
             # Empirical Standard Deviation
-            esd_P <- esd_P + sqrt(1/(n-1)*sum((P_f_hat - y))^2)
+            esd_P <- esd_P + sqrt(1/(n-1)*sum((P_mu_hat - y))^2)
             # MSE
-            mse_P <- mse_P + 1/n * sum(P_f_hat - y)^2
+            mse_P <- mse_P + 1/n * sum(P_mu_hat - y)^2
           }
         }
         
@@ -213,9 +201,9 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
   ## Study parameters 
-n_vec <- c(200, 300, 500, 800, 1200)
-simulation_runs <- 30
-n_functions <- 10 # @ NEU: Es werden 4 verschiedene Funktionen generiert
+n_vec <- c(50, 200, 500, 800, 1200) # Vorschlag: c(50, 100, 300, 500, 800, 1000)
+simulation_runs <- 10 # Vorschlag: 30
+n_functions <- 10  # Vorschlag: 10
 study_B <- TRUE
 study_P <- TRUE
 

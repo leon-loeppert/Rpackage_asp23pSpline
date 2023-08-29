@@ -2,45 +2,59 @@
 
   # Performing calculation of weights and fitted values (location/scale) with lmls package
 EstimateBSpline <- function(Z, y) {
-
+  
   regdata <- data.frame(y = y, Z = Z)
   scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
   B_model <- NA
-
+  
   B_model <- 
-    tryCatch({
-      lmls(location = y ~ . -1, scale = scale_formula, data = regdata)
-    }, error = function(e) {
-      reltol <- 0
-      reltol_steps <- 0.005
-      max_reltol <- 0.8
-    
-      while (reltol <= max_reltol) {
-        reltol <- reltol + reltol_steps
+    tryCatch(
+      lmls(location = y ~ . -1, scale = scale_formula, data = regdata), 
+      error = function(e) {
+      # When facing error or warning (no convergence): reduce number of knots by 1
+      z <- attributes(Z)$z
+      a <- attributes(Z)$interval[1]
+      b <- attributes(Z)$interval[2]
+      l <- attributes(Z)$degree
+      m_init <- attributes(Z)$knots
+      m <- m_init
+      while (m > 1) {
+        m <- m - 1
         tryCatch({
-          B_model <- lmls(location = y ~ . - 1, scale = scale_formula, data = regdata, reltol = reltol)
-        }, error = function(e) {}
+          Z <- CreateBasis(z, a, b, m, l)
+          regdata <- data.frame(y = y, Z = Z)
+          scale_formula <- as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
+          B_model <- lmls(location = y ~ . - 1, scale = scale_formula, data = regdata)
+          break # This is reached when no error or warning is returned anymore. Breaking loop and returning "lmls" output.
+        },
+        error = function(e) {
+        },
+        warning = function(w) {
+          B_model <- NULL
+          }
         )
-        if(class(B_model) == "lmls") {break}
       }
-      if(reltol > max_reltol) {
-        stop("lmls package had problems calculating the weights.")
+      if(class(B_model) != "lmls") {
+        stop("Something went wrong while calculating the B-Spline model with the lmls package.")
       }
-      
+      warning("The inital number of knots m = ", m_init, " was too large and led to numerical issues. ",
+              "It was automatically reduced to m = ", m, " knots and the Z-matrix was recalculated. ",
+              "You can access the new Z-matrix in the estimation output.")
+      Z <<- Z
       return(B_model)
       } 
-    ) 
+    )
   
+  # Calculate weighted basis matrix for location and scale:
   weights <- B_model$coefficients
   
   weighted_Z_loc <- CreateWeightedBasis(Z, weights$location, parameter = "location")
   weighted_Z_scale <- CreateWeightedBasis(Z, weights$scale, parameter = "scale")
   
+  # Calculate mu and sigma:
   fit <- B_model$fitted.values
   mu <- fit$location
   sigma <- fit$scale
-  
-  n <- nrow(Z)
 
   # Degrees of freedom
   df <- B_model$df
@@ -50,6 +64,7 @@ EstimateBSpline <- function(Z, y) {
   LLH <- LogLikelihood(y, mu, sigma)
   global_deviance <- -2 * LLH
   AIC <- global_deviance + 2 * df
+  n <- nrow(Z)
   SBC <- global_deviance + log(n)
   
   # Calculate residuals

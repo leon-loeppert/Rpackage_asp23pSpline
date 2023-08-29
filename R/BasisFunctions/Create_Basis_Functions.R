@@ -95,6 +95,7 @@ CreateBasis <- function(z, a = min(z), b = max(z), m, l, first_run = TRUE, last_
     colnames(bmatrix) <- paste0("B", seq(1, d))
     Z <- bmatrix
     
+    attr(Z, "interval") <- c(a, b)
     attr(Z, "degree") <- l
     attr(Z, "knots") <- m
     attr(Z, "knots_vec") <- knots_vec

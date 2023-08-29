@@ -27,7 +27,7 @@ getTarget <- function(criterion) {
     
     target <- function(lambda) {
 
-      S <- Z %*% inverse(tZWZ + (lambda * K)) %*% tZW #  Smoother Matrix
+      S <- Z %*% solve(tZWZ + (lambda * K)) %*% tZW #  Smoother Matrix
       trS <- sum(diag(S)) # effective df
       
       GAIC <- norm(sqrt_w_e - sqrt_w * (S %*% e), type = "F")^2 + GAIC_kappa * trS
@@ -39,7 +39,7 @@ getTarget <- function(criterion) {
     
   target <- function(lambda) {
 
-    S <- Z %*% inverse(tZWZ + (lambda * K)) %*% tZW # Smoother Matrix
+    S <- Z %*% solve(tZWZ + (lambda * K)) %*% tZW # Smoother Matrix
     trS <- sum(diag(S)) # effective df
     
     GCV <- n2 * norm(sqrt_w_e - sqrt_w * (S %*% e), type = "F")^2/(n - trS)^2

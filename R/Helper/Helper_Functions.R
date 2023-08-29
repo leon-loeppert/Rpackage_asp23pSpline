@@ -3,7 +3,6 @@ library(ggplot2)
 library(ggpubr)
 library(ggtext)
 library(lmls)
-library(MASS) # @ mich dann auch löschen, wenn inverse() gelöscht
 
 
 
@@ -75,17 +74,6 @@ PenaltyMatrix <- function(k, order = 2){
   D <- diff(diag(k), diff = order)
   K <- crossprod(D)
   return(K)
-}
-
-# @ Am Ende ggf. wieder löschen.... // Antwort von Quentin abwarten.
-inverse <- function(matrix) {
-  tryCatch(
-    {
-      solve(matrix)
-    }, 
-    error = function(e) {
-      MASS::ginv(matrix)
-    })
 }
 
 

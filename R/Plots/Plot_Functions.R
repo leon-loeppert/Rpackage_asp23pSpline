@@ -68,19 +68,19 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
   }
   
   if(show_B) {
-    B_f_hat <- B_estimation$fitted$location
+    B_mu_hat <- B_estimation$fitted$location
     z <- B_estimation$data$z
     f <- B_estimation$data$y
     plot_input_data <- data.frame(x = z, f = f)
-    plot_input_data$B_f_hat <- B_f_hat 
+    plot_input_data$B_mu_hat <- B_mu_hat 
     
   }
   if(show_P) {
-    P_f_hat <- P_estimation$fitted$location
+    P_mu_hat <- P_estimation$fitted$location
     z <- P_estimation$data$z
     f <- P_estimation$data$y
     plot_input_data <- data.frame(x = z, f = f)
-    plot_input_data$P_f_hat <- P_f_hat 
+    plot_input_data$P_mu_hat <- P_mu_hat 
     
     lambda_mu <- P_estimation$penalization_parameters$location
     lambda_sigma <- P_estimation$penalization_parameters$scale
@@ -109,10 +109,11 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       # Calculating CI borders for B-Spline
       B_df <- B_estimation$df$fit
       B_t <- qt(prob, B_df)
-      B_sigma <- B_estimation$fitted$scale
-      plot_input_data$B_CI_lower <- B_f_hat - B_t * B_sigma 
-      plot_input_data$B_CI_upper <- B_f_hat + B_t * B_sigma 
-
+      B_sigma_hat <- B_estimation$fitted$scale
+      plot_input_data$B_CI_lower <- B_mu_hat - B_t * B_sigma_hat 
+      plot_input_data$B_CI_upper <- B_mu_hat + B_t * B_sigma_hat 
+      
+      basis_info <- B_estimation$basis_matrix
     }
     
     if(show_P == TRUE) {
@@ -120,9 +121,10 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
       P_df <- P_estimation$effective_df$fit    
       P_t <- qt(prob, P_df) 
       P_sigma <- P_estimation$fitted$scale
-      plot_input_data$P_CI_lower <- P_f_hat - P_t * P_sigma 
-      plot_input_data$P_CI_upper <- P_f_hat + P_t * P_sigma 
+      plot_input_data$P_CI_lower <- P_mu_hat - P_t * P_sigma_hat 
+      plot_input_data$P_CI_upper <- P_mu_hat + P_t * P_sigma_hat 
     
+      basis_info <- P_estimation$basis_matrix
     }
     CI_alpha <- 0.1
   }
@@ -158,7 +160,7 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
   # Plot basis
   plt <- ggplot(data = plot_input_data, aes(x = x)) +
     xlab("z") +
-    ylab(expression(hat(f)*"(z)")) +
+    ylab(expression(hat(mu))) +
     scale_color_manual(values = color,
                        breaks = spline_type) + 
     scale_linetype_manual(values = rep("dashed", 3),
@@ -196,14 +198,14 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
   
   if(show_B == TRUE) {
     plt <- plt +
-      geom_line(aes(y = B_f_hat, color = spline_type[1]), linewidth = 1.2) +
+      geom_line(aes(y = B_mu_hat, color = spline_type[1]), linewidth = 1.2) +
       ggtitle("B-Spline") +
       guides(linetype = guide_legend(order = 2),
              color = guide_legend(order = 1)) 
     
     if(CI == TRUE) {
       plt <- plt +
-        geom_ribbon(aes(y = B_f_hat, ymin = B_CI_lower, ymax = B_CI_upper, 
+        geom_ribbon(aes(y = B_mu_hat, ymin = B_CI_lower, ymax = B_CI_upper, 
                         linetype = spline_type[1]), fill = color[1], color = color[1], 
                     alpha = CI_alpha, outline.type = "both")
         }
@@ -212,7 +214,7 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
   
   if(show_P == TRUE) {
     plt <- plt +
-      geom_line(aes(y = P_f_hat, color = spline_type[2]), linewidth = 1.2) +
+      geom_line(aes(y = P_mu_hat, color = spline_type[2]), linewidth = 1.2) +
       ggtitle("P-Spline") +
       guides(linetype = guide_legend(order = 2),
              color = guide_legend(order = 1)) 
@@ -220,7 +222,7 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
     
     if(CI == TRUE) {
       plt <- plt + 
-        geom_ribbon(aes(y = P_f_hat, ymin = P_CI_lower, ymax = P_CI_upper, linetype = spline_type[2]), 
+        geom_ribbon(aes(y = P_mu_hat, ymin = P_CI_lower, ymax = P_CI_upper, linetype = spline_type[2]), 
                     fill = color[2], color = color[2], alpha = CI_alpha, outline.type = "both")
     }
   }
@@ -281,29 +283,23 @@ PlotSplines <- function(B_estimation = NULL, P_estimation = NULL,
   }
   
   if(legend == TRUE & (show_P | show_B)) {
-    
-    basis_info <-
-      try(B_estimation$basis_matrix)
-    basis_info <-
-      try(P_estimation$basis_matrix)
-    
+
     m <- basis_info$knots
     l <- basis_info$degree
     d <- basis_info$number_basis_functions
-    spline_s <- ifelse(show_B & show_P, "Splines use", "Spline uses")
     
-      caption_text <- 
+    caption_text <- 
+      substitute(
+        "Note: The" ~d~ "underlying basis functions are of degree" ~l~ "and based on" ~m~ "knots.")
+    if(show_P) {
+      lambda_mu_formatted <- sprintf("%.2f", lambda_mu)
+      lambda_sigma_formatted <- sprintf("%.2f", lambda_sigma)
+      caption_text <-
         substitute(
-          "Note:" ~spline_s ~m~ "knots and degree" ~l~ "resulting in" ~d~ "basis functions.")
-      if(show_P) {
-        lambda_mu_formatted <- sprintf("%.2f", lambda_mu)
-        lambda_sigma_formatted <- sprintf("%.2f", lambda_sigma)
-        caption_text <-
-          substitute(
-            caption_text~ "For penalization optimal" 
-            ~lambda[mu]~ "=" ~lambda_mu_formatted~
-            "and" ~lambda[sigma]~ "=" ~lambda_sigma_formatted~ "are taken.")
-      }
+          caption_text~ "For penalization optimal" 
+          ~lambda[mu]~ "=" ~lambda_mu_formatted~
+          "and" ~lambda[sigma]~ "=" ~lambda_sigma_formatted~ "are taken.")
+    }
 
     plt <-
       plt + 
