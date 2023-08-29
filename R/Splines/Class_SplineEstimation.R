@@ -26,7 +26,6 @@ summary.SplineEstimation <- function(obj){
   cat("------------------------", obj$type, "----------------------------\n")
   cat("==============================================================\n")
   
-  # @laura add the data from the start
   cat("\n")
   cat("Data\n")
   cat("Inital: \n")
