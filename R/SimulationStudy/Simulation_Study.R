@@ -8,6 +8,7 @@ source("./R/BasisFunctions/Create_Basis_Functions.R")
 source("./R/Splines/Estimate_BSpline.R")
 source("./R/Helper/Helper_Functions_pOptimization.R")
 source("./R/Splines/Estimate_PSpline_Optimization.R")
+source("./R/Splines/EstimateSplines_Final_Function.R")
 
 # Simulation study code ----
 
