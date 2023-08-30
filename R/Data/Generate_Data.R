@@ -1,17 +1,24 @@
 #' Generate Data
 #'
-#' Creates a dataframe dependend on a predefined function.
+#' Creates a dataframe dependend on a predefined function and randomly created parameters.
 #'
-#' @description#
+#' @description
 #' The pre-defined function 
 #' \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}
 #' will be filled with the randomly generated parameters and based on this 
 #' the data will be generated.
 #' 
-#' @param param_list must include parameters a to i
-#' @return data frame
+#' @param n number of how many x values should be created if not randomly
+#' @param randomness boolean if the x values should be randomly created (default = TRUE), if FALSE then n should be given
+#' @param x vector of x values, if they exist they can be entered here (default = NULL) 
+#' @param min number which defines the lower boundary of the interval of the generated x values
+#' @param max number which defines the lower boundary of the interval of the generated x values
+#' @param param_list list which must include the parameters a to i
+#' @param ordered boolean if the returned data should be ordered by the x-values (default = FALSE)
+#' @param dgp_sd_only boolean if the creating data should be based on the predefined function with the standard deviation (FALSE) or just the standard deviation (TRUE) (default = FALSE)
+#' @return data frame of the created data
 #' @examples
-
+#' GenerateDate(min = 0, max = 25, randomness = FALSE, n = 500ä)
 
 GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, 
                          min = 0, max = 25, param_list = NULL,
@@ -85,12 +92,13 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL,
 #' Generate Parameter
 #'
 #' The function returns a list of randomly generated parameters for the
-#' parameters needed for the pre-defined function.
+#' parameters needed in the pre-defined function.
 #'
 #' @description
 #' Parameters will be randomly (in an defined interval) generated for the function
 #' \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}.
-#' @return a list of the randomly generated parameters
+#' 
+#' @return a list of the randomly generated parameters a to i
 #' 
 GenerateParameter <- function(){
   
