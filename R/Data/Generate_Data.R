@@ -2,13 +2,13 @@
 #'
 #' Creates a dataframe dependend on a predefined function.
 #'
-#' @description
-#' expression(y = a*x*sin(b*x)+c*x + d + + rand(n, sd = (e * sin(f * x))^2 + g + (h)*(x-i)^2))
+#' @description#
+#' The pre-defined function 
+#' \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}
+#' will be filled with the randomly generated parameters and based on this 
+#' the data will be generated.
 #' 
 #' @param param_list must include parameters a to i
-#' 
-#' #@ hier irgendwie mit LaTex oder so die Formel zeigen, die unsere Daten generiert.
-#' #@ irgendwie auch erklären, dass wenn param_list nicht spezifizert wird, unsere Funktion a-i selbstständig generiert aus ranges blabla
 #' @return data frame
 #' @examples
 
@@ -82,7 +82,16 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL,
   return(data)
 }
 
-
+#' Generate Parameter
+#'
+#' The function returns a list of randomly generated parameters for the
+#' parameters needed for the pre-defined function.
+#'
+#' @description
+#' Parameters will be randomly (in an defined interval) generated for the function
+#' \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}.
+#' @return a list of the randomly generated parameters
+#' 
 GenerateParameter <- function(){
   
   

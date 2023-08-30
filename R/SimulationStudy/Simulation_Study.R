@@ -10,6 +10,27 @@ source("./R/Helper/Helper_Functions_pOptimization.R")
 source("./R/Splines/Estimate_PSpline_Optimization.R")
 
 # Simulation study code ----
+
+#' RunSimulationStudy
+#'
+#' The function simulates different scenarios to test the installed programme and
+#' verify the correctness of the algorithm and implementation.
+#' By looking at estimated outcomes in comparison to the expected it can be ensured
+#' the package functions as intended. Furthermore, unexpected behaviour can be discovered
+#' and handled.
+#'
+#' @param m number of knot
+#' @param l degree of the estimation
+#' @param d number of basis functions
+#' @param n_vec vector of different number of observations included in the simulation study 
+#' @param simulation_runs number of simulations runs per run with a defined number of observation
+#' @param n_functions number of different functions to randomly simulate
+#' @param study_B boolean if the B-Spline should be looked at with the simulation run
+#' @param study_P boolean if the P-Spline should be looked at with the simulation run
+#' 
+#' @examples
+#' RunSimulationStudy(m = 40,l = 3, d = m + l - 1, n_vec = c(50,200,500,800),
+#'                    simulation_runs = 30, n_functions = 10, study_B = T, study_P = T)
 RunSimulationStudy <- 
   function(m, l, d, n_vec, simulation_runs, n_functions, study_B = TRUE, study_P = TRUE) {
     
@@ -208,7 +229,7 @@ study_B <- TRUE
 study_P <- TRUE
 
 
-  ## Spline parameters 
+## Spline parameters 
 m <- 40
 l <- 3 
 d <- m + l - 1
