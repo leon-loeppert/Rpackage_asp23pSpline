@@ -34,7 +34,7 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 #'                    simulation_runs = 30, n_functions = 10, study_B = T, study_P = T)
 RunSimulationStudy <- 
   function(m, l, d, n_vec, simulation_runs, n_functions, study_B = TRUE, study_P = TRUE) {
-    browser()
+    
     start_time <- Sys.time()
     time_elapsed <- NA
     for(func in 1:n_functions) { 
@@ -78,6 +78,8 @@ RunSimulationStudy <-
                     ", i: ", round(param_list$i, 2)))
       message("######################")
       
+      m_init <- m
+      
       
       for(n in n_vec) {
         
@@ -101,6 +103,7 @@ RunSimulationStudy <-
           mse_P <- 0 
         }
         
+        
         for(sim_run in 1:simulation_runs) {
           
           message(paste("  Simulation run", sim_run, "of", simulation_runs))
@@ -108,12 +111,13 @@ RunSimulationStudy <-
           data <- GenerateData(n = n, param_list = param_list)
           z <- data$x 
           y <- data$y
-        
+          
+          m <- m_init
           
           if(study_B) {
             # Estimate B-Spline mu
            B_estimation <- 
-              try({EstimateSplines(x = z, y = y, spline_type = "B")})
+              try({EstimateSplines(x = z, y = y, m = m, spline_type = "B")})
             
             # Regenerate data on numerical computation error (workaround) 
             while(class(B_estimation) == "try-error"){ 
@@ -121,8 +125,10 @@ RunSimulationStudy <-
               z <- data$x 
               y <- data$y
               
+              m <- m_init
+              
               B_estimation <- 
-                try({EstimateSplines(x = z, y = y, spline_type = "B")})
+                try({EstimateSplines(x = z, y = y, m = m, spline_type = "B")})
               }
              
                 
