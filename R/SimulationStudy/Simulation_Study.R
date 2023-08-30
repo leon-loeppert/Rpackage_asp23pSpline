@@ -34,7 +34,7 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 #'                    simulation_runs = 30, n_functions = 10, study_B = T, study_P = T)
 RunSimulationStudy <- 
   function(m, l, d, n_vec, simulation_runs, n_functions, study_B = TRUE, study_P = TRUE) {
-    
+    browser()
     start_time <- Sys.time()
     time_elapsed <- NA
     for(func in 1:n_functions) { 
@@ -142,6 +142,7 @@ RunSimulationStudy <-
             if(study_B) {
               init_method <- "estimation_result" # Such that it will take the same B-Spline data
               estimation_result <- B_estimation
+              m <- estimation_result$basis_matrix$knots
             } else {
               init_metod <- "lmls"
               estimation_result <- NULL
