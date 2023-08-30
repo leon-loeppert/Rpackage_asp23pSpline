@@ -277,6 +277,7 @@ where the function $r$ describes the rnorm() function in R and  the different va
     \end{tabular}
     \label{tab:parameters_simStudy}
 \end{table}
+With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios. 
 
 We look at the quality of performance using the following measurements:
 
@@ -293,10 +294,20 @@ We look at the quality of performance using the following measurements:
     \label{tab:my_label}
 \end{table}
 
-To evaluate the performance we 
+To evaluate the performance we calculate the measurements for bias, empirical standard deviation and mean squared error for mu $\mu$, while looking at different regarding the number of observations. Furthermore, we want to compare the behavior of B- and P-Spline in forms of the named measurements.  
 
 \subsection{Results}
 
+\textbf{Bias :}\\
+Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration.
+
+\textbf{Empirical standard deviation (ESD) :} \\
+Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the ESD for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the ESD of the splines cross in the end and therefore indicates that the ESD of the B-Spline is closer to zero whereas the ESD of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small ESD is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here.
+
+\textbf{Mean Squared Error (MSE) :} \\
+In the case of MSE the B-Spline starts at a higher level and even increases at the beginning. Both splines approaching zero with increasing amount of observations. 
+
+\newpage
 
 \begin{tabular}{| *{10}{c|} } 
     \hline
