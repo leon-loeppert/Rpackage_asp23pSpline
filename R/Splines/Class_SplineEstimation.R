@@ -41,8 +41,9 @@ summary.SplineEstimation <- function(estimation){
   loc_est <- estimation$weights$location
   loc_se <- sqrt(diag(estimation$vcov$location))
   loc_t <- loc_est/loc_se
-  df_residual <- ifelse(type == "B-Spline", df$residual, effective_df$residual) # @ ggf. eigene fhg für scale?? weil andere smoother matrix?
-  loc_p <- 2*pt(-abs(loc_t), df = df_residual)
+  df_residual_loc <- 
+    ifelse(type == "B-Spline", df$residual, effective_df$residual)
+  loc_p <- 2*pt(-abs(loc_t), df = df_residual_loc)
   loc_star <-
     ifelse(loc_p <= 0.001, "***", 
            ifelse(loc_p <= 0.01, "**",
@@ -60,10 +61,28 @@ summary.SplineEstimation <- function(estimation){
     )
   
   # Setting up data for scale coefficients: ----
-  scale_est <- estimation$weights$scale
-  scale_se <- sqrt(diag(estimation$vcov$scale))
+  scale_est <- weights$scale
+  scale_se <- sqrt(diag(vcov$scale))
   scale_t <- scale_est/scale_se
-  scale_p <- 2*pt(-abs(scale_t), df = df_residual) # @ richtig?
+  
+  Z <- basis_matrix$Z
+  sigma <- fitted$scale
+  w <- 1/c(sigma)^2
+  W <- diag(w)
+  tZW <- t(Z) %*% W
+  
+  if(type == "P-Spline") {
+    
+    lambda_sigma <- penalization_parameters$scale
+    K <- penalization_parameters$penalty_matrix$K
+    S_loc <- Z %*% solve(t(Z) %*% W %*% Z + lambda_sigma * K) %*% t(Z) %*% W
+  } else if (type == "B-Spline") {
+    S_loc <- Z %*% solve(t(Z) %*% W %*% Z) %*% t(Z) %*% W
+  }
+  trS_loc <- sum(diag(S_loc))
+  df_residual_scale <- N - trS_loc
+    
+  scale_p <- 2*pt(-abs(scale_t), df = df_residual_scale)
   scale_star <-
     ifelse(scale_p <= 0.001, "***", 
            ifelse(scale_p <= 0.01, "**",
@@ -93,7 +112,7 @@ summary.SplineEstimation <- function(estimation){
   cat("Degree:", basis_matrix$degree, "| Knots:", basis_matrix$knots, "| Number of basis functions:", basis_matrix$number_basis_functions, "\n")
   cat("\n")
   cat("== Algorithm:\n")
-  cat("Type:", algorithm$type)
+  cat("Type: '", algorithm$type, "'", sep = "")
   
   if(type == "B-Spline") {
       cat(" | Iterations:", algorithm$iterations, "\n")
@@ -131,6 +150,7 @@ summary.SplineEstimation <- function(estimation){
     cat("== Penalization parameters:\n")
     cat("Location:", format(sprintf("%.2f", penalization_parameters$location), width = 9, justify = "right"), "\n")
     cat("Scale   :", format(sprintf("%.2f", penalization_parameters$scale), width = 9, justify = "right"), "\n")
+    cat("Order of penalty matrix:", penalization_parameters$penalty_matrix$order, "\n")
     cat("\n")
     cat("NOTE: With P-Splines additive smoothing terms are added.\n")
     cat("1) Std. error for smoothers are only for the linear effect.\n")

@@ -118,7 +118,7 @@ RunSimulationStudy <-
           # Estimate B-Spline
           if(study_B) {
             B_estimation <- 
-              try({EstimateSplines(x = z, y = y, m = m, spline_type = "B")},
+              try({EstimateSplines(x = z, y = y, m = m, spline_type = "B", simstudy = TRUE)},
                   silent = TRUE)
             
             # Rerun current simulation run on numerical computation error 
@@ -151,7 +151,8 @@ RunSimulationStudy <-
                   init_method = init_method,
                   estimation_result = estimation_result,
                   lambda_criterion = "GAIC",
-                  trace = T
+                  trace = FALSE,
+                  simstudy = TRUE
                 )
               }, silent = TRUE)
             

@@ -96,8 +96,9 @@ P_estimation <-
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",
-   trace = T
-   ) # @ Zur Nachverfolgung aktivieren
+   trace = T, # @ Zur Nachverfolgung aktivieren
+   order_penalty_matrix = 2
+   ) 
 summary(P_estimation)
 
 P_penweighted_Z_loc <- P_estimation$weighted_basis$location # Weighted Penalized Basis Matrix for mu
@@ -119,9 +120,9 @@ ggarrange(B_plot,
          ncol = 2, nrow = 1)
 
 PlotSplines(B_estimation = B_estimation,
-           P_estimation = P_estimation, 
-           CI = TRUE, level = 0.95, legend = TRUE,
-           show_B = TRUE, show_P = TRUE, # @ adjust as you wish :)
-           show_DGP = TRUE, data = data, # @ You can now plot real data generating function; only works with data generated with GenerateData() function
-           show_data = TRUE) 
+            P_estimation = P_estimation, 
+            CI = TRUE, level = 0.95, legend = TRUE,
+            show_B = F, show_P = TRUE, # @ adjust as you wish :)
+            show_DGP = TRUE, data = data, # @ You can now plot real data generating function; only works with data generated with GenerateData() function
+            show_data = TRUE) 
 

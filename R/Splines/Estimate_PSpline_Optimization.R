@@ -11,13 +11,16 @@ EstimatePSpline <-
     maxit_outer, maxit_inner_mu, maxit_inner_sigma,
     lambda_criterion,
     max_lambda_mu, max_lambda_sigma, lambda_optim_step,
-    trace = TRUE
+    trace = TRUE,
+    order_penalty_matrix = 2
     ) {
     start_time <- Sys.time()
 
     # Initialize parameters based on different methods ----
     init_results <- 
-      InitializeOptim(Z, y, init_method, trace = trace, estimation_result = estimation_result)
+      InitializeOptim(Z, y, init_method, trace = trace, 
+                      estimation_result = estimation_result,
+                      order_penalty_matrix = order_penalty_matrix)
     list2env(init_results, env = environment()) 
     environment(outer_iteration) <- environment()
     
@@ -110,7 +113,12 @@ EstimatePSpline <-
         penalization_parameters = 
           list(
             location = lambda_mu,
-            scale = lambda_sigma
+            scale = lambda_sigma,
+            penalty_matrix =
+              list(
+                K = K,
+                order = order_penalty_matrix
+              )
           ),
         algorithm = 
           list(
@@ -443,7 +451,7 @@ FindLambda <-
       W <- W_sigma
       e <- z_sigma
     }
-    # To speed up optimization calculate fix terms
+    # To speed up optimization calculate fixed terms beforehand
     tZW <- tZ %*% W
     tZWZ <- tZW %*% Z
     sqrt_w <- sqrt(w)
@@ -576,7 +584,9 @@ InnerSigma <-
 # Defining function for initialization of P-Spline optimization algorithm: ----
 InitializeOptim <- 
   function(
-    Z, y, init_method = "lmls", trace = trace, estimation_result = NULL
+    Z, y, init_method = "lmls", trace = trace, 
+    estimation_result = NULL,
+    order_penalty_matrix = 2
     ) {
 
     # Initialize lambdas 
@@ -618,7 +628,7 @@ InitializeOptim <-
     m <- attrZ$knots
     d <- attrZ$number_basis_functions
     n <- attrZ$n
-    K <- PenaltyMatrix(d, 2)
+    K <- PenaltyMatrix(d, order_penalty_matrix)
     
     # Composing initialization output
     params <- 

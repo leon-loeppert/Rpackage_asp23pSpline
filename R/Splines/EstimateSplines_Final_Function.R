@@ -14,7 +14,8 @@ EstimateSplines <-
     max_lambda_mu = 20, max_lambda_sigma = 1e8, lambda_optim_step = 2,
     trace = TRUE,
     simstudy = FALSE,
-    Z_to_env = TRUE
+    Z_to_env = TRUE,
+    order_penalty_matrix = 2
   ) {
     m_init <- m
     z <- x
@@ -103,7 +104,8 @@ EstimateSplines <-
               lambda_criterion = lambda_criterion,
               max_lambda_mu = max_lambda_mu, max_lambda_sigma = max_lambda_sigma, 
               lambda_optim_step = lambda_optim_step,
-              trace = trace
+              trace = trace,
+              order_penalty_matrix = order_penalty_matrix
               )
               },
               error = function(e) {
@@ -122,7 +124,8 @@ EstimateSplines <-
                         lambda_criterion = lambda_criterion,
                         max_lambda_mu = max_lambda_mu, max_lambda_sigma = max_lambda_sigma, 
                         lambda_optim_step = lambda_optim_step,
-                        trace = trace
+                        trace = trace,
+                        order_penalty_matrix = order_penalty_matrix
                         )
                     break # if no error or warning, loop will break here and return estimation output
                   },
