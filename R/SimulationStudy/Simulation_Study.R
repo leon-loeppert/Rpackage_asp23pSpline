@@ -150,7 +150,7 @@ RunSimulationStudy <-
                   init_method = init_method,
                   estimation_result = estimation_result,
                   lambda_criterion = "GAIC",
-                  trace = FALSE
+                  trace = T
                 )
               }, silent = TRUE)
             
@@ -227,9 +227,8 @@ RunSimulationStudy <-
       message("\n")
     }
     message("##################################")
-    message("\nSimulation study complete...")
-    message("##################################")
-    
+    message("Simulation study complete...")
+
     time_elapsed <- Sys.time() - start_time
     time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
     time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
@@ -242,9 +241,9 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
   ## Study parameters 
-n_vec <- c(50, 200, 500, 800, 1200) # Vorschlag: c(50, 100, 300, 500, 800, 1000)
+n_vec <- c(50, 200, 500, 800, 1000) # Vorschlag: c(50, 200, 500, 800, 1000)
 simulation_runs <- 10 # Vorschlag: 30
-n_functions <- 10  # Vorschlag: 10
+n_functions <- 1  # Vorschlag: 10
 study_B <- TRUE
 study_P <- TRUE
 
@@ -272,7 +271,7 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #
 #
 ## Bias for mu
-#plot(metrics_func2$n, metrics_func2$bias_P, type = "line", col = "red")
+#plot(metrics_func1$n, metrics_func1$bias_P, type = "line", col = "red")
 #lines(metrics_func3$n, metrics_func3$bias_P, type = "line", col = "blue")
 #lines(metrics_func4$n, metrics_func4$bias_P, type = "line", col = "orange")
 #lines(metrics_func5$n, metrics_func5$bias_P, type = "line", col = "purple")
@@ -317,3 +316,15 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #  #geom_line(aes(x = n, y = mse_P), metrics_func5) 
 #  
 #
+
+# Vergleiche P-Spline mit B-Spline MSE
+
+#plot(metrics_func1$n, metrics_func1$mse_B, type = "line", col = "blue")
+#lines(metrics_func1$n, metrics_func1$mse_P, col = "red")
+#
+#plot(metrics_func1$n, abs(metrics_func1$bias_B), type = "line", col = "blue")
+#lines(metrics_func1$n, abs(metrics_func1$bias_P), col = "red")
+#
+#plot(metrics_func1$n, metrics_func1$esd_B, type = "line", col = "blue")
+#lines(metrics_func1$n, metrics_func1$esd_P, col = "red")
+

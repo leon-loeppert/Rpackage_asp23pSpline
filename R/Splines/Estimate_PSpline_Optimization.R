@@ -468,7 +468,7 @@ FindLambda <-
         max_lambda <- max_lambda * 10
         if (trace) {
           cat(" Maximum value for the lambda of ", parameter, " was not sufficient.\n", 
-          "The upper bound was automatically adjusted to ", sprintf("%.2f", max_lambda), ".\n", sep = "")
+          " The upper bound was automatically adjusted to ", sprintf("%.2f", max_lambda), ".\n", sep = "")
         }
         next
       }
