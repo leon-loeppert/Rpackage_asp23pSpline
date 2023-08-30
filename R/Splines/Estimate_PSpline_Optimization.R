@@ -114,7 +114,9 @@ EstimatePSpline <-
           ),
         algorithm = 
           list(
+            type = "Adjusted RS-Algorithm",
             init_method = init_method,
+            estimation_method = "ML",
             lambda_criterion = lambda_criterion,
             iterations = 
               list(

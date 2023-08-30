@@ -67,6 +67,8 @@ EstimateBSpline <- function(Z, y) {
       residuals = residuals,
       algorithm = 
         list(
+          type = "lmls-Package",
+          estimation_method = "ML",
           iterations = B_model$iterations
         ),
       goodness_of_fit = 

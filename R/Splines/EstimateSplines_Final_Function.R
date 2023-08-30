@@ -42,6 +42,9 @@ EstimateSplines <-
       }
       Z <<- estimation_result$basis_matrix$Z
     } else {
+      if(!is.null(estimation_result)) {
+        warning("Since initialization method is not \"estimation_result\", the \"estimation_result\" input will be ignored.")
+      }
       Z <<- CreateBasis(z, a, b, m, l)
     }
     

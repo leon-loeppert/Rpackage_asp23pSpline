@@ -56,10 +56,14 @@ PlotBasisCurves(Z, legend = FALSE)
 #############
 
 # Estimation of location, scale and its components: ----
-B_estimation <- EstimateSplines(z, y, spline_type = "B", m = m, l = l)
+B_estimation <- EstimateSplines(z, y, 
+                                m = m, l = l,
+                                spline_type = "B"
+                                )
  # In case number of knots was to large and basis matrix was recalculated with lower m:
    # Z <- B_estimation$basis_matrix$Z
    # m <- B_estimation$basis_matrix$knots
+summary(B_estimation)
 
 # Extraction of beta (basis matrix weights for location): ----
 betas <- B_estimation$weights$location
@@ -89,12 +93,12 @@ P_estimation <-
  EstimateSplines(
    z, y, 
    m = m, l = l,
-   spline_type = "P", # @ user has to specify these three arguments (mandatory!!)
+   spline_type = "P",
    init_method = "lmls",
-   estimation = B_estimation,
    lambda_criterion = "GAIC",
    trace = T
    ) # @ Zur Nachverfolgung aktivieren
+summary(P_estimation)
 
 P_penweighted_Z_loc <- P_estimation$weighted_basis$location # Weighted Penalized Basis Matrix for mu
 P_mu_hat <- fitted(P_estimation)$location # P-Spline mu (predictions)

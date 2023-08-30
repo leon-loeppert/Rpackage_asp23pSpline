@@ -1,85 +1,157 @@
 setClass("SplineEstimation")
 
+# AIC
 AIC.SplineEstimation <- function(estimation) {
   estimation$goodness_of_fit$AIC
 }
 
+# logLik
 logLik.SplineEstimation <- function(estimation) {
   estimation$goodness_of_fit$logLik
 }
 
-summary.SplineEstimation <- function(estimation) {
-  cat("WIP")
-}
-
+# coef
 coef.SplineEstimation <- function(estimation) {
   estimation$weights
 }
 
+# predict
 predict.SplineEstimation <- function(estimation) {
   estimation$fitted
 }
 
+# residuals
 residuals.SplineEstimation <- function(estimation) {
   estimation$residuals
 }
 
-summary.SplineEstimation <- function(obj){
+
+# Summary function ----
+summary.SplineEstimation <- function(estimation){
+
+  list2env(estimation, envir = environment())
   
-  cat("==============================================================\n")
-  cat("------------------------", obj$type, "----------------------------\n")
-  cat("==============================================================\n")
+  residual_info <-
+    c(Min. = min(residuals), "1st Qu." = unname(quantile(residuals, 0.25)), 
+      Median = median(residuals),
+      "3rd Qu." = unname(quantile(residuals, 0.75)), Max = max(residuals))
   
+  # Setting up data for location coefficients: ----
+  basis_names <- colnames(basis_matrix$Z)
+  loc_est <- estimation$weights$location
+  loc_se <- sqrt(diag(estimation$vcov$location))
+  loc_t <- loc_est/loc_se
+  df_residual <- ifelse(type == "B-Spline", df$residual, effective_df$residual) # @ ggf. eigene fhg für scale?? weil andere smoother matrix?
+  loc_p <- 2*pt(-abs(loc_t), df = df_residual)
+  loc_star <-
+    ifelse(loc_p <= 0.001, "***", 
+           ifelse(loc_p <= 0.01, "**",
+                  ifelse(loc_p <= 0.05, "*",
+                         ifelse(loc_p <= 0.1, ".", "   "))))
+
+  location_data <-
+    data.frame(
+      "Varname" = format(c("", basis_names), width = 4, justify = "left"),
+      "Estimate" = format(c("Estimate", sprintf("%.3f", loc_est)), justify = "right"),
+      "Std. Error" = format(c("Std. Error", sprintf("%.3f",loc_se)), justify = "right"),
+      "t-value" = format(c("t-value", sprintf("%.3f",loc_t)), justify = "right"),
+      "Pr(>|t|)" = format(c("Pr(>|t|)", sprintf("%.4f", loc_p)), justify = "right"),
+      "Stars" = c("", loc_star)
+    )
+  
+  # Setting up data for scale coefficients: ----
+  scale_est <- estimation$weights$scale
+  scale_se <- sqrt(diag(estimation$vcov$scale))
+  scale_t <- scale_est/scale_se
+  scale_p <- 2*pt(-abs(scale_t), df = df_residual) # @ richtig?
+  scale_star <-
+    ifelse(scale_p <= 0.001, "***", 
+           ifelse(scale_p <= 0.01, "**",
+                  ifelse(scale_p <= 0.05, "*",
+                         ifelse(scale_p <= 0.1, ".", "   "))))
+  
+  scale_data <-
+    data.frame(
+      "Varname" = format(c("", basis_names), width = 4, justify = "left"),
+      "Estimate" = format(c("Estimate", sprintf("%.3f", scale_est)), justify = "right"),
+      "Std. Error" = format(c("Std. Error", sprintf("%.3f",scale_se)), justify = "right"),
+      "t-value" = format(c("t-value", sprintf("%.3f",scale_t)), justify = "right"),
+      "Pr(>|t|)" = format(c("Pr(>|t|)", sprintf("%.4f", scale_p)), justify = "right"),
+      "Stars" = c("", scale_star)
+    )
+  
+  
+
+  
+  cat("==================================================================\n")
+  cat("---------------   asp23pSpline Estimation Output   ---------------\n")
+  cat("==================================================================\n")
   cat("\n")
-  cat("Data\n")
-  cat("Inital: \n")
-  cat("                   degree: ", obj$inital$degree, "\n")
-  cat("                    knots: ", obj$inital$knots, "\n")
-  cat("number of basis functions: ", obj$inital$number_basis_functions, "\n")
-  cat("--------------------------------------------------------------\n")
+  cat("Estimation type: '", type, "' | Family: 'Normal' | Method: '", algorithm$estimation_method, "'\n", sep = "")
+  cat("\n")
+  cat("== Basis:\n")
+  cat("Degree:", basis_matrix$degree, "| Knots:", basis_matrix$knots, "| Number of basis functions:", basis_matrix$number_basis_functions, "\n")
+  cat("\n")
+  cat("== Algorithm:\n")
+  cat("Type:", algorithm$type)
   
-  if(obj$type == "B-Spline") {
-    
-    cat(" \n")
-    cat("Number of observations:", obj$N,"\n")
-    cat("the algorithm took", obj$algorithm$iterations, "iterations to converge\n")
-    cat(" \n")
-    cat("Goodness of fit :\n")
-    cat("        global deviance:", obj$goodness_of_fit$global_deviance,"\n")
-    cat("                 loglik:", obj$goodness_of_fit$loglik,"\n")
-    cat("                    AIC:", obj$goodness_of_fit$AIC,"\n")
-    cat("                    SBC:", obj$goodness_of_fit$SBC,"\n")
-    cat(" \n")
-    cat(obj$df$fit, "df in the fit and", obj$df$residual, "df in the residuals\n")
-    cat(" \n")
+  if(type == "B-Spline") {
+      cat(" | Iterations:", algorithm$iterations, "\n")
+  } else if (
+     type == "P-Spline") {
+      cat(" | Initialization: '", algorithm$init_method, "'\nLambda optimization: '", algorithm$lambda_criterion, "'\n", sep = "")
+      if (algorithm$converged) {
+        cat("Algorithm converged after", algorithm$iterations$outer, "outer iterations.\n")
+      } else {
+        cat("Algorithm did not converge after", algorithm$iterations$outer, "outer iterations.\n")
+      }
     
   }
-  else if(obj$type == "P-Spline") {
-    
-    cat(" \n")
-    cat("Penalization parameters:\n")
-    cat("               location", obj$penalization_parameters$location, " \n")
-    cat("                  scale", obj$penalization_parameters$scale, " \n")
-    
-    cat(" \n")
-    cat("Number of observations:", obj$N,"\n")
-    cat("the outer algorithm took", obj$algorithm$iterations$outer, "iterations to converge\n")
-    cat("the inner mu avg algorithm took", obj$algorithm$iterations$inner_mu_avg, "iterations to converge\n")
-    cat("the inner sigma avg algorithm took", obj$algorithm$iterations$inner_mu_avg, "iterations to converge\n")
-    cat(" \n")
-    cat("--------------------------------------------------------------\n")
-    cat("\n")
-    cat("Goodness of fit :\n")
-    cat("         global deviance", obj$goodness_of_fit$global_deviance,"\n")
-    cat("                  loglik", obj$goodness_of_fit$loglik,"\n")
-    cat("                     AIC", obj$goodness_of_fit$AIC,"\n")
-    cat("                     SBC", obj$goodness_of_fit$SBC,"\n")
-    cat(" \n")
-    cat("--------------------------------------------------------------\n")
-    cat("\n")
-    cat(obj$effective_df$fit, "effective df in the fit and \n")
-    cat(obj$effective_df$residual, "effective df in the residuals\n")
-    cat(" \n")
-    
+  cat("\n")
+  cat("== Deviance residuals:\n")
+  cat(format(names(residual_info), width = 10, justify = "right"), "\n")
+  cat(format(residual_info, width = 10, digits = 6), "\n")
+  cat("\n")
+  cat("== Location coefficients (identity link):\n")
+  for(row in 1:nrow(location_data)) {
+    cat(unlist(location_data[row, ]), "\n")
   }
+  cat("---\n")
+  cat("Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n")
+  cat("\n")
+  cat("== Scale coefficients (log link):\n")
+  for(row in 1:nrow(scale_data)) {
+    cat(unlist(scale_data[row, ]), "\n")
+  }
+  cat("---\n")
+  cat("Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n")
+  cat("\n")
+  if(type == "P-Spline") {
+    cat("------------------------------------------------------------------\n")
+    cat("== Penalization parameters:\n")
+    cat("Location:", format(sprintf("%.2f", penalization_parameters$location), width = 9, justify = "right"), "\n")
+    cat("Scale   :", format(sprintf("%.2f", penalization_parameters$scale), width = 9, justify = "right"), "\n")
+    cat("\n")
+    cat("NOTE: With P-Splines additive smoothing terms are added.\n")
+    cat("1) Std. error for smoothers are only for the linear effect.\n")
+    cat("2) Std. error for linear terms may be inaccurate.\n")
+    cat("------------------------------------------------------------------\n")
+    cat("\n")
+  }
+  if(type == "B-Spline") {
+    cat("Number of obervations      :", format(N, justify = "right", width = 7), "\n")
+    cat("Degrees of freedom for fit :", format(sprintf("%.2f", df$fit), width = 7, justify = "right"), "\n")
+    cat("Residual degrees of freedom:", format(sprintf("%.2f", df$residual), width = 7, justify = "right"), "\n")
+  } else if (type == "P-Spline") {
+    cat("Number of observations               :", format(N, justify = "right", width = 7), "\n")
+    cat("Effective degrees of freedom for fit :", format(sprintf("%.2f", effective_df$fit), width = 7, justify = "right"), "\n")
+    cat("Effective residual degrees of freedom:", format(sprintf("%.2f", effective_df$residual), width = 7, justify = "right"), "\n")
+  }
+  cat("\n")
+  cat("Log-likelihood :", format(sprintf("%.2f", goodness_of_fit$logLik), width = 9, justify = "right"), "\n")
+  cat("Global deviance:", format(sprintf("%.2f", goodness_of_fit$global_deviance), width = 9, justify = "right"), "\n")
+  cat("AIC            :", format(sprintf("%.2f", goodness_of_fit$AIC), width = 9, justify = "right"), "\n")
+  cat("SBC            :", format(sprintf("%.2f", goodness_of_fit$SBC), width = 9, justify = "right"), "\n")
+  cat("==================================================================\n")
+
 }
