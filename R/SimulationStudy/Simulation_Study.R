@@ -103,9 +103,9 @@ RunSimulationStudy <-
           mse_P <- 0 
         }
         
-        
-        for(sim_run in 1:simulation_runs) {
-          
+        # Run simulation runs per function and n value
+        sim_run <- 1
+        while(sim_run <= simulation_runs) {
           message(paste("  Simulation run", sim_run, "of", simulation_runs))
           
           data <- GenerateData(n = n, param_list = param_list)
@@ -114,37 +114,24 @@ RunSimulationStudy <-
           
           m <- m_init
           
+          # Estimate B-Spline
           if(study_B) {
-            # Estimate B-Spline mu
-           B_estimation <- 
-              try({EstimateSplines(x = z, y = y, m = m, spline_type = "B")})
+            B_estimation <- 
+              try({EstimateSplines(x = z, y = y, m = m, spline_type = "B")},
+                  silent = TRUE)
             
-            # Regenerate data on numerical computation error (workaround) 
-            while(class(B_estimation) == "try-error"){ 
-              data <- GenerateData(n = n, param_list = param_list)
-              z <- data$x 
-              y <- data$y
-              
-              m <- m_init
-              
-              B_estimation <- 
-                try({EstimateSplines(x = z, y = y, m = m, spline_type = "B")})
-              }
-             
-                
-            B_mu_hat <- B_estimation$fitted$location
-            
-            # Bias
-            bias_B <- bias_B + mean(B_mu_hat - y)
-            # Empirical Standard Deviation
-            esd_B <- esd_B + sqrt(1/(n-1)*sum((B_mu_hat - y))^2)
-            # MSE
-            mse_B <- mse_B + 1/n * sum(B_mu_hat - y)^2
-            
+            # Rerun current simulation run on numerical computation error 
+            if(class(B_estimation) == "try-error"){ 
+              message("  Computational error in simulation run ", sim_run, "...", " Too few obervations. Trying again with new data.")
+              next 
+            }
           }
-          
-          if(study_P) {
             
+          # Estimate P-Spline
+          if(study_P) {
+              
+            # Decide which initialization to choose. 
+            # If already estimated B-Spline these results can be taken to avoid unnecessary recalculations.
             if(study_B) {
               init_method <- "estimation_result" # Such that it will take the same B-Spline data
               estimation_result <- B_estimation
@@ -154,28 +141,53 @@ RunSimulationStudy <-
               estimation_result <- NULL
             }
             
-            # Estimate P-Spline mu
             P_estimation <-
-              EstimateSplines(
-                z, y, 
-                m = m, l = l,
-                spline_type = "P", 
-                init_method = init_method,
-                estimation_result = estimation_result,
-                lambda_criterion = "GAIC",
-                trace = FALSE
-              )
-            P_mu_hat <- P_estimation$fitted$location
+              try({
+                EstimateSplines(
+                  z, y, 
+                  m = m, l = l,
+                  spline_type = "P", 
+                  init_method = init_method,
+                  estimation_result = estimation_result,
+                  lambda_criterion = "GAIC",
+                  trace = FALSE
+                )
+              }, silent = TRUE)
             
-            # Bias
-            bias_P <- bias_P + mean(P_mu_hat - y)
-            # Empirical Standard Deviation
-            esd_P <- esd_P + sqrt(1/(n-1)*sum((P_mu_hat - y))^2)
-            # MSE
-            mse_P <- mse_P + 1/n * sum(P_mu_hat - y)^2
+            # Rerun current simulation run on numerical computation error 
+            if(class(P_estimation) == "try-error"){ 
+              message("  Computational error in simulation run ", sim_run, "...", " Too few obervations. Trying again with new data.")
+              next
+            }
           }
+                
+        # Calculate metrics for B-Spline
+        if(study_B) {
+          # Mu
+          B_mu_hat <- B_estimation$fitted$location
+          # Bias
+          bias_B <- bias_B + mean(B_mu_hat - y)
+          # Empirical Standard Deviation
+          esd_B <- esd_B + sqrt(1/(n-1)*sum((B_mu_hat - y))^2)
+          # MSE
+          mse_B <- mse_B + 1/n * sum(B_mu_hat - y)^2
         }
         
+        # Calculate metrics for P-Spline
+        if(study_P) {
+          # Mu
+          P_mu_hat <- P_estimation$fitted$location
+          # Bias
+          bias_P <- bias_P + mean(P_mu_hat - y)
+          # Empirical Standard Deviation
+          esd_P <- esd_P + sqrt(1/(n-1)*sum((P_mu_hat - y))^2)
+          # MSE
+          mse_P <- mse_P + 1/n * sum(P_mu_hat - y)^2 
+        }
+          
+        sim_run <- sim_run + 1
+        }
+    
         metrics_B <- NULL
         metrics_P <- NULL
         
