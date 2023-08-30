@@ -14,7 +14,8 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 
 #' RunSimulationStudy
 #'
-#' The function simulates different scenarios to test the installed programme and
+#' The function \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}
+#' simulates different scenarios to test the installed programme and
 #' verify the correctness of the algorithm and implementation.
 #' By looking at estimated outcomes in comparison to the expected it can be ensured
 #' the package functions as intended. Furthermore, unexpected behaviour can be discovered
