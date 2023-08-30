@@ -69,6 +69,13 @@ EstimatePSpline <-
     residuals <- c(y - mu)
     names(residuals) <- 1:n
     
+      # Calculate variance-covariance matrix of estimation coefficients ----
+    vcov_location <-
+      solve(t(Z) %*% W %*% Z)
+    
+    vcov_scale <-
+      solve(2 * crossprod(Z))
+    
       # Create output object ----
     output <-
       list(
@@ -114,7 +121,20 @@ EstimatePSpline <-
                 outer = outer_i,
                 inner_mu_avg = inner_mu_iterations_sum/outer_i,
                 inner_sigma_avg = inner_sigma_iterations_sum/outer_i
-              )
+              ),
+            controls = 
+              list(
+                outer_tol = outer_tol,
+                mu_tol = mu_tol,
+                sigma_tol = sigma_tol, 
+                maxit_outer = maxit_outer,
+                maxit_inner_mu = maxit_inner_mu,
+                maxit_inner_sigma = maxit_inner_sigma,
+                init_max_lambda_mu = max_lambda_mu,
+                init_max_lambda_sigma = max_lambda_sigma, 
+                lambda_optim_step = lambda_optim_step
+              ),
+            converged = converged
           ),
         goodness_of_fit = list(
           global_deviance = global_deviance_outer_new,
@@ -126,6 +146,11 @@ EstimatePSpline <-
           list(
             fit = trS_mu,
             residual = n - trS_mu),
+        vcov = 
+          list(
+            location = vcov_location,
+            scale = vcov_scale
+          ),
         type = "P-Spline"
       ) 
     
@@ -262,6 +287,7 @@ outer_iteration <-
          if (trace) {
            cat("\nModel converged!\n")
          }
+        converged <- TRUE
         break
       } else if (trace) {
         cat(" | Model not converged!\n"
@@ -271,6 +297,7 @@ outer_iteration <-
         if(trace) {
           cat("Maximum number of outer iterations reached.\n")
         }
+        converged <- FALSE
         break
       }
       
@@ -295,7 +322,8 @@ outer_iteration <-
         mu = mu,
         sigma = sigma,
         lambda_mu = lambda_mu,
-        lambda_sigma = lambda_sigma
+        lambda_sigma = lambda_sigma,
+        converged = converged
       )
     return(result)
   }
@@ -673,7 +701,7 @@ InitializeOptim <-
 # Compare results with GAMLSS package: ----
 #mu <- P_estimation$fitted$location
 #sigma <- P_estimation$fitted$scale
-
+#
 #library(gamlss)
 #
 #gamlss_model <- gamlss(formula = y ~ pb(z) -1, sigma.formula = y ~ pb(z) - 1)

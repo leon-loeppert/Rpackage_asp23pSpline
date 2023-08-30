@@ -13,7 +13,8 @@ EstimateSplines <-
     lambda_criterion = "GAIC",
     max_lambda_mu = 20, max_lambda_sigma = 1e8, lambda_optim_step = 2,
     trace = TRUE,
-    simstudy = FALSE
+    simstudy = FALSE,
+    Z_to_env = TRUE
   ) {
     m_init <- m
     z <- x
@@ -39,9 +40,13 @@ EstimateSplines <-
         stop("When \"estimation_result\" is choosen as initialization method, 
         an estimation_result has to be provided.")
       }
-      Z <- estimation_result$basis_matrix$Z
+      Z <<- estimation_result$basis_matrix$Z
     } else {
-      Z <- CreateBasis(z, a, b, m, l)
+      Z <<- CreateBasis(z, a, b, m, l)
+    }
+    
+    if(Z_to_env) {
+      Z_init <- Z
     }
 
     # Calculation of B-Spline: ----
@@ -53,7 +58,7 @@ EstimateSplines <-
           # When facing error or warning (no convergence): reduce number of knots by 1
             while (m > 1) {
               m <- m - 1
-              Z <- CreateBasis(z, a, b, m, l)
+              Z <<- CreateBasis(z, a, b, m, l)
               tryCatch({
                 estimation <- EstimateBSpline(Z, y)
                 break # if no error or warning, loop will break here and return estimation output
@@ -69,7 +74,7 @@ EstimateSplines <-
           warning = function(w) {
             while (m > 1) {
               m <- m - 1
-              Z <- CreateBasis(z, a, b, m, l)
+              Z <<- CreateBasis(z, a, b, m, l)
               tryCatch({
                 estimation <- EstimateBSpline(Z, y)
                 break # if no error or warning, loop will break here and return estimation output
@@ -102,7 +107,7 @@ EstimateSplines <-
                 # When facing numerical computation error: reduce number of knots by 1
                 while (m > 2) {
                   m <- m - 1
-                  Z <- CreateBasis(z, a, b, m, l)
+                  Z <<- CreateBasis(z, a, b, m, l)
                   tryCatch({
                     estimation <- 
                       EstimatePSpline(
@@ -138,10 +143,33 @@ EstimateSplines <-
     } else {
       m <- estimation$basis_matrix$knots
       if(m_init != m) {
-        warning("The inital number of knots m = ", m_init, " was too large and led to numerical problems ",
-                "It was automatically reduced to m = ", m, " knots and the Z-matrix was recalculated. ",
-                "You can access the new Z-matrix in the estimation output.")
+        warning_text <- 
+          paste0("The inital number of knots m = ", m_init, " was too large and led to numerical problems ",
+                 "It was automatically reduced to m = ", m, " knots and the Z-matrix was recalculated. ")
+        if(Z_to_env) {
+          warning_text <-
+            paste0(
+              warning_text,
+              "You can access the initial and adjusted Z-matrices in the global environment."
+          ) 
+        } else {
+          warning_text <-
+            paste0(
+              warning_text,
+              "You can access it in the estimation output.")
+        }
+        warning(warning_text)
+        
+        estimation$algorithm$init_knots <- m_init
       }
     }
+    
+    # If desired, assign Z-matrices to global environment
+    if (Z_to_env == TRUE) {
+      assign("Z", Z, envir = globalenv())
+      assign("Z_init", Z_init, envir = globalenv())
+    }
+    
+    
     return(estimation)
   }

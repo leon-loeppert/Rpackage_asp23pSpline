@@ -2,7 +2,7 @@
 
 # Create a plot for the data
 PlotBasisCurves <- function(Z, legend = FALSE) {
-
+  
   d <- attributes(Z)$number_basis_functions
   l <- attributes(Z)$degree
   m <- attributes(Z)$knots

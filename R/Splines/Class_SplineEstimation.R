@@ -20,6 +20,10 @@ predict.SplineEstimation <- function(estimation) {
   estimation$fitted
 }
 
+residuals.SplineEstimation <- function(estimation) {
+  estimation$residuals
+}
+
 summary.SplineEstimation <- function(obj){
   
   cat("==============================================================\n")

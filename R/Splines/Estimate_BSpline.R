@@ -18,7 +18,7 @@ EstimateBSpline <- function(Z, y) {
   # Calculate mu and sigma:
   fit <- B_model$fitted.values
   mu <- fit$location
-  sigma <- fit$scale
+  sigma <- fit$scale # equals exp(Z %*% gamma) - Log Link
 
   # Degrees of freedom
   df <- B_model$df
@@ -81,6 +81,8 @@ EstimateBSpline <- function(Z, y) {
           fit = df,
           residual = df_residual
         ),
+      vcov = 
+        B_model$vcov,
       type = "B-Spline"
     )
   
