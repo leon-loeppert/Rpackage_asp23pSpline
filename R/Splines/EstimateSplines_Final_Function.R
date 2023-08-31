@@ -7,6 +7,26 @@ source("./R/Splines/B/EstimateBSpline.R")
 source("./R/Splines/P/EstimatePSpline.R")
 source("./R/Splines/Class_SplineEstimation.R")
 
+#' EstimateSplines
+#'
+#' The summary function returns an output on the console which gives an overview over the 
+#' object created by the SplineEstimation.
+#'
+#' @param x The data x-values 
+#' @param y The data y-values
+#' @param lower Lower bound of basis functions (default = min(x))
+#' @param upper Upper bound of basis functions (default = max(x))
+#' @param knots Number of knots (default = 40)
+#' @param degree Degree of the basis functions (default = 3)
+#' @param spline_type Type of the Spline, B- or P-Spline (default = "P")
+#' @param init_method The inital method which is used when the P-Spline is estimated ("lmls", "ols", "sample_statistics" (mean and sd), "estimation_result" from previous estimations)
+#' @param estimation_result When "estimation_result" is used as the initial method, the object from the previous needs to be given.
+#' 
+#' @return 
+#' An object is returned, which includes all infos about the estimated spline.
+#' 
+#' @examples
+#' EstimateSplines(z, y, knots = m, degree = l,spline_type = "B")
 EstimateSplines <-
   function(x,
            y,
@@ -16,8 +36,7 @@ EstimateSplines <-
            degree = 3, # degree of basis function
            spline_type = "P", # "B" or "P"-Spline
            init_method = "lmls", # Only for P-Spline: "lmls", "ols", "sample_statistics" (mean and sd), and "estimation_result" from previous estimations (e.g. B-Spline)
-           estimation_result = NULL,
-           # does only have to be specified if init_method == "estimation_result"
+           estimation_result = NULL, # does only have to be specified if init_method == "estimation_result"
            
            # Controls that do not have to be changed and are working well on default:
            outer_tol = 1e-5,
