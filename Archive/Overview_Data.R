@@ -1,6 +1,5 @@
 source("./R/Data/Generate_Data.R")
 
-
 #----------------------
 ## Plot the datapoints : ----
 par(mfrow = c(3, 3))

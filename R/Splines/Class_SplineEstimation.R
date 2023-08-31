@@ -1,3 +1,8 @@
+####################################
+# Setting up methods for our own 
+# 'SplineEstimation' output class:
+####################################
+#  ----
 setClass("SplineEstimation")
 
 # AIC
@@ -27,81 +32,88 @@ residuals.SplineEstimation <- function(estimation) {
 
 
 # Summary function ----
-summary.SplineEstimation <- function(estimation){
-
+summary.SplineEstimation <- function(estimation) {
   list2env(estimation, envir = environment())
   
+  # Setting up data for residual deviance:
   residual_info <-
-    c(Min. = min(residuals), "1st Qu." = unname(quantile(residuals, 0.25)), 
+    c(
+      Min. = min(residuals),
+      "1st Qu." = unname(quantile(residuals, 0.25)),
       Median = median(residuals),
-      "3rd Qu." = unname(quantile(residuals, 0.75)), Max = max(residuals))
+      "3rd Qu." = unname(quantile(residuals, 0.75)),
+      Max = max(residuals)
+    )
   
-  # Setting up data for location coefficients: ----
+  # Setting up data for location coefficients (Estimates, SE, t, p, stars):
   basis_names <- colnames(basis_matrix$Z)
   loc_est <- estimation$weights$location
   loc_se <- sqrt(diag(estimation$vcov$location))
-  loc_t <- loc_est/loc_se
-  df_residual_loc <- 
+  loc_t <- loc_est / loc_se
+  df_residual_loc <-
     ifelse(type == "B-Spline", df$residual, effective_df$residual)
-  loc_p <- 2*pt(-abs(loc_t), df = df_residual_loc)
+  loc_p <- 2 * pt(-abs(loc_t), df = df_residual_loc)
   loc_star <-
-    ifelse(loc_p <= 0.001, "***", 
+    ifelse(loc_p <= 0.001, "***",
            ifelse(loc_p <= 0.01, "**",
-                  ifelse(loc_p <= 0.05, "*",
-                         ifelse(loc_p <= 0.1, ".", "   "))))
-
+                  ifelse(
+                    loc_p <= 0.05, "*",
+                    ifelse(loc_p <= 0.1, ".", "   ")
+                  )))
+  
   location_data <-
     data.frame(
       "Varname" = format(c("", basis_names), width = 4, justify = "left"),
       "Estimate" = format(c("Estimate", sprintf("%.3f", loc_est)), justify = "right"),
-      "Std. Error" = format(c("Std. Error", sprintf("%.3f",loc_se)), justify = "right"),
-      "t-value" = format(c("t-value", sprintf("%.3f",loc_t)), justify = "right"),
+      "Std. Error" = format(c("Std. Error", sprintf("%.3f", loc_se)), justify = "right"),
+      "t-value" = format(c("t-value", sprintf("%.3f", loc_t)), justify = "right"),
       "Pr(>|t|)" = format(c("Pr(>|t|)", sprintf("%.4f", loc_p)), justify = "right"),
       "Stars" = c("", loc_star)
     )
   
-  # Setting up data for scale coefficients: ----
+  # Setting up data for scale coefficients (Estimates, SE, t, p, stars):
   scale_est <- weights$scale
   scale_se <- sqrt(diag(vcov$scale))
-  scale_t <- scale_est/scale_se
+  scale_t <- scale_est / scale_se
   
   Z <- basis_matrix$Z
   sigma <- fitted$scale
-  w <- 1/c(sigma)^2
+  w <- 1 / c(sigma) ^ 2
   W <- diag(w)
   tZW <- t(Z) %*% W
   
-  if(type == "P-Spline") {
-    
+  if (type == "P-Spline") {
     lambda_sigma <- penalization_parameters$scale
     K <- penalization_parameters$penalty_matrix$K
-    S_loc <- Z %*% solve(t(Z) %*% W %*% Z + lambda_sigma * K) %*% t(Z) %*% W
+    S_loc <-
+      Z %*% solve(t(Z) %*% W %*% Z + lambda_sigma * K) %*% t(Z) %*% W
   } else if (type == "B-Spline") {
-    S_loc <- Z %*% solve(t(Z) %*% W %*% Z) %*% t(Z) %*% W
+    S_loc <- 
+      Z %*% solve(t(Z) %*% W %*% Z) %*% t(Z) %*% W
   }
   trS_loc <- sum(diag(S_loc))
   df_residual_scale <- N - trS_loc
-    
-  scale_p <- 2*pt(-abs(scale_t), df = df_residual_scale)
+  
+  scale_p <- 2 * pt(-abs(scale_t), df = df_residual_scale)
   scale_star <-
-    ifelse(scale_p <= 0.001, "***", 
+    ifelse(scale_p <= 0.001, "***",
            ifelse(scale_p <= 0.01, "**",
-                  ifelse(scale_p <= 0.05, "*",
-                         ifelse(scale_p <= 0.1, ".", "   "))))
+                  ifelse(
+                    scale_p <= 0.05, "*",
+                    ifelse(scale_p <= 0.1, ".", "   ")
+                  )))
   
   scale_data <-
     data.frame(
       "Varname" = format(c("", basis_names), width = 4, justify = "left"),
       "Estimate" = format(c("Estimate", sprintf("%.3f", scale_est)), justify = "right"),
-      "Std. Error" = format(c("Std. Error", sprintf("%.3f",scale_se)), justify = "right"),
-      "t-value" = format(c("t-value", sprintf("%.3f",scale_t)), justify = "right"),
+      "Std. Error" = format(c("Std. Error", sprintf("%.3f", scale_se)), justify = "right"),
+      "t-value" = format(c("t-value", sprintf("%.3f", scale_t)), justify = "right"),
       "Pr(>|t|)" = format(c("Pr(>|t|)", sprintf("%.4f", scale_p)), justify = "right"),
       "Stars" = c("", scale_star)
     )
   
-  
-
-  
+  # Setting up console output: ----
   cat("==================================================================\n")
   cat("---------------   asp23pSpline Estimation Output   ---------------\n")
   cat("==================================================================\n")

@@ -1,6 +1,4 @@
-
-# Definition of Log-likelohood function:
-
+# Definition of Log-Likelihood function:
 LogLikelihood <- function(y, mu, sigma) {
   n <- length(y)
   LLH <- -(n/2) * log(2 * pi) - sum(log(sigma)) - 1/2 * sum(((y - mu) / sigma)^2)
@@ -21,26 +19,28 @@ SigmaScore <- function(y, mu, sigma) {
   return(result)
 }
 
-# Get target function for GAIC and MSE minimization w.r.t lambda
+# Get target function for GAIC and GCV minimization w.r.t lambda
 getTarget <- function(criterion) {
+  # Generalized Akaike Information Criterion
   if(criterion == "GAIC") {
     
     target <- function(lambda) {
 
       S <- Z %*% solve(tZWZ + (lambda * K)) %*% tZW #  Smoother Matrix
-      trS <- sum(diag(S)) # effective df
+      trS <- sum(diag(S)) # effective degrees of freedom
       
       GAIC <- norm(sqrt_w_e - sqrt_w * (S %*% e), type = "F")^2 + GAIC_kappa * trS
       
       return(GAIC)
       
-      }
+    }
+    # Generalized Cross Validation
   } else if(criterion == "GCV") {
     
   target <- function(lambda) {
 
     S <- Z %*% solve(tZWZ + (lambda * K)) %*% tZW # Smoother Matrix
-    trS <- sum(diag(S)) # effective df
+    trS <- sum(diag(S)) # effective degrees of freedom
     
     GCV <- n2 * norm(sqrt_w_e - sqrt_w * (S %*% e), type = "F")^2/(n - trS)^2
       

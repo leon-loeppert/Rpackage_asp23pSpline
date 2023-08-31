@@ -2,7 +2,7 @@
 ##          Advanced Statistical Programming            ##
 ##                Topic: asp23pSpline                   ##
 ##                 - User interface -                   ##
-##  by Laura Boehme, Heinke Thordsen and Leon Loeppert  ##
+##         by Laura Boehme and Leon Loeppert            ##
 ##########################################################
 
 
@@ -13,12 +13,8 @@
 source("./R/Helper/Helper_Functions.R")
 source("./R/Data/Generate_Data.R")
 source("./R/BasisFunctions/Create_Basis_Functions.R")
-source("./R/Splines/Estimate_BSpline.R")
-source("./R/Helper/Helper_Functions_pOptimization.R")
-source("./R/Splines/Estimate_PSpline_Optimization.R")
 source("./R/Splines/EstimateSplines_Final_Function.R")
 source("./R/Plots/Plot_Functions.R")
-source("./R/Splines/Class_SplineEstimation.R")
 
 
 #######
@@ -57,7 +53,7 @@ PlotBasisCurves(Z, legend = FALSE)
 
 # Estimation of location, scale and its components: ----
 B_estimation <- EstimateSplines(z, y, 
-                                m = m, l = l,
+                                knots = m, degree = l,
                                 spline_type = "B"
                                 )
  # In case number of knots was to large and basis matrix was recalculated with lower m:
@@ -92,11 +88,11 @@ B_plot
 P_estimation <-
  EstimateSplines(
    z, y, 
-   m = m, l = l,
+   knots = m, degree = l,
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",
-   trace = T, # @ Zur Nachverfolgung aktivieren
+   trace = T,
    order_penalty_matrix = 2
    ) 
 summary(P_estimation)
@@ -122,7 +118,7 @@ ggarrange(B_plot,
 PlotSplines(B_estimation = B_estimation,
             P_estimation = P_estimation, 
             CI = TRUE, level = 0.95, legend = TRUE,
-            show_B = F, show_P = TRUE, # @ adjust as you wish :)
-            show_DGP = TRUE, data = data, # @ You can now plot real data generating function; only works with data generated with GenerateData() function
+            show_B = TRUE, show_P = TRUE,
+            show_DGP = TRUE, data = data,
             show_data = TRUE) 
 

@@ -5,9 +5,6 @@
 source("./R/Helper/Helper_Functions.R")
 source("./R/Data/Generate_Data.R")
 source("./R/BasisFunctions/Create_Basis_Functions.R")
-source("./R/Splines/Estimate_BSpline.R")
-source("./R/Helper/Helper_Functions_pOptimization.R")
-source("./R/Splines/Estimate_PSpline_Optimization.R")
 source("./R/Splines/EstimateSplines_Final_Function.R")
 
 # Simulation study code ----
@@ -118,7 +115,7 @@ RunSimulationStudy <-
           # Estimate B-Spline
           if(study_B) {
             B_estimation <- 
-              try({EstimateSplines(x = z, y = y, m = m, spline_type = "B", simstudy = TRUE)},
+              try({EstimateSplines(x = z, y = y, knots = m, spline_type = "B", simstudy = TRUE)},
                   silent = TRUE)
             
             # Rerun current simulation run on numerical computation error 
@@ -146,7 +143,7 @@ RunSimulationStudy <-
               try({
                 EstimateSplines(
                   z, y, 
-                  m = m, l = l,
+                  knots = m, degree = l,
                   spline_type = "P", 
                   init_method = init_method,
                   estimation_result = estimation_result,
