@@ -310,11 +310,11 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #
 ## Empirical standard deviation for mu
 #
-#plot(metrics_func2$n, metrics_func2$esd_P, type = "line", col = "red")
 #plot(metrics_func3$n, metrics_func3$esd_P, type = "line", col = "blue")
+#plot(metrics_func2$n, metrics_func2$esd_P, type = "line", col = "red")
 #plot(metrics_func4$n, metrics_func4$esd_P, type = "line", col = "yellow")
-#plot(metrics_func5$n, metrics_func5$esd_P, type = "line", col = "purple")
-#plot(metrics_func1$n, metrics_func1$esd_P, type = "line", col = "green")
+#lines(metrics_func5$n, metrics_func5$esd_P, type = "line", col = "purple")
+#lines(metrics_func1$n, metrics_func1$esd_P, type = "line", col = "green")
 #
 #
 #----------------------
@@ -326,6 +326,13 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #plot(metrics_func4$n, metrics_func4$mse_P, type = "line", col = "yellow")
 #plot(metrics_func5$n, metrics_func5$mse_P, type = "line", col = "purple")
 #plot(metrics_func1$n, metrics_func1$mse_P, type = "line", col = "green")
+#abline(h=0)
+#
+#plot(metrics_func2$n, metrics_func2$mse_B, type = "line", col = "red")
+#plot(metrics_func3$n, metrics_func3$mse_B, type = "line", col = "blue")
+#plot(metrics_func4$n, metrics_func4$mse_B, type = "line", col = "yellow")
+#plot(metrics_func5$n, metrics_func5$mse_B, type = "line", col = "purple")
+#plot(metrics_func1$n, metrics_func1$mse_B, type = "line", col = "green")
 #abline(h=0)
 #
 #ggplot() +
