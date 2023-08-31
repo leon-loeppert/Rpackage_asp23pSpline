@@ -1,6 +1,6 @@
-###################
+####################
 # Simulation Study
-###################
+####################
 
 source("./R/Helper/Helper_Functions.R")
 source("./R/Data/Generate_Data.R")
@@ -12,9 +12,9 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 #' RunSimulationStudy
 #'
 #' The function \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}
-#' simulates different scenarios. RunSimulationStudy function performs a simulation study to evaluate spline estimation methods.
+#' simulates different scenarios. RunSimulationStudy function performs a simulation study to evaluate our spline estimation algorithm.
 #' It iterates through various combinations of parameters and data sizes to assess the performance
-#' of B-Spline and P-Spline estimation methods.
+#' of our B-Spline and P-Spline estimation method.
 #' By looking at estimated outcomes in comparison to the expected it can be ensured
 #' the package functions as intended. Furthermore, unexpected behaviour can be discovered
 #' and handled.
@@ -38,7 +38,7 @@ RunSimulationStudy <-
     start_time <- Sys.time()
     time_elapsed <- NA
     
-    # Iterate through each function to evaluate
+    # Iterate through different randomly generated functions to evaluate
     for(func in 1:n_functions) { 
 
       if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
@@ -67,7 +67,7 @@ RunSimulationStudy <-
       
       metrics_names <- colnames(metrics)
       
-      # Generate a set of simulation parameters
+      # Generate a set of random function parameters
       param_list <- GenerateParameter()
       message(paste("Generated Parameters:"))
       message(paste(  "a: ", round(param_list$a, 2) ,
@@ -95,7 +95,7 @@ RunSimulationStudy <-
         message(paste(" Function", func, "of", n_functions))
         message(paste(" Now running with", n, "obervations of n-vector", paste(n_vec, collapse = ", ")))
         
-        
+        # Initialize metrics
         if(study_B) {
           bias_B <- 0
           esd_B <- 0
@@ -108,7 +108,7 @@ RunSimulationStudy <-
           mse_P <- 0 
         }
         
-        # Run simulation runs per function and n value
+        # Run predefined number of simulation runs per function and n value
         sim_run <- 1
         while(sim_run <= simulation_runs) {
           message(paste("  Simulation run", sim_run, "of", simulation_runs))
@@ -120,7 +120,7 @@ RunSimulationStudy <-
           
           m <- m_init
           
-          # Estimate B-Spline
+          # Estimate B-Spline ----
           if(study_B) {
             B_estimation <- 
               try({EstimateSplines(x = z, y = y, knots = m, spline_type = "B", simstudy = TRUE)},
@@ -133,7 +133,7 @@ RunSimulationStudy <-
             }
           }
             
-          # Estimate P-Spline
+          # Estimate P-Spline ----
           if(study_P) {
               
             # Decide which initialization to choose. 
@@ -168,7 +168,7 @@ RunSimulationStudy <-
             }
           }
                 
-        # Calculate metrics for B-Spline if selected
+        # Calculate metrics for B-Spline ----
         if(study_B) {
           # Mu
           B_mu_hat <- B_estimation$fitted$location
@@ -180,7 +180,7 @@ RunSimulationStudy <-
           mse_B <- mse_B + 1/n * sum(B_mu_hat - y)^2
         }
         
-        # Calculate metrics for P-Spline
+        # Calculate metrics for P-Spline ----
         if(study_P) {
           # Mu
           P_mu_hat <- P_estimation$fitted$location
@@ -195,7 +195,7 @@ RunSimulationStudy <-
         sim_run <- sim_run + 1
         }
     
-        # Calculate mean metrics for each sample size
+        # Calculate mean metrics over all simulation runs per function and n
         metrics_B <- NULL
         metrics_P <- NULL
         
@@ -221,7 +221,7 @@ RunSimulationStudy <-
         
       }
       
-      # Store simulation parameters and results in attributes
+      # Store simulation parameters and results in attributes of metrics data frame
       attr(metrics, "DGP_parameters") <- param_list
       attr(metrics, "sim_runs") <- simulation_runs
       attr(metrics, "n_vec") <- n_vec
@@ -248,17 +248,17 @@ RunSimulationStudy <-
     message("##################################")
   }
 
+
 # Initialize simulation study ----
 
-## Study parameters 
-n_vec <- c(50, 200, 500, 800, 1000) # Vorschlag: c(50, 200, 500, 800, 1000)
-simulation_runs <- 10 # Vorschlag: 30
-n_functions <- 1  # Vorschlag: 10
+# Study parameters 
+n_vec <- c(50, 200, 500, 800, 1000) # Propsal: c(50, 200, 500, 800, 1000)
+simulation_runs <- 10 # Propsal: 30
+n_functions <- 1  # Propsal: 10
 study_B <- TRUE
 study_P <- TRUE
 
-
-## Spline parameters 
+# Spline parameters 
 m <- 40
 l <- 3 
 d <- m + l - 1
@@ -346,7 +346,7 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 
 #----------------------
 #----------------------
-# Vergleiche P-Spline mit B-Spline 
+# Compare P-Spline with B-Spline 
 #
 #MSE
 #

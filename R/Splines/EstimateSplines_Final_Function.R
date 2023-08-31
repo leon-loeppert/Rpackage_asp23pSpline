@@ -20,13 +20,13 @@ source("./R/Splines/Class_SplineEstimation.R")
 #' @param degree Degree of the basis functions (default = 3)
 #' @param spline_type Type of the Spline, B- or P-Spline (default = "P")
 #' @param init_method The inital method which is used when the P-Spline is estimated ("lmls", "ols", "sample_statistics" (mean and sd), "estimation_result" from previous estimations)
-#' @param estimation_result When "estimation_result" is used as the initial method, the object from the previous needs to be given.
+#' @param estimation_result When "estimation_result" is used as the initialization method, the object from the previous needs to be given.
 #' 
 #' @return 
 #' An object is returned, which includes all infos about the estimated spline.
 #' 
 #' @examples
-#' EstimateSplines(z, y, knots = m, degree = l,spline_type = "B")
+#' EstimateSplines(z, y, knots = m, degree = l, spline_type = "B")
 EstimateSplines <-
   function(x,
            y,

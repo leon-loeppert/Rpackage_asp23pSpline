@@ -35,7 +35,6 @@ GenerateData <- function(n = NULL,
                          param_list = NULL,
                          ordered = FALSE,
                          dgp_sd_only = FALSE) {
-  
 
   # If no x vector is provided, create x either at random or in an equidistant sequence within interval ----
   if(is.null(x)){ 
@@ -104,6 +103,10 @@ GenerateData <- function(n = NULL,
 }
 
 
+###############################################
+# Generate parameters for the data generation
+###############################################
+
 #' Generate Parameter
 #'
 #' The function returns a list of randomly generated parameters from the uniform distribution in predefined ranges.
@@ -115,10 +118,12 @@ GenerateData <- function(n = NULL,
 #' @return a list of the randomly generated parameters a to i
 #' 
 GenerateParameter <- function() {
-  # DGP:
+  # Data generating process:
   # a*x*sin(b*x) + c*x + d
   # + random_part(n, sd = (e * sin(f * x))^2 + g + h * (x-i)^2)
   
+  # random generation of the parameters needed in the DGP
+  # within predefined intervals
   param_list <-
     list(
       c = runif(1, min = -1, max = 1),

@@ -1,6 +1,6 @@
-###################
+####################
 # Helper Functions
-###################
+####################
 
 # load dependencies
 library(ggplot2)
@@ -11,7 +11,7 @@ library(lmls)
 #' CreateKnots
 #'
 #' CreateKnots function generates a vector of knots for B-Spline or P-Spline basis functions.
-#' The knots are calculated either equidistantly or based on the given interval.
+#' The knots are calculated based on the given interval. For internal use only.
 #'
 #' @param a The start of the interval.
 #' @param b The end of the interval.
@@ -22,9 +22,8 @@ library(lmls)
 #' CreateKnots(0,25,30,equidistant)
 CreateKnots <- function(a, b, m, equidistant = TRUE) {
   
-  # Calculate the step size (distance between knots)
+  # Calculate the step size (distance between knots); here: equidistant
   h <- (b - a) / (m - 1)
-  
   
   knots <- c()
   # Loop through each knot index and calculate its value

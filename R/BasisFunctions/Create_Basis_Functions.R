@@ -26,7 +26,6 @@ CreateBasis <-
            first_run = TRUE,
            original_run = TRUE,
            knots_vec = NULL) {
-    
     # Creating vector of knots depending on interval [a, b], number of knots m ----
     # (only on first run)
     # Knots are by default equidistant; later quantile-based knots may be implemented
