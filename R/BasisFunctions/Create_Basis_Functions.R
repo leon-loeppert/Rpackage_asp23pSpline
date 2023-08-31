@@ -26,6 +26,7 @@ CreateBasis <-
            first_run = TRUE,
            original_run = TRUE,
            knots_vec = NULL) {
+    
     # Creating vector of knots depending on interval [a, b], number of knots m ----
     # (only on first run)
     # Knots are by default equidistant; later quantile-based knots may be implemented
@@ -97,7 +98,7 @@ CreateBasis <-
       }
       
       # When arriving at degree == 0 in recursive calculation, ---- 
-      # calculate basis function with the help of indicator function and not formula above ----
+      # calculate basis function with the help of indicator function and not the formula above ----
     } else if (l == 0) {
       b0 <- function(d, z, knots_vec) {
         d <- m + l - 1

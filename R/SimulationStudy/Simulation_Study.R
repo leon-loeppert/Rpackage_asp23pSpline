@@ -12,8 +12,9 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 #' RunSimulationStudy
 #'
 #' The function \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}
-#' simulates different scenarios to test the installed programme and
-#' verify the correctness of the algorithm and implementation.
+#' simulates different scenarios. RunSimulationStudy function performs a simulation study to evaluate spline estimation methods.
+#' It iterates through various combinations of parameters and data sizes to assess the performance
+#' of B-Spline and P-Spline estimation methods.
 #' By looking at estimated outcomes in comparison to the expected it can be ensured
 #' the package functions as intended. Furthermore, unexpected behaviour can be discovered
 #' and handled.
@@ -21,9 +22,9 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 #' @param m Number of knots
 #' @param l Degree of the basis functions
 #' @param d Number of basis functions
-#' @param n_vec Vector of different number of observations included in the simulation study 
-#' @param simulation_runs Number of simulations runs per run with a defined number of observation
-#' @param n_functions Number of different functions to randomly simulate
+#' @param n_vec Vector of sample sizes for the simulation study.
+#' @param simulation_runs The number of simulation runs per scenario
+#' @param n_functions The total number of simulated functions to evaluate
 #' @param study_B Boolean if the B-Spline should be looked at with the simulation run
 #' @param study_P Boolean if the P-Spline should be looked at with the simulation run
 #' 
@@ -33,8 +34,11 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 RunSimulationStudy <- 
   function(m, l, d, n_vec, simulation_runs, n_functions, study_B = TRUE, study_P = TRUE) {
     
+    # Record start time for the simulation study
     start_time <- Sys.time()
     time_elapsed <- NA
+    
+    # Iterate through each function to evaluate
     for(func in 1:n_functions) { 
 
       if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
@@ -43,6 +47,7 @@ RunSimulationStudy <-
       message(paste("Function", func, "of", n_functions))
       message("----------------------")
       
+      # Initialize a data frame to store metrics
       metrics <- 
         data.frame(
           n = numeric(0)
@@ -62,8 +67,8 @@ RunSimulationStudy <-
       
       metrics_names <- colnames(metrics)
       
+      # Generate a set of simulation parameters
       param_list <- GenerateParameter()
-      
       message(paste("Generated Parameters:"))
       message(paste(  "a: ", round(param_list$a, 2) ,
                     ", b: ", round(param_list$b, 2),
@@ -78,9 +83,10 @@ RunSimulationStudy <-
       
       m_init <- m
       
-      
+      # Iterate through each sample size for evaluation
       for(n in n_vec) {
         
+        # Calculate time elapsed
         time_elapsed <- Sys.time() - start_time
         time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
         time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
@@ -88,6 +94,7 @@ RunSimulationStudy <-
         message(paste0("\n Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
         message(paste(" Function", func, "of", n_functions))
         message(paste(" Now running with", n, "obervations of n-vector", paste(n_vec, collapse = ", ")))
+        
         
         if(study_B) {
           bias_B <- 0
@@ -106,6 +113,7 @@ RunSimulationStudy <-
         while(sim_run <= simulation_runs) {
           message(paste("  Simulation run", sim_run, "of", simulation_runs))
           
+          # Generate data
           data <- GenerateData(n = n, param_list = param_list)
           z <- data$x 
           y <- data$y
@@ -160,7 +168,7 @@ RunSimulationStudy <-
             }
           }
                 
-        # Calculate metrics for B-Spline
+        # Calculate metrics for B-Spline if selected
         if(study_B) {
           # Mu
           B_mu_hat <- B_estimation$fitted$location
@@ -187,6 +195,7 @@ RunSimulationStudy <-
         sim_run <- sim_run + 1
         }
     
+        # Calculate mean metrics for each sample size
         metrics_B <- NULL
         metrics_P <- NULL
         
@@ -212,11 +221,13 @@ RunSimulationStudy <-
         
       }
       
+      # Store simulation parameters and results in attributes
       attr(metrics, "DGP_parameters") <- param_list
       attr(metrics, "sim_runs") <- simulation_runs
       attr(metrics, "n_vec") <- n_vec
       
       colnames(metrics) <- metrics_names
+      # Assign metrics data frame to global environment
       assign(
         paste0("metrics_func", func),
         metrics,
@@ -228,6 +239,7 @@ RunSimulationStudy <-
     message("##################################")
     message("Simulation study complete...")
 
+    # Calculate and display total time elapsed
     time_elapsed <- Sys.time() - start_time
     time_elapsed_seconds <- round(as.numeric(time_elapsed, unit = "secs") %% 60)
     time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
@@ -235,7 +247,6 @@ RunSimulationStudy <-
     
     message("##################################")
   }
-
 
 # Initialize simulation study ----
 
@@ -321,8 +332,8 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #  #geom_line(aes(x = n, y = mse_P), metrics_func1) +
 #  geom_line(aes(x = n, y = mse_P), metrics_func2) +
 #  geom_line(aes(x = n, y = mse_P), metrics_func3) +
-#  geom_line(aes(x = n, y = mse_P), metrics_func4) #+
-#  #geom_line(aes(x = n, y = mse_P), metrics_func5) 
+#  geom_line(aes(x = n, y = mse_P), metrics_func4) +
+#  geom_line(aes(x = n, y = mse_P), metrics_func5) 
 #  
 #
 
