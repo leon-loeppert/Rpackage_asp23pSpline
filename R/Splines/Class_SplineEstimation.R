@@ -32,6 +32,21 @@ residuals.SplineEstimation <- function(estimation) {
 
 
 # Summary function ----
+
+#' summary.SplineEstimation
+#'
+#' The summary function returns an output on the console which gives an overview over the 
+#' object created by the SplineEstimation.
+#'
+#' @param estimation The object created by EstimateSplines()
+#' @return The summary provides the estimation type used, informations about the underlying basis functions,
+#' the used algorithm, deviance residuals, as well as the location coefficients(identity link) and 
+#' scale coefficients (log link). Also, if used then penalization parameters are displayed and
+#' number of observations, dfs and different criteria are given. 
+#' 
+#' @examples
+#' object <- EstimateSplines(z, y, knots = m, degree = l,spline_type = "B")
+#' summary(object)
 summary.SplineEstimation <- function(estimation) {
   list2env(estimation, envir = environment())
   

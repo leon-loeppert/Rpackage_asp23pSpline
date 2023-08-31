@@ -1,112 +1,98 @@
 #' Generate Data
 #'
-#' Creates a data frame dependend on a predefined function (data generating process) and randomly created parameters in predefined intervals.
+#' Creates a dataframe dependend on a predefined function and randomly created parameters.
 #'
 #' @description
 #' The pre-defined function 
 #' \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}
 #' will be filled with the randomly generated parameters and based on this 
 #' the data will be generated.
-#' Note: You can either let you give out random x and y 
-#' or you can pass a x-vector and generate random data for y
-#' or the corresponding function values from the DGP without randomness.
 #' 
-#' @param n specifies how many data points should be created if no x-vector is given.
-#' @param randomness boolean if x and y should have random dispersion (default = TRUE), 
-#' if FALSE equidistant x-values will be created in the specified interval together with the exact function values of the underlying DGP.
-#' @param x vector of predefined x values. Only random values for y will be generated (default = NULL). 
-#' @param min number which defines the lower boundary of the interval of the generated x values.
-#' @param max number which defines the lower boundary of the interval of the generated x values.
-#' @param param_list list which must include the parameters 'a' to 'i'. If not specified, values are generated at random.
-#' @param ordered boolean if the returned data should be ordered by the x-values (default = FALSE).
-#' @param dgp_error_sd_only boolean if the created data should be based on the scale function only (default = FALSE).
-#' @return data frame of the created data.
+#' @param n Number of how many x values should be created if not randomly
+#' @param randomness Boolean if the x values should be randomly created (default = TRUE), if FALSE then n should be given
+#' @param x Vector of x values, if they exist they can be entered here (default = NULL) 
+#' @param min Number which defines the lower boundary of the interval of the generated x values
+#' @param max Number which defines the lower boundary of the interval of the generated x values
+#' @param param_list List which must include the parameters a to i
+#' @param ordered Boolean if the returned data should be ordered by the x-values (default = FALSE)
+#' @param dgp_sd_only Boolean if the creating data should be based on the predefined function with the standard deviation (FALSE) or just the standard deviation (TRUE) (default = FALSE)
+#' @return Data frame of the created data
 #' @examples
-#' GenerateDate(min = 0, max = 25, randomness = FALSE, n = 500)
-GenerateData <- function(n = NULL,
-                         randomness = TRUE,
-                         x = NULL,
-                         min = 0,
-                         max = 25,
-                         param_list = NULL,
-                         ordered = FALSE,
-                         dgp_error_sd_only = FALSE) {
-  # If no x vector is provided, create x either at random or in an equidistant sequence within interval ----
-  if (is.null(x)) {
-    if (is.null(n)) {
+#' GenerateDate(min = 0, max = 25, randomness = FALSE, n = 500ä)
+
+GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, 
+                         min = 0, max = 25, param_list = NULL,
+                         ordered = FALSE, dgp_sd_only = FALSE) {
+
+    # Note: You can either give out random x and y 
+  # or you can pass a x-vector and generate random data 
+  # or the corresponding function values from the DGP
+
+  # Validate input
+  if(is.null(x)){ 
+    if(is.null(n)) {
       stop("Arguments \"n\" or \"x\" are missing, with no default.") # case: neither n nor x provided
     } else {
-      if (randomness) {
-        x <-
-          runif(n, min, max) # case: only n provided + randomness => random generation of x from the uniform
+      if(randomness) {
+        x <- runif(n, min, max) # case: only n provided + randomness => random generation of x from the uniform
       } else {
-        x <-
-          seq(min, max, length.out = n) # case: only n provided + no randomness => even sequence of x created
+        x <- seq(min, max, length.out = n) # case: only n provided + no randomness => even sequence of x created 
       }
     }
-    # if x-vector is provided, then it is taken as it is ----
-  }  else {
-    # if only x-vector is provided but also n is specified, the x-vector is prioritized and taken
-    # n is ignored/overwritten
-    if (!is.null(n)) {
-      warning("\"n\" is ignored, when a vector for x is provided.")
+  }  else { # if only x provided and n not, then the x-vector is taken as it is
+    if(!is.null(n)){
+      warning("n is ignored, when a vector for x is provided.") # both n and x provided => x is taken and n ignored
       n <- length(x)
     }
   }
+
+
   
-  # Generate Parameters (if not provided) ----
-  if (is.null(param_list)) {
+  # Generate Parameters (if not provided)
+  if(is.null(param_list)) {
     param_list <- GenerateParameter()
   }
   
   list2env(param_list, environment())
   
-  # Depending on 'randomness' input, the additional random part is either data 
-  # that is randomly drawn from the normal distribution
-  # with mean = 0 and sd = defined function (see below),
-  # or equal to zero
-  random_part <- function(n, sd) {
-    if (!randomness) {
+  rand <- function(n, sd) {
+    if(!randomness) {
       return(0)
     } else if (randomness) {
-      random_part <- rnorm(n = n, mean = 0, sd = sd)
-      return(random_part)
+      rand <- rnorm(n = n, sd = sd)
+      return(rand)
     }
   }
   
-  # Definie DGP (data generating process)
-  if (!dgp_error_sd_only) {
+  # Definie DGP
+  if(!dgp_sd_only){
     y <-
-      a * x * sin(b * x) + c * x + d +
-      random_part(n, sd = (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2)
-  } else
-    (
-      # In case you want to generate function values from the DGP of sd of error term
-        # (for comparison of estimated sigma with their real underlying function 
-        # or to calculate tolerance interval around real function values)
-      y <- (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2
-    )
+      a * x * sin(b * x) + c * x + d + 
+      rand(n, sd = (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2) 
+  } else(
+    # In case you want to generate sd of error term function 
+    # (for comparison with estimated sigma or to calculate tolerance interval)
+    y <- (e * sin(f * x)) ^ 2 + g + (h) * (x - i) ^ 2
+  )
   
-  # Generate data frame
+  # Dataframe generation
   data <- data.frame(x = x, y = y)
   
-  # Order data (if desired)
+  # Order data
   if(ordered) {
     data <- data[order(data$x), ]
     rownames(data) <- 1:n
   }
-  
-  # Add DGP parameters as an attribute to data frame
+
   attr(data, "DGP_parameters") <- param_list
   
   return(data)
 }
 
-
 #' Generate Parameter
 #'
-#' The function returns a list of randomly generated parameters from the uniform distribution in predefined ranges.
-#' These are needed as an input for the data generating process (GenerateData() function).
+#' The function returns a list of randomly generated parameters for the
+#' parameters needed in the pre-defined function.
 #'
 #' @description
 #' Parameters will be randomly (in an defined interval) generated for the function
@@ -114,10 +100,11 @@ GenerateData <- function(n = NULL,
 #' 
 #' @return a list of the randomly generated parameters a to i
 #' 
-GenerateParameter <- function() {
-  # DGP:
-  # a*x*sin(b*x) + c*x + d
-  # + rand(n, sd = (e * sin(f * x))^2 + g + h * (x-i)^2)
+GenerateParameter <- function(){
+  
+  
+  #a*x*sin(b*x) + c*x + d 
+  #+ rand(n, sd = (e * sin(f * x))^2 + g + h * (x-i)^2)
   
   param_list <-
     list(
@@ -126,13 +113,15 @@ GenerateParameter <- function() {
       c = runif(1, min = -1, max = 1),
       d = runif(1, min = -5, max = 5),
       e = runif(1, min = 0, max = 3),
-      f = runif(1, min = 0, max = 0.2),
-      g = runif(1, min = 5, max = 20),
+      f = runif(1, min = 0, max = 0.2), # hab ich angepasst, da sonst die sigmas zu wellig sind
+      g = runif(1, min = 5, max = 20), # hab ich angepasst für etwas mehr Grundstreuung in den Daten
       h = runif(1, min = 0.01, max = 0.05),
       i = runif(1, min = 0, max = 30)
     )
   
+  
   return(param_list)
+  
 }
 
 

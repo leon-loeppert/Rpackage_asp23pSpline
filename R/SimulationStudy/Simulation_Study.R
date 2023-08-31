@@ -18,14 +18,14 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 #' the package functions as intended. Furthermore, unexpected behaviour can be discovered
 #' and handled.
 #'
-#' @param m number of knot
-#' @param l degree of the estimation
-#' @param d number of basis functions
-#' @param n_vec vector of different number of observations included in the simulation study 
-#' @param simulation_runs number of simulations runs per run with a defined number of observation
-#' @param n_functions number of different functions to randomly simulate
-#' @param study_B boolean if the B-Spline should be looked at with the simulation run
-#' @param study_P boolean if the P-Spline should be looked at with the simulation run
+#' @param m Number of knots
+#' @param l Degree of the basis functions
+#' @param d Number of basis functions
+#' @param n_vec Vector of different number of observations included in the simulation study 
+#' @param simulation_runs Number of simulations runs per run with a defined number of observation
+#' @param n_functions Number of different functions to randomly simulate
+#' @param study_B Boolean if the B-Spline should be looked at with the simulation run
+#' @param study_P Boolean if the P-Spline should be looked at with the simulation run
 #' 
 #' @examples
 #' RunSimulationStudy(m = 40,l = 3, d = m + l - 1, n_vec = c(50,200,500,800),
@@ -239,7 +239,7 @@ RunSimulationStudy <-
 
 # Initialize simulation study ----
 
-  ## Study parameters 
+## Study parameters 
 n_vec <- c(50, 200, 500, 800, 1000) # Vorschlag: c(50, 200, 500, 800, 1000)
 simulation_runs <- 10 # Vorschlag: 30
 n_functions <- 1  # Vorschlag: 10
@@ -258,8 +258,8 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 
 
 
-
-
+#############################
+# Visualize the performance measurements:
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
 
 #metrics_func1 <- readRDS("./SimulationStudy/metrics_func1.rds")
@@ -269,7 +269,9 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #metrics_func5 <- readRDS("./SimulationStudy/metrics_func5.rds")
 #
 #
+#----------------------
 ## Bias for mu
+#
 #plot(metrics_func1$n, metrics_func1$bias_P, type = "line", col = "red")
 #lines(metrics_func3$n, metrics_func3$bias_P, type = "line", col = "blue")
 #lines(metrics_func4$n, metrics_func4$bias_P, type = "line", col = "orange")
@@ -284,6 +286,7 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #  geom_line(aes(x = n, y = bias_P), metrics_func4) +
 #  geom_line(aes(x = n, y = bias_P), metrics_func5) 
 #
+#
 #ggplot() +
 #  geom_line(aes(x = n, y = bias_B, color = "1"), metrics_func1) +
 #  geom_line(aes(x = n, y = bias_B, color = "2"), metrics_func2) +
@@ -291,7 +294,11 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #  #geom_line(aes(x = n, y = bias_B, color = "4"), metrics_func4) +
 #  #geom_line(aes(x = n, y = bias_B, color = "5"), metrics_func5) 
 #
+#
+#----------------------
+#
 ## Empirical standard deviation for mu
+#
 #plot(metrics_func2$n, metrics_func2$esd_P, type = "line", col = "red")
 #plot(metrics_func3$n, metrics_func3$esd_P, type = "line", col = "blue")
 #plot(metrics_func4$n, metrics_func4$esd_P, type = "line", col = "yellow")
@@ -299,7 +306,10 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #plot(metrics_func1$n, metrics_func1$esd_P, type = "line", col = "green")
 #
 #
+#----------------------
+#
 ## Mean squared error for mu
+#
 #plot(metrics_func2$n, metrics_func2$mse_P, type = "line", col = "red")
 #plot(metrics_func3$n, metrics_func3$mse_P, type = "line", col = "blue")
 #plot(metrics_func4$n, metrics_func4$mse_P, type = "line", col = "yellow")
@@ -316,14 +326,25 @@ RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_
 #  
 #
 
-# Vergleiche P-Spline mit B-Spline MSE
-
+#----------------------
+#----------------------
+# Vergleiche P-Spline mit B-Spline 
+#
+#MSE
+#
 #plot(metrics_func1$n, metrics_func1$mse_B, type = "line", col = "blue")
 #lines(metrics_func1$n, metrics_func1$mse_P, col = "red")
+#
+#
+#Bias
 #
 #plot(metrics_func1$n, abs(metrics_func1$bias_B), type = "line", col = "blue")
 #lines(metrics_func1$n, abs(metrics_func1$bias_P), col = "red")
 #
+#ESD
+#
 #plot(metrics_func1$n, metrics_func1$esd_B, type = "line", col = "blue")
 #lines(metrics_func1$n, metrics_func1$esd_P, col = "red")
+#
+#
 

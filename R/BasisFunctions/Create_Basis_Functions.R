@@ -6,15 +6,15 @@
 #'
 #' Calculation of basis functions
 #'
-#' @param z data values
-#' @param a start of the interval; start of the x-values
-#' @param b end of the interval; end of the y-values
-#' @param m number of knots
-#' @param l degree of basis functions
-#' @param first_run argument, if its the first run - important for the knots calculation (default = TRUE)
-#' @param original_run argument, if its the original run (default = TRUE)
-#' @param knots_vec knots vector (default = NULL)
-#' @return object with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation) 
+#' @param z Based on the data these are the x-values
+#' @param a Start of the interval; start of the x-values
+#' @param b End of the interval; end of the x-values
+#' @param m Number of knots
+#' @param l Degree of the basis functions (most common degree 3 is used when calculating a B-Spline, a high degree is choosen when a P-Spline is calculated)
+#' @param first_run Argument, if its the first run - important for the knots calculation (default = TRUE)
+#' @param original_run Argument, if its the original run (default = TRUE)
+#' @param knots_vec Vector of the knots (default = NULL)
+#' @return An object with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation) 
 #' @examples
 #' CreateBasis (z, 1, 20, 20, 3)
 CreateBasis <-
@@ -145,13 +145,13 @@ CreateBasis <-
 #'
 #' Implementation of weighted basis functions
 #'
-#' @param z data values
-#' @param weights the calculated weights
-#' @param parameter assigns information if it is basis matrix for location or scale. For internal use only.
-#' @param purpose purpose of the calculated Basis ("weighted", "penalized"). Input will be stored in its attributes and is for internal use only.
-#' @return object with attributes (weighted Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation)
+#' @param z Based on the data these are the x-values
+#' @param weights The previous calculated weights (for penalized or weighted basis functions)
+#' @param parameter Assigns information if it is basis matrix for location or scale. For internal use only.
+#' @param purpose The purpose of the calculated Basis ("weighted", "penalized"). Input will be stored in its attributes and is for internal use only.
+#' @return An object with attributes (weighted Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation)
 #' @examples
-#' CreateWeightedBasis (Z, weights, "weighted")
+#' CreateWeightedBasis (Z, weights, penalized = TRUE)
 CreateWeightedBasis <-
   function(Z, weights, parameter, penalized = FALSE) {
     # Calculate weighted basis matrix

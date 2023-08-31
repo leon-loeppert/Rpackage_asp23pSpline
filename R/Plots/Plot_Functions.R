@@ -105,8 +105,8 @@ PlotSplines <- function(B_estimation = NULL,
                         show_B = TRUE,
                         show_P = TRUE,
                         show_DGP = FALSE,
-                        data = NULL,
-                        show_data = TRUE) {
+                        show_data = TRUE,
+                        data = NULL) {
   # Input validation
   if (
     # Wrong class for Spline Estimation inputs provided
