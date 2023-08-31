@@ -6,9 +6,9 @@
 ##########################################################
 
 
-###################
+####################
 # Source functions
-###################
+####################
 
 source("./R/Helper/Helper_Functions.R")
 source("./R/Data/Generate_Data.R")
@@ -17,12 +17,19 @@ source("./R/Splines/EstimateSplines_Final_Function.R")
 source("./R/Plots/Plot_Functions.R")
 
 
-#######
-# Data 
-#######
+#####################################
+# Data generation and visualization 
+#####################################
 
 # Data simulation: ----
-data <- GenerateData(n = 500, randomness = TRUE, min = 0, max = 25, ordered = TRUE)
+data <-
+  GenerateData(
+    n = 500,
+    randomness = TRUE,
+    min = 0,
+    max = 25,
+    ordered = TRUE
+  )
 z <- data$x 
 y <- data$y
 
@@ -30,9 +37,9 @@ y <- data$y
 PlotSplines(data = data)
 
 
-##################
+###################
 # Basis functions
-##################
+###################
 
 # Set parameters: ----
 a <- min(z) # left border; recommended to set min(z)

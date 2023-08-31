@@ -145,7 +145,8 @@ summary.SplineEstimation <- function(estimation) {
       cat(" | Iterations:", algorithm$iterations, "\n")
   } else if (
      type == "P-Spline") {
-      cat(" | Initialization: '", algorithm$init_method, "'\nLambda optimization: '", algorithm$lambda_criterion, "'\n", sep = "")
+      cat(" | Initialization: '", algorithm$init_method, 
+          "'\nLambda optimization criterion: '", algorithm$lambda_criterion, "'\n", sep = "")
       if (algorithm$converged) {
         cat("Algorithm converged after", algorithm$iterations$outer, "outer iterations.\n")
       } else {

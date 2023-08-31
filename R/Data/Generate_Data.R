@@ -34,7 +34,7 @@ GenerateData <- function(n = NULL,
                          max = 25,
                          param_list = NULL,
                          ordered = FALSE,
-                         dgp_sd_only = FALSE) {
+                         dgp_error_sd_only = FALSE) {
 
   # If no x vector is provided, create x either at random or in an equidistant sequence within interval ----
   if(is.null(x)){ 
@@ -126,10 +126,10 @@ GenerateParameter <- function() {
   # within predefined intervals
   param_list <-
     list(
-      a = runif(1, min = 1, max = 2),
-      b = runif(1, min = -0.5, max = 0.5),
+      a = runif(1, min = 0.5, max = 1.5),
+      b = runif(1, min = 0.1, max = 0.5),
       c = runif(1, min = -1, max = 1),
-      d = runif(1, min = -5, max = 5),
+      d = runif(1, min = -10, max = 30),
       e = runif(1, min = 0, max = 3),
       f = runif(1, min = 0, max = 0.2),
       g = runif(1, min = 5, max = 20),
