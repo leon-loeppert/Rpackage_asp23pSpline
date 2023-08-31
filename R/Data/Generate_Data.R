@@ -126,6 +126,8 @@ GenerateParameter <- function() {
   # within predefined intervals
   param_list <-
     list(
+      a = runif(1, min = 1, max = 2),
+      b = runif(1, min = -0.5, max = 0.5),
       c = runif(1, min = -1, max = 1),
       d = runif(1, min = -5, max = 5),
       e = runif(1, min = 0, max = 3),
