@@ -83,7 +83,7 @@ RunSimulationStudy <-
       
       m_init <- m
       
-      # Iterate through each sample size for evaluation
+      # Iterate through different sample sizes per function
       for(n in n_vec) {
         
         # Calculate time elapsed
@@ -215,7 +215,7 @@ RunSimulationStudy <-
           metrics_P <- c(bias_P, esd_P, mse_P)
         }
         
-        
+        # Append mean metrics to metrics data frame per function
         newrow <- c(n, metrics_B, metrics_P)
         metrics <- rbind(metrics, newrow)
         

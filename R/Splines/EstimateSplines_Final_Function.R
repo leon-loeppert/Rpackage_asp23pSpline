@@ -1,5 +1,5 @@
 #######################################
-# B- and P-Spline Estimation Function
+# B- and P-Spline estimation function
 # Final function for the user
 #######################################
 

@@ -1,7 +1,7 @@
-######################
+#############################
 # Helper Functions 
-# for P-Optimization
-######################
+# for P-Spline optimization
+#############################
 
 # Definition of Log-Likelihood function:
 LogLikelihood <- function(y, mu, sigma) {

@@ -1,7 +1,7 @@
-###################
+################################
 # Plot Functions
-###################
-
+# for Basis matrix and Splines
+################################
 
 #' PlotBasisCurves
 #'
@@ -437,6 +437,5 @@ PlotSplines <- function(B_estimation = NULL,
                                         size = 8))
     
   }
-  
   return(plt)
 }

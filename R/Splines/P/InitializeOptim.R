@@ -1,7 +1,7 @@
-#############################
-# Initialize P-Optimization
+####################################
+# Initialize P-Spline optimization
 # Input for outer iteration
-#############################
+####################################
 
 InitializeOptim <-
   function(Z,

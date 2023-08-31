@@ -1,7 +1,7 @@
-###############################
-# P-Estimation Function
+################################
+# P-Spline estimation function
 # Input for EstimateSplines()
-###############################
+################################
 
 source("./R/Splines/P/InitializeOptim.R")
 source("./R/Splines/P/Outer.R")

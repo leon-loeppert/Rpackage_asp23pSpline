@@ -2,7 +2,7 @@
 # Setting up methods for our own 
 # 'SplineEstimation' output class:
 ####################################
-#  ----
+
 setClass("SplineEstimation")
 
 # AIC
@@ -35,8 +35,8 @@ residuals.SplineEstimation <- function(estimation) {
 
 #' summary.SplineEstimation
 #'
-#' The summary function returns an output on the console which gives an overview over the 
-#' object created by the SplineEstimation.
+#' The summary method returns an output on the console which gives an overview over the 
+#' object created by the SplineEstimation function.
 #'
 #' @param estimation The object created by EstimateSplines()
 #' @return The summary provides the estimation type used, informations about the underlying basis functions,
