@@ -18,8 +18,8 @@
 #' @param randomness Boolean if x and y should have random dispersion (default = TRUE), 
 #' if FALSE equidistant x-values will be created in the specified interval together with the exact function values of the underlying DGP.
 #' @param x vector of predefined x values. Only random values for y will be generated (default = NULL). 
-#' @param lower Number which defines the lower boundary of the interval of the generated x values.
-#' @param upper Nnumber which defines the upper boundary of the interval of the generated x values.
+#' @param min Number which defines the lower boundary of the interval of the generated x values.
+#' @param max Number which defines the upper boundary of the interval of the generated x values.
 #' @param param_list List which must include the parameters 'a' to 'i'. If not specified, values are generated at random.
 #' @param ordered Boolean if the returned data should be ordered by the x-values (default = FALSE).
 #' @param dgp_error_sd_only Boolean if the created data should be based on the scale function only (default = FALSE).
@@ -30,8 +30,8 @@
 GenerateData <- function(n = NULL,
                          randomness = TRUE,
                          x = NULL,
-                         lower = 0,
-                         upper = 25,
+                         min = 0,
+                         max = 25,
                          param_list = NULL,
                          ordered = FALSE,
                          dgp_sd_only = FALSE) {
@@ -43,9 +43,9 @@ GenerateData <- function(n = NULL,
       stop("Arguments \"n\" or \"x\" are missing, with no default.") # case: neither n nor x provided
     } else {
       if(randomness) {
-        x <- runif(n, lower, upper) # case: only n provided + randomness => random generation of x from the uniform
+        x <- runif(n, min, max) # case: only n provided + randomness => random generation of x from the uniform
       } else {
-        x <- seq(lower, upper, length.out = n) # case: only n provided + no randomness => even sequence of x created 
+        x <- seq(min, max, length.out = n) # case: only n provided + no randomness => even sequence of x created 
       }
     }
   } else { # if only x provided and n not, then the x-vector is taken as it is
@@ -55,8 +55,6 @@ GenerateData <- function(n = NULL,
   }
 }
 
-
-  
   # Generate Parameters (if not provided)
   if(is.null(param_list)) {
     param_list <- GenerateParameter()
