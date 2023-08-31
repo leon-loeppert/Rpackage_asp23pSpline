@@ -25,6 +25,7 @@
 \usepackage{acronym}
 \usepackage{tablefootnote} % for table footnotes
 \usepackage{amssymb}
+\usepackage{minted}
 
 %\usepackage[printonlyused]{acronym}
 \usepackage[%
@@ -56,7 +57,7 @@ Compared to linear models, splines tend to introduce less bias. By being flexibl
 One way around this issue is to use P-Splines. These introduce an additional penalty parameter which punishes flexibility. The smaller the penalty the more flexible the function; the larger the penalty, the more smooth the function. 
 The optimal penalty parameter lambda $\lambda$ is then determined with cross-validation \textit{or another optimization algorithm}.
 
-In the following we will introduce our R-Package \textit{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
+In the following we will introduce our R-Package \mintinline{latex}{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
 To do so we firstly,...
 
 
@@ -248,11 +249,11 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 \newpage
 \section{Implementation}
 
-The \textit{CreateBasis()} function takes several parameters: z (data values), a (start of the interval), b (end of the interval), m (number of knots), l (degree of basis functions) and knots\_vec (the vector of the knots).
+The \mintinline{latex}{CreateBasis()} function takes several parameters: z (data values), a (start of the interval), b (end of the interval), m (number of knots), l (degree of basis functions) and knots\_vec (the vector of the knots).
 This function calculates a basis matrix for a given set of data values using basis functions. Basis functions are often used in techniques like splines for approximating curves or surfaces.The basis matrix is constructed based on the calculated knot positions and other parameters using a series of calculations.
 The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
 
-The \textit{CreateWeightedBasis()} function takes the Z matrix (a basis matrix created using \textit{CreateBasis()}) and a boolean parameter, if the looked at scenario is the penalized one or not.
+The \mintinline{latex}{CreateWeightedBasis()} function takes the Z matrix (a basis matrix created using \mintinline{latex}{CreateBasis()}) and a boolean parameter, if the looked at scenario is the penalized one or not.
 This function calculates a weighted basis matrix by element-wise multiplication of the Z matrix with a diagonal matrix created from the weights.
 Attributes of the weighted matrix are copied from the original Z matrix, and a new attribute "transformations" is added to indicate if the matrix is weighted and possibly penalized. The function returns the weighted basis matrix.
 
@@ -267,8 +268,9 @@ Therefore we generate random data based on a pre-defined function. The function 
 \begin{equation}
     \textbf{a}  x * \sin(\textbf{b}x) + \textbf{c}x + \textbf{d} 
     + \text{ r}\left(\text{sd} = \left(\textbf{e} * \sin(\textbf{f}x)\right)^2 + \textbf{g} + \textbf{h} * (x- \textbf{i})^2\right)
+    \label{formula_datageneration}
 \end{equation}
-where the function $r$ describes the rnorm() function in R and  the different variables are random but fixed numbers from defined intervals:
+where the function $r$ describes the \mintinline{latex}{rnorm()} function in R and  the different variables are random but fixed numbers from defined intervals:
 %intervalle angeben
 \begin{table} [H]
     \begin{tabular}{lllll}
@@ -279,7 +281,9 @@ where the function $r$ describes the rnorm() function in R and  the different va
 \end{table}
 With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios. 
 
-We look at the quality of performance using the following measurements:
+With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs and number of different random generated functions as in (\ref{formula_datageneration}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions.
+
+We look within the function at the quality of performance using the following measurements:
 
 \begin{table}[H]
     \centering
@@ -298,14 +302,14 @@ To evaluate the performance we calculate the measurements for bias, empirical st
 
 \subsection{Results}
 
-\textbf{Bias :}\\
-Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration.
+\textbf{Bias:}\\
+Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration. 
 
-\textbf{Empirical standard deviation (ESD) :} \\
-Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the ESD for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the ESD of the splines cross in the end and therefore indicates that the ESD of the B-Spline is closer to zero whereas the ESD of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small ESD is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here.
+\textbf{Empirical standard deviation (ESD):} \\
+Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the ESD for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the ESD of the splines cross in the end and therefore indicates that the ESD of the B-Spline is closer to zero whereas the ESD of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small ESD is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here. \\
 
-\textbf{Mean Squared Error (MSE) :} \\
-In the case of MSE the B-Spline starts at a higher level and even increases at the beginning. Both splines approaching zero with increasing amount of observations. 
+\textbf{Mean Squared Error (MSE):} \\
+In the case of MSE the B-Spline starts at a higher level and increases at the beginning. When looking at the MSE from P-Spline, there are also cases where the function is alternating but still running towards zero. Both splines approaching zero with increasing amount of observations. 
 
 \newpage
 
