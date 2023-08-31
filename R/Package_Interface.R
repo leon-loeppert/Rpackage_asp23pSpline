@@ -110,6 +110,10 @@ P_plot <- PlotSplines(P_estimation = P_estimation,
                      legend = T)
 P_plot
 
+######################################
+# Visualization of B- and P-Splines
+######################################
+
 # Comparison of B- and P-spline: -----
 ggarrange(B_plot, 
          P_plot, 
