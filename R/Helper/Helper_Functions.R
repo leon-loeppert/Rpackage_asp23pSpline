@@ -1,3 +1,7 @@
+###################
+# Helper Functions
+###################
+
 # load dependencies
 library(ggplot2)
 library(ggpubr)
@@ -6,24 +10,31 @@ library(lmls)
 
 #' CreateKnots
 #'
-#' Create vector of knots. For internal use only.
+#' CreateKnots function generates a vector of knots for B-Spline or P-Spline basis functions.
+#' The knots are calculated either equidistantly or based on the given interval.
 #'
-#' @param a Start of the interval
-#' @param b End of the interval
-#' @param m Number of knots
-#' @param equidistant  Argument, if the knots are equidistant or not
-#' @return List of knots are given
-#' @examples
-#' CreateKnots (0,10,20,TRUE)
+#' @param a The start of the interval.
+#' @param b The end of the interval.
+#' @param m The number of knots to generate.
+#' @param equidistant Boolean value, if the knots should be generated equidistantly (default TRUE).
+#' @return A vector of knots for the basis functions.
+#' @example 
+#' CreateKnots(0,25,30,equidistant)
 CreateKnots <- function(a, b, m, equidistant = TRUE) {
+  
+  # Calculate the step size (distance between knots)
   h <- (b - a) / (m - 1)
+  
+  
   knots <- c()
+  # Loop through each knot index and calculate its value
   for (j in 1:m) {
     knots[j] <- a + (j - 1) * h
   }
-
+  
   return(knots)
 }
+
 
 #' Indicator-Function
 #'
@@ -56,19 +67,20 @@ ind <- function(z, m, knots, j) {
 
 #' PenaltyMatrix
 #'
-#' Create a penalty matrix based on difference matrix of a given order.
+#' PenaltyMatrix function generates a penalty matrix for regularization in spline smoothing.
+#' The penalty matrix helps control the smoothness of the estimated spline function.
 #'
-#' @param k Number of parameters (basis matrices) or size of the difference matrix
+#' @param k Number of parameters (basis matrices) or size of the difference matrix.
 #' @param order Specified order of difference matrix. For P-Splines usually order = 2 is used.
-#' @return List of knots are given 
+#' @return A penalty matrix used for regularization in spline smoothing.
 #' @examples
 #' diffmatrix (42, 1)
 # Create a difference matrix for k parameters of specified order
 PenaltyMatrix <- function(k, order = 2) {
+  # Calculate the difference matrix with specified order
   D <- diff(diag(k), diff = order)
+  # Calculate the penalty matrix by taking the cross product of the difference matrix
   K <- crossprod(D)
   return(K)
 }
-
-
 

@@ -1,3 +1,8 @@
+###################
+# Plot Functions
+###################
+
+
 #' PlotBasisCurves
 #'
 #' Depending on the input argument for 'Z' this function returns 
@@ -18,6 +23,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   knots_vec <- attributes(Z)$knots_vec
   basis_type <- attributes(Z)$transformations
   
+  # Create a data frame for plotting
   df <-
     data.frame(
       x = rep(z, times = d),
@@ -25,7 +31,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
       element = rep(1:d, each = n)
     )
   
-  # Setting up plot ----
+  # Setting up the plot ----
   plt <-
     ggplot(df, aes(
       x = x,
@@ -58,6 +64,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   l <- attrZ$degree
   m <- attrZ$knots
   
+  # Creating the caption text
   caption_text <- 
     substitute(
       "Note: The" ~d~ "underlying basis functions are of degree" ~l~ "and based on" ~m~ "knots.")
@@ -78,6 +85,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
     )
   return(plt)
 }
+
 
 #' PlotSplines
 #'
@@ -244,11 +252,13 @@ PlotSplines <- function(B_estimation = NULL,
       legend.title = element_blank()
     )
   
+  # add data
   if (show_data == TRUE) {
     plt <- plt +
       geom_point(aes(y = f), alpha = 0.4)
   }
   
+  # add DGP
   if (show_DGP == TRUE) {
     plt <-
       plt +

@@ -1,3 +1,7 @@
+##################################
+# Generate random data
+##################################
+
 #' Generate Data
 #'
 #' Creates a dataframe dependend on a predefined function and randomly created parameters.
@@ -18,13 +22,12 @@
 #' @param dgp_sd_only Boolean if the creating data should be based on the predefined function with the standard deviation (FALSE) or just the standard deviation (TRUE) (default = FALSE)
 #' @return Data frame of the created data
 #' @examples
-#' GenerateDate(min = 0, max = 25, randomness = FALSE, n = 500ä)
-
+#' GenerateDate(min = 0, max = 25, randomness = FALSE, n = 500)
 GenerateData <- function(n = NULL, randomness = TRUE, x = NULL, 
                          min = 0, max = 25, param_list = NULL,
                          ordered = FALSE, dgp_sd_only = FALSE) {
 
-    # Note: You can either give out random x and y 
+  # Note: You can either give out random x and y 
   # or you can pass a x-vector and generate random data 
   # or the corresponding function values from the DGP
 
@@ -89,6 +92,10 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL,
   return(data)
 }
 
+################################################
+# Generate parameters for the data generation
+################################################
+
 #' Generate Parameter
 #'
 #' The function returns a list of randomly generated parameters for the
@@ -99,13 +106,13 @@ GenerateData <- function(n = NULL, randomness = TRUE, x = NULL,
 #' \eqn{y = a*x* \sin{b*x}+c*x + d + + rand(n, \sd = (e * \sin{f * x})^2 + g + (h)*(x-i)^2)}.
 #' 
 #' @return a list of the randomly generated parameters a to i
-#' 
 GenerateParameter <- function(){
   
+  #function underlying the data generation
+  #a*x*sin(b*x) + c*x + d + rand(n, sd = (e * sin(f * x))^2 + g + h * (x-i)^2)
   
-  #a*x*sin(b*x) + c*x + d 
-  #+ rand(n, sd = (e * sin(f * x))^2 + g + h * (x-i)^2)
-  
+  #random generation of the parameters needed in the function
+  #within defined intervals
   param_list <-
     list(
       a = runif(1, min = 1, max = 2),
@@ -113,8 +120,8 @@ GenerateParameter <- function(){
       c = runif(1, min = -1, max = 1),
       d = runif(1, min = -5, max = 5),
       e = runif(1, min = 0, max = 3),
-      f = runif(1, min = 0, max = 0.2), # hab ich angepasst, da sonst die sigmas zu wellig sind
-      g = runif(1, min = 5, max = 20), # hab ich angepasst für etwas mehr Grundstreuung in den Daten
+      f = runif(1, min = 0, max = 0.2), 
+      g = runif(1, min = 5, max = 20), 
       h = runif(1, min = 0.01, max = 0.05),
       i = runif(1, min = 0, max = 30)
     )
