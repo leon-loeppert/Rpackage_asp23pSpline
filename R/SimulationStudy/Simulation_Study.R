@@ -131,7 +131,7 @@ RunSimulationStudy <-
             
             # Rerun current simulation run on numerical computation error 
             if(class(B_estimation) == "try-error"){ 
-              message("  Computational error in simulation run ", sim_run, "...", " Too few obervations. Trying again with new data.")
+              message("     Computational error in simulation run ", sim_run, "...", " Too few obervations. Trying again with new data.")
               next 
             }
           }
@@ -167,7 +167,7 @@ RunSimulationStudy <-
             
             # Rerun current simulation run on numerical computation error 
             if(class(P_estimation) == "try-error"){ 
-              message("  Computational error in simulation run ", sim_run, "...", " Too few obervations. Trying again with new data.")
+              message("     Computational error in simulation run ", sim_run, "...", " Too few obervations. Trying again with new data.")
               next
             }
           }
