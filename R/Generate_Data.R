@@ -106,16 +106,12 @@ GenerateData <- function(n = NULL,
 # Generate parameters for the data generation
 ###############################################
 
-#' GenerateParameter
-#'
-#' The function returns a list of randomly generated parameters from the uniform distribution in predefined ranges.
+#' GenerateParameterd#'
+#' @description The function returns a list of randomly generated parameters from the uniform distribution in predefined ranges.
 #' These are needed as an input for the data generating process (GenerateData() function).
-#'
-#' @description
-#' Parameters will be randomly (in an defined interval) generated for the function
-#' @return a list of the randomly generated parameters a to i
+#' @return a list of the randomly generated parameters 'a' to 'i'
 #' @import stats
-#' @noRd
+#' @export GenerateParameter
 GenerateParameter <- function() {
   # Data generating process:
   # a*x*sin(b*x) + c*x + d

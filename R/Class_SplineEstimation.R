@@ -5,6 +5,7 @@
 
 #' Setting SplineEstimation class
 #' @import methods
+#' @noRd
 setClass("SplineEstimation")
 
 # AIC
