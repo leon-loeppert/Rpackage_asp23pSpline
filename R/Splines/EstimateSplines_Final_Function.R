@@ -63,7 +63,7 @@ EstimateSplines <-
     a <- lower
     b <- upper
     z <- x
-    
+  
     # Input validation
     if (length(x) != length(y)) {
       stop("Lengths of x and y differ.")

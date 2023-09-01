@@ -144,7 +144,7 @@ RunSimulationStudy <-
             if(study_B) {
               init_method <- "estimation_result" # Such that it will take the same B-Spline data
               estimation_result <- B_estimation
-              m <- estimation_result$basis_matrix$knots
+              m <- estimation_result$basis_matrix$knots$m
             } else {
               init_metod <- "lmls"
               estimation_result <- NULL
