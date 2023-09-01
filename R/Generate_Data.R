@@ -24,9 +24,8 @@
 #' @param ordered Boolean if the returned data should be ordered by the x-values (default = FALSE).
 #' @param dgp_error_sd_only Boolean if the created data should be based on the scale function only (default = FALSE).
 #' @return Data frame of the created data.
-
-#' @examples
-#' GenerateDate(min = 0, max = 25, randomness = FALSE, n = 500)
+#' @import stats
+#' @export GenerateData
 GenerateData <- function(n = NULL,
                          randomness = TRUE,
                          x = NULL,
@@ -107,16 +106,16 @@ GenerateData <- function(n = NULL,
 # Generate parameters for the data generation
 ###############################################
 
-#' Generate Parameter
+#' GenerateParameter
 #'
 #' The function returns a list of randomly generated parameters from the uniform distribution in predefined ranges.
 #' These are needed as an input for the data generating process (GenerateData() function).
 #'
 #' @description
 #' Parameters will be randomly (in an defined interval) generated for the function
-#' 
 #' @return a list of the randomly generated parameters a to i
-#' 
+#' @import stats
+#' @noRd
 GenerateParameter <- function() {
   # Data generating process:
   # a*x*sin(b*x) + c*x + d

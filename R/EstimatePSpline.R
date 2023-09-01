@@ -3,12 +3,7 @@
 # Input for EstimateSplines()
 ################################
 
-source("./R/Splines/P/InitializeOptim.R")
-source("./R/Splines/P/Outer.R")
-source("./R/Splines/P/InnerMu.R")
-source("./R/Splines/P/InnerSigma.R")
-source("./R/Splines/P/FindLambda.R")
-source("./R/Splines/P/Helper_Functions_pOptimization.R")
+#' @import lmls
 
 EstimatePSpline <-
   function(Z,
@@ -42,7 +37,7 @@ EstimatePSpline <-
         order_penalty_matrix = order_penalty_matrix
       )
       # Gives out: d, m, lambda_mu = 0, lambda_sigma = 0, sigma, mu, K, tZ, n
-    list2env(init_results, env = environment())
+    list2env(init_results, envir = environment())
     environment(outer_iteration) <- environment()
     
     # Run outer iteration ----

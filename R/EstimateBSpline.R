@@ -3,6 +3,13 @@
 # Input for EstimateSplines()
 ###############################
 
+#' EstimateBSpline
+#' 
+#' Estimation function for estimating B-Splines. Based on "lmls"-package algorithm.
+#' @noRd
+#' @import lmls
+#' @import stats
+
 EstimateBSpline <- function(Z, y) {
   # Estimate B-Spline with lmls-package ----
   regdata <- data.frame(y = y, Z = Z)

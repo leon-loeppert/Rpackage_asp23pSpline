@@ -3,6 +3,11 @@
 # Input for outer iteration
 ####################################
 
+#' InitializeOptim
+#'
+#' Initializes the P-Spline optimization algorithm with initial values. The output is based on the choosen "input_method".
+#' @import stats
+#' @noRd
 InitializeOptim <-
   function(Z,
            y,

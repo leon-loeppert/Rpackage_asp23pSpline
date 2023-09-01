@@ -2,27 +2,22 @@
 # Helper Functions
 ####################
 
-# load dependencies
-library(ggplot2)
-library(ggpubr)
-library(ggtext)
-library(lmls)
-
 #' CreateKnots
 #'
 #' CreateKnots function generates a vector of knots for B-Spline or P-Spline basis functions.
 #' The knots are calculated based on the given interval. For internal use only.
 #'
+#' @import stats
 #' @param a The start of the interval.
 #' @param b The end of the interval.
 #' @param m The number of knots to generate.
-#' @param quantile_based Boolean value, if the knots should be generated based 
+#' @param quantile_based Specifies whether quantile-based knots should be calculated (TRUE) or equidistant (FALSE) 
+#' @param z If quantile-based is TRUE, the z-values have to be provided.
 #' on quantiles of the explanatory variable. Adapts better to its distribution 
 #' since many knots are placed in areas where a large number of observations is observed 
 #' (default is FALSE, which are equidistant knots).
 #' @return A vector of knots for the basis functions.
-#' @example 
-#' CreateKnots(0,25,30,equidistant)
+#' @export CreateKnots
 CreateKnots <- function(a, b, m, quantile_based = FALSE, z = NULL) {
   
   if (!quantile_based) {
@@ -36,23 +31,16 @@ CreateKnots <- function(a, b, m, quantile_based = FALSE, z = NULL) {
     if (is.null(z)) {
       stop("If quantile-based knot calculation is desired, vector of z-values has to be provided.")
     }
-    knots <- quantile(z, (1:m - 1)/(m-1))
+    knots <- stats::quantile(z, (1:m - 1)/(m-1))
   }
   return(knots)
 }
 
 
 #' Indicator-Function
-#'
+#' 
 #' Calculates the basis functions for degree 0.
-#'
-#' @param z Z-values of a data frame 
-#' @param m Number of knots
-#' @param knots List of knots
-#' @param j Index of specific knot
-#' @return List of knots are given
-#' @examples
-#' ind(z,20,knots,3)
+#' @noRd
 ind <- function(z, m, knots, j) {
   d <- m - 1
   # Formula for all columns (basis functions) but the last
@@ -79,9 +67,8 @@ ind <- function(z, m, knots, j) {
 #' @param k Number of parameters (basis matrices) or size of the difference matrix.
 #' @param order Specified order of difference matrix. For P-Splines usually order = 2 is used.
 #' @return A penalty matrix used for regularization in spline smoothing.
-#' @examples
-#' diffmatrix (42, 1)
-# Create a difference matrix for k parameters of specified order
+#' @export PenaltyMatrix
+
 PenaltyMatrix <- function(k, order = 2) {
   # Calculate the difference matrix with specified order
   D <- diff(diag(k), diff = order)

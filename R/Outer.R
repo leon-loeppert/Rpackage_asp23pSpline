@@ -4,6 +4,11 @@
 # Input for EstimatePSpline()
 ###############################
 
+
+#' outer_iteration
+#' 
+#' Outer iteration of the RS P-Spline optimization algorithm. Input for EstimatePSpline() function.
+#' @noRd
 outer_iteration <-
   function(Z,
            y,
@@ -64,7 +69,7 @@ outer_iteration <-
       environment(InnerMu) <- environment()
       inner_mu_results <-
         InnerMu(mu, sigma, lambda_mu, maxit_inner_mu)
-      list2env(inner_mu_results, env = environment())
+      list2env(inner_mu_results, envir = environment())
       
       inner_mu_iterations_sum <-
         inner_mu_iterations_sum + inner_mu_iterations
@@ -112,7 +117,7 @@ outer_iteration <-
       environment(InnerSigma) <- environment()
       inner_sigma_results <-
         InnerSigma(mu, sigma, lambda_sigma, maxit_inner_sigma)
-      list2env(inner_sigma_results, env = environment())
+      list2env(inner_sigma_results, envir = environment())
       inner_sigma_iterations_sum <-
         inner_sigma_iterations_sum + inner_sigma_iterations
       

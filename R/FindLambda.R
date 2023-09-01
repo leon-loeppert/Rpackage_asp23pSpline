@@ -7,6 +7,12 @@
 #   Input for outer iteration
 ###############################
 
+#' FindLambda
+#' 
+#' Finding optimal value of lambda within a predefined interval and based on an optimization target function. Criteria are minimizing GAIC or GCV value.
+#' @noRd
+#' @import stats
+
 FindLambda <-
   function(criterion = "GAIC",
            parameter,

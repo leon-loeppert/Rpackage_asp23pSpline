@@ -3,52 +3,76 @@
 # 'SplineEstimation' output class:
 ####################################
 
+#' Setting SplineEstimation class
+#' @import methods
 setClass("SplineEstimation")
 
 # AIC
-AIC.SplineEstimation <- function(estimation) {
-  estimation$goodness_of_fit$AIC
+#' AIC.SplineEstimation
+#' 
+#' Method that returns AIC from an "SplineEstimation" output.
+#' @noRd
+#' @export
+AIC.SplineEstimation <- function(object, ..., k = 2) {
+  object$goodness_of_fit$AIC
 }
 
 # logLik
-logLik.SplineEstimation <- function(estimation) {
-  estimation$goodness_of_fit$logLik
+#' logLik.SplineEstimation
+#' 
+#' Method that returns Log-Likelihood from an "SplineEstimation" output.
+#' @noRd
+#' @export
+logLik.SplineEstimation <- function(object, ...) {
+  object$goodness_of_fit$logLik
 }
 
 # coef
-coef.SplineEstimation <- function(estimation) {
-  estimation$weights
+#' coef.SplineEstimation
+#' 
+#' Method that returns coefficients from an "SplineEstimation" output.
+#' @noRd
+#' @export
+coef.SplineEstimation <- function(object, ...) {
+  object$weights
 }
 
 # predict
-predict.SplineEstimation <- function(estimation) {
-  estimation$fitted
+#' predict.SplineEstimation
+#' 
+#' Method that returns fitted values (predictions) from an "SplineEstimation" output.
+#' @noRd
+#' @export
+predict.SplineEstimation <- function(object, ...) {
+  object$fitted
 }
 
 # residuals
-residuals.SplineEstimation <- function(estimation) {
-  estimation$residuals
+#' residuals.SplineEstimation
+#' 
+#' Method that returns residuals from an "SplineEstimation" output.
+#' @noRd
+#' @export
+residuals.SplineEstimation <- function(object, ...) {
+  object$residuals
 }
 
 
 # Summary function ----
 
 #' summary.SplineEstimation
-#'
 #' The summary method returns an output on the console which gives an overview over the 
 #' object created by the SplineEstimation function.
-#'
 #' @param estimation The object created by EstimateSplines()
 #' @return The summary provides the estimation type used, informations about the underlying basis functions,
 #' the used algorithm, deviance residuals, as well as the location coefficients(identity link) and 
 #' scale coefficients (log link). Also, if used then penalization parameters are displayed and
 #' number of observations, dfs and different criteria are given. 
-#' 
-#' @examples
-#' object <- EstimateSplines(z, y, knots = m, degree = l,spline_type = "B")
-#' summary(object)
-summary.SplineEstimation <- function(estimation) {
-  list2env(estimation, envir = environment())
+#' @import stats
+#' @export
+#' @noRd
+summary.SplineEstimation <- function(object, ...) {
+  list2env(object, envir = environment())
   
   # Setting up data for residual deviance:
   residual_info <-
@@ -62,8 +86,8 @@ summary.SplineEstimation <- function(estimation) {
   
   # Setting up data for location coefficients (Estimates, SE, t, p, stars):
   basis_names <- colnames(basis_matrix$Z)
-  loc_est <- estimation$weights$location
-  loc_se <- sqrt(diag(estimation$vcov$location))
+  loc_est <- weights$location
+  loc_se <- sqrt(diag(vcov$location))
   loc_t <- loc_est / loc_se
   df_residual_loc <-
     ifelse(type == "B-Spline", df$residual, effective_df$residual)

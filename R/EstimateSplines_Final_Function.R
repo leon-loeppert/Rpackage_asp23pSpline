@@ -3,30 +3,37 @@
 # Final function for the user
 #######################################
 
-source("./R/Splines/B/EstimateBSpline.R")
-source("./R/Splines/P/EstimatePSpline.R")
-source("./R/Splines/Class_SplineEstimation.R")
-
 #' EstimateSplines
 #'
 #' The summary function returns an output on the console which gives an overview over the 
 #' object created by the SplineEstimation.
 #'
+#' @import lmls
 #' @param x The data x-values 
 #' @param y The data y-values
 #' @param lower Lower bound of basis functions (default = min(x))
 #' @param upper Upper bound of basis functions (default = max(x))
 #' @param knots Number of knots (default = 40)
 #' @param degree Degree of the basis functions (default = 3)
+#' @param quantile_based Specifies whether quantile-based knots should be calculated (TRUE) or equidistant (FALSE)
 #' @param spline_type Type of the Spline, B- or P-Spline (default = "P")
 #' @param init_method The inital method which is used when the P-Spline is estimated ("lmls", "ols", "sample_statistics" (mean and sd), "estimation_result" from previous estimations)
 #' @param estimation_result When "estimation_result" is used as the initialization method, the object from the previous needs to be given.
-#' 
-#' @return 
-#' An object is returned, which includes all infos about the estimated spline.
-#' 
-#' @examples
-#' EstimateSplines(z, y, knots = m, degree = l, spline_type = "B")
+#' @param outer_tol bla
+#' @param mu_tol bla
+#' @param sigma_tol bla
+#' @param maxit_outer bla
+#' @param maxit_inner_mu bla
+#' @param maxit_inner_sigma bla
+#' @param lambda_criterion bla
+#' @param max_lambda_mu bla
+#' @param max_lambda_sigma bla
+#' @param lambda_optim_step bla
+#' @param trace bla
+#' @param simstudy bla
+#' @param order_penalty_matrix bla
+#' @return An object is returned, which includes all infos about the estimated spline.
+#' @export EstimateSplines
 EstimateSplines <-
   function(x,
            y,
@@ -52,7 +59,6 @@ EstimateSplines <-
            lambda_optim_step = 2,
            trace = TRUE,
            simstudy = FALSE,
-           Z_to_env = TRUE,
            order_penalty_matrix = 2) {
 
     # Backup initial number of knots (in case it gets reduced)
@@ -95,13 +101,8 @@ EstimateSplines <-
           "Since initialization method is not \"estimation_result\", the \"estimation_result\" input will be ignored."
         )
       }
-      Z <<- CreateBasis(z, a, b, m, l,
-                        quantile_based = quantile_based)
-    }
-    
-    # Backup of Z in case number of knots m gets reduced
-    if (Z_to_env) {
-      Z_init <- Z
+      Z <- CreateBasis(z, a, b, m, l,
+                       quantile_based = quantile_based)
     }
     
     # Calculation of B-Spline: ----
@@ -113,7 +114,7 @@ EstimateSplines <-
             # When facing error or warning (especially no convergence) => reduce number of knots by 1
             while (m > 1) {
               m <- m - 1
-              Z <<- CreateBasis(z, a, b, m, l,
+              Z <- CreateBasis(z, a, b, m, l,
                                 quantile_based = quantile_based)
               tryCatch({
                 estimation <- EstimateBSpline(Z, y)
@@ -131,8 +132,8 @@ EstimateSplines <-
           warning = function(w) {
             while (m > 1) {
               m <- m - 1
-              Z <<- CreateBasis(z, a, b, m, l,
-                                quantile_based = quantile_based)
+              Z <- CreateBasis(z, a, b, m, l,
+                               quantile_based = quantile_based)
               tryCatch({
                 estimation <- EstimateBSpline(Z, y)
                 break # if no error or warning, loop will break here and return estimation output
@@ -175,7 +176,7 @@ EstimateSplines <-
           # Only catch error, not warnings, since many warnings are implemented our functions (see input validation!)
           while (m > 2) {
             m <- m - 1
-            Z <<- CreateBasis(z, a, b, m, l,
+            Z <- CreateBasis(z, a, b, m, l,
                               quantile_based = quantile_based)
             tryCatch({
               estimation <-
@@ -214,7 +215,7 @@ EstimateSplines <-
     }
     
     # Final assurance if estimation was successful
-    if (class(estimation) != "SplineEstimation") {
+    if (!inherits(estimation, "SplineEstimation")) {
       stop("Error in P-Spline estimation. Number of observations probably too low.")
     } else {
       # If yes and number of m was reduced, send out warning that informs the user about this fact.
@@ -225,24 +226,8 @@ EstimateSplines <-
             "The inital number of knots m = ", m_init,
             " was too large and led to numerical problems ",
             "It was automatically reduced to m = ", m,
-            " knots and the Z-matrix was recalculated. "
+            " knots and the Z-matrix was recalculated. You can access it in the estimation output."
           )
-        # If number of knots was reduced and specified by user,
-        # new and old Z-matrices can be assigned to global environment
-        if (Z_to_env) {
-          warning_text <-
-            paste0(
-              warning_text,
-              "You can access the initial and adjusted Z-matrices in the global environment."
-            )
-          assign("Z", Z, envir = globalenv())
-          assign("Z_init", Z_init, envir = globalenv())
-          
-        } else {
-          warning_text <-
-            paste0(warning_text,
-                   "You can access it in the estimation output.")
-        }
         warning(warning_text)
         estimation$algorithm$init_knots <- m_init
       }

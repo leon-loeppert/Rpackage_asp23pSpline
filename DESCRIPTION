@@ -1,13 +1,15 @@
 Package: asp23pSpline
 Type: Package
-Title: P-Splines
-Version: 0.1.0
-Author: Heinke Thordsen, Leon Loeppert, Laura Boehme
-Maintainer: heinke.thordsen@stud.uni-goettingen.de, leon.loeppert@stud.uni-goettingen.de, laura.boehme@stud.uni-goettingen.de
-Description: Estimation of non-linear covariate effects with p-splines
-             (= implementation of the basis functions / design matrix and the smoothness
-             penalty + an optimization algorithm)
-License: What license is it under?
+Title: Estimation of Non-Linear Covariate Effects with B- And P-Splines
+Version: 1.0.0
+Date: 2023-09-15
+Authors@R: c(
+  person("Leon", "Loeppert", email = "leon.loeppert@stud.uni-goettingen.de", role = c("aut", "cre")),
+  person("Laura", "Boehme", email = "laura.boehme@stud.uni-goettingen.de", role = "aut"))
+Description: We estimate a Gaussian location-scale regression model based on B- and P-Splines for the mean and the standard deviation of a dependend variable. In our package, the model is based on B- and/or P-Splines. We implement the calculation of basis functions and the design matrix. The estimation of B-Splines is based on the "lmls" package from Riebl, H. (2022). Our P-Spline optimization algorithm is based on a reweighted least squares optimization algorithm following Stasinopoulos et al. (2017) and implements the optimization of a smoothness penalty parameter. Furthermore, we provide functions for random data generation, plotting our SplineEstimation objects as well as the data generating process, and a simulation study.
+Depends: R (>= 4.1.0), stats (>= 4.1.0), methods (>= 4.1.0), lmls (>= 0.1.0), ggplot2 (>= 3.4.1)
+Suggests: ggpubr (>= 0.6.0)
+License: GPL
 Encoding: UTF-8
 LazyData: true
 RoxygenNote: 7.2.3

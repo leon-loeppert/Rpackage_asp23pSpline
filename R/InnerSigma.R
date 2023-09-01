@@ -5,7 +5,10 @@
 #   Input for outer iteration
 ##############################
 
-
+#' InnerSigma
+#' 
+#' Inner sigma optimization (keeping mu constant). Input for outer iteration.
+#' @noRd
 InnerSigma <-
   function(mu, sigma, lambda_sigma, maxit_inner_sigma) {
     if (trace) {

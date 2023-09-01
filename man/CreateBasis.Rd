@@ -4,27 +4,40 @@
 \alias{CreateBasis}
 \title{CreateBasis}
 \usage{
-CreateBasis(z, a = min(z), b = max(z), m, l, first_run = TRUE)
+CreateBasis(
+  z,
+  a = min(z),
+  b = max(z),
+  m,
+  l,
+  quantile_based = FALSE,
+  first_run = TRUE,
+  original_run = TRUE,
+  knots_vec = NULL
+)
 }
 \arguments{
-\item{z}{data values}
+\item{z}{Based on the data these are the x-values}
 
-\item{a}{start of the interval}
+\item{a}{Start of the interval; start of the x-values}
 
-\item{b}{end of the interval}
+\item{b}{End of the interval; end of the x-values}
 
-\item{m}{number of knots}
+\item{m}{Number of knots}
 
-\item{l}{degree of basis functions}
+\item{l}{Degree of the basis functions (most common degree 3 is used when calculating a B-Spline, a high degree is choosen when a P-Spline is calculated)}
 
-\item{first_run}{argument, if its the first run - important for the knots calculation}
+\item{quantile_based}{Specifies whether quantile-based knots should be calculated (TRUE) or equidistant (FALSE)}
+
+\item{first_run}{Argument, if its the first run - important for the knots calculation (default = TRUE)}
+
+\item{original_run}{Argument, if its the original run (default = TRUE)}
+
+\item{knots_vec}{Vector of the knots (default = NULL). For internal recursive calculation only.}
 }
 \value{
-Z matrix with evaluated points B(z) at the data points z.
+An object with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation)
 }
 \description{
-Implementation of basis functions
-}
-\examples{
-CreateBasis (z,1,20,20,3,TRUE)
+Calculation of basis functions
 }

@@ -1,2 +1,8 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^\./Package_Interface\.R$
+^.*\.pdf
+^README\.Rmd$
+Archive
+Paper
+Package_Interface.R

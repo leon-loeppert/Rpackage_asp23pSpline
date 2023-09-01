@@ -4,23 +4,26 @@
 \alias{CreateKnots}
 \title{CreateKnots}
 \usage{
-CreateKnots(a, b, m, equidistant = TRUE)
+CreateKnots(a, b, m, quantile_based = FALSE, z = NULL)
 }
 \arguments{
-\item{a}{start of the interval}
+\item{a}{The start of the interval.}
 
-\item{b}{end of the interval}
+\item{b}{The end of the interval.}
 
-\item{m}{number of knots}
+\item{m}{The number of knots to generate.}
 
-\item{equidistant}{argument, if the knots are equidistant or not}
+\item{quantile_based}{Specifies whether quantile-based knots should be calculated (TRUE) or equidistant (FALSE)}
+
+\item{z}{If quantile-based is TRUE, the z-values have to be provided.
+on quantiles of the explanatory variable. Adapts better to its distribution 
+since many knots are placed in areas where a large number of observations is observed 
+(default is FALSE, which are equidistant knots).}
 }
 \value{
-list of knots are given
+A vector of knots for the basis functions.
 }
 \description{
-A short description of what your function does.
-}
-\examples{
-CreateKnots (0,10,20,TRUE)
+CreateKnots function generates a vector of knots for B-Spline or P-Spline basis functions.
+The knots are calculated based on the given interval. For internal use only.
 }

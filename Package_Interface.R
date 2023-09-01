@@ -5,16 +5,12 @@
 ##         by Laura Boehme and Leon Loeppert            ##
 ##########################################################
 
+################
+# Load package
+################
 
-####################
-# Source functions
-####################
-
-source("./R/Helper/Helper_Functions.R")
-source("./R/Data/Generate_Data.R")
-source("./R/BasisFunctions/Create_Basis_Functions.R")
-source("./R/Splines/EstimateSplines_Final_Function.R")
-source("./R/Plots/Plot_Functions.R")
+#devtools::install_gitlab()  # change me! Specify repo and host
+library("asp23pSpline")
 
 
 #####################################
@@ -125,6 +121,7 @@ P_plot
 #####################################
 
 # Comparison of B- and P-spline: -----
+library(ggpubr)
 ggarrange(B_plot, 
          P_plot, 
          ncol = 2, nrow = 1)
