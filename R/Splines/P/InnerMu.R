@@ -44,6 +44,9 @@ InnerMu <-
       
       # Check for convergence ----
       global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
+      if(is.nan(global_deviance_new)) {
+        stop("Mu had problems converging.")
+      }
       
       if (trace) {
         global_deviance_chg <- global_deviance_new - global_deviance_old

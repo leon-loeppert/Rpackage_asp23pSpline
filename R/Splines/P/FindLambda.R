@@ -65,6 +65,11 @@ FindLambda <-
       
       lambda <- optimization_result$minimum # Optimal lambda
       
+      # If optimal lambda gets to large through out error:
+      if(is.infinite(max_lambda)) {
+        stop("Optimal lambda tends to converge against infinity. Optimal value could not be found.")
+      }
+      
       # If optimal lambda is relatively close to upper bound: extend it (*10)...
       if ((1 - lambda / max_lambda) < 1e-4) {
         max_lambda <- max_lambda * 10
