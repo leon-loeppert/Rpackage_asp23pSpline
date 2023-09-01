@@ -16,21 +16,28 @@ library(lmls)
 #' @param a The start of the interval.
 #' @param b The end of the interval.
 #' @param m The number of knots to generate.
-#' @param equidistant Boolean value, if the knots should be generated equidistantly (default TRUE).
+#' @param quantile_based Boolean value, if the knots should be generated based 
+#' on quantiles of the explanatory variable. Adapts better to its distribution 
+#' since many knots are placed in areas where a large number of observations is observed 
+#' (default is FALSE, which are equidistant knots).
 #' @return A vector of knots for the basis functions.
 #' @example 
 #' CreateKnots(0,25,30,equidistant)
-CreateKnots <- function(a, b, m, equidistant = TRUE) {
+CreateKnots <- function(a, b, m, quantile_based = FALSE, z = NULL) {
   
-  # Calculate the step size (distance between knots); here: equidistant
-  h <- (b - a) / (m - 1)
-  
-  knots <- c()
-  # Loop through each knot index and calculate its value
-  for (j in 1:m) {
-    knots[j] <- a + (j - 1) * h
+  if (!quantile_based) {
+    # Calculate the equidistant step size (distance between knots)
+    h <- (b - a) / (m - 1)
+    
+    # Calculation of equidistant knot vector
+    knots <- a + (0:(m - 1)) * h
+  } else {
+    # Calculation of quantile-based knot vector
+    if (is.null(z)) {
+      stop("If quantile-based knot calculation is desired, vector of z-values has to be provided.")
+    }
+    knots <- quantile(z, (1:m - 1)/(m-1))
   }
-  
   return(knots)
 }
 

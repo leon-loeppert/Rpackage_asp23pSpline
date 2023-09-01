@@ -14,7 +14,7 @@
 #' @examples
 #' PlotBasisCurves()
 PlotBasisCurves <- function(Z, legend = FALSE) {
-  
+ 
   # Extract needed parameters from attributes
   attrZ <- attributes(Z)
   d <- attrZ$number_basis_functions
@@ -63,11 +63,12 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   # Adding caption with basis matrix information
   l <- attrZ$degree
   m <- attrZ$knots
+  knots_arrangement <- attrZ$knots_arrangement
   
   # Creating the caption text
   caption_text <- 
     substitute(
-      "Note: The" ~d~ "underlying basis functions are of degree" ~l~ "and based on" ~m~ "knots.")
+      "Note: The" ~ d ~ "underlying basis functions are of degree" ~ l ~ "and based on" ~ m ~ knots_arrangement ~ "knots.")
   opt_lambda <- attrZ$penalization_parameter
   opt_lambda_formatted <- sprintf("%.2f", opt_lambda)
   if(basis_type == "weighted and penalized") {
@@ -410,14 +411,15 @@ PlotSplines <- function(B_estimation = NULL,
   
   # Adding note below plot
   if (legend == TRUE & (show_P | show_B)) {
-    m <- basis_info$knots
+    m <- basis_info$knots$m
+    knots_arrangement <- basis_info$knots$knots_arrangement
     l <- basis_info$degree
     d <- basis_info$number_basis_functions
     
     caption_text <-
       substitute(
         "Note: The" ~ d ~ "underlying basis functions are of degree" ~
-          l ~ "and based on" ~ m ~ "knots."
+          l ~ "and based on" ~ m ~ knots_arrangement ~ "knots."
       )
     if (show_P) {
       lambda_mu_formatted <- sprintf("%.2f", lambda_mu)

@@ -48,7 +48,8 @@ m <- 40 # number of knots
 l <- 3 # degree of the Basis Functions
 
 # Creation of basis matrix: ----
-Z <- CreateBasis(z, a, b, m, l)
+Z <- CreateBasis(z, a, b, m, l,
+                 quantile_based = FALSE)
 
 # Visualization of basis functions: ----
 PlotBasisCurves(Z, legend = FALSE)
@@ -61,6 +62,7 @@ PlotBasisCurves(Z, legend = FALSE)
 # Estimation of location, scale and its components: ----
 B_estimation <- EstimateSplines(z, y, 
                                 knots = m, degree = l,
+                                quantile_based = FALSE,
                                 spline_type = "B"
                                 )
  # In case number of knots was to large and basis matrix was recalculated with lower m:
@@ -96,6 +98,7 @@ P_estimation <-
  EstimateSplines(
    z, y, 
    knots = m, degree = l,
+   quantile_based = FALSE,
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",

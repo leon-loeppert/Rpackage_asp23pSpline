@@ -34,6 +34,7 @@ EstimateSplines <-
            upper = max(x), # Upper bound of basis functions
            knots = 40, # Number of knots
            degree = 3, # degree of basis function
+           quantile_based = FALSE, # If FALSE, equidistant knots are created
            spline_type = "P", # "B" or "P"-Spline
            init_method = "lmls", # Only for P-Spline: "lmls", "ols", "sample_statistics" (mean and sd), and "estimation_result" from previous estimations (e.g. B-Spline)
            estimation_result = NULL, # does only have to be specified if init_method == "estimation_result"
@@ -94,7 +95,8 @@ EstimateSplines <-
           "Since initialization method is not \"estimation_result\", the \"estimation_result\" input will be ignored."
         )
       }
-      Z <<- CreateBasis(z, a, b, m, l)
+      Z <<- CreateBasis(z, a, b, m, l,
+                        quantile_based = quantile_based)
     }
     
     # Backup of Z in case number of knots m gets reduced
@@ -111,7 +113,8 @@ EstimateSplines <-
             # When facing error or warning (especially no convergence) => reduce number of knots by 1
             while (m > 1) {
               m <- m - 1
-              Z <<- CreateBasis(z, a, b, m, l)
+              Z <<- CreateBasis(z, a, b, m, l,
+                                quantile_based = quantile_based)
               tryCatch({
                 estimation <- EstimateBSpline(Z, y)
                 break # if no error or warning, loop will break here and return estimation output
@@ -128,7 +131,8 @@ EstimateSplines <-
           warning = function(w) {
             while (m > 1) {
               m <- m - 1
-              Z <<- CreateBasis(z, a, b, m, l)
+              Z <<- CreateBasis(z, a, b, m, l,
+                                quantile_based = quantile_based)
               tryCatch({
                 estimation <- EstimateBSpline(Z, y)
                 break # if no error or warning, loop will break here and return estimation output
@@ -142,7 +146,7 @@ EstimateSplines <-
             return(estimation) # end here is break in the above while loop is reached => estimation will be returned
           }
         )
-      
+    
       # Calculation of P-Spline: ----
     } else if (spline_type == "P") {
       estimation <-
@@ -171,7 +175,8 @@ EstimateSplines <-
           # Only catch error, not warnings, since many warnings are implemented our functions (see input validation!)
           while (m > 2) {
             m <- m - 1
-            Z <<- CreateBasis(z, a, b, m, l)
+            Z <<- CreateBasis(z, a, b, m, l,
+                              quantile_based = quantile_based)
             tryCatch({
               estimation <-
                 EstimatePSpline(
@@ -213,7 +218,7 @@ EstimateSplines <-
       stop("Error in P-Spline estimation. Number of observations probably too low.")
     } else {
       # If yes and number of m was reduced, send out warning that informs the user about this fact.
-      m <- estimation$basis_matrix$knots
+      m <- estimation$basis_matrix$knots$m
       if (m_init != m) {
         warning_text <-
           paste0(

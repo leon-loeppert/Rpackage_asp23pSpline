@@ -115,17 +115,23 @@ EstimatePSpline <-
       solve(2 * crossprod(Z))
     
     # Composing output object ----
+    attrZ <- attributes(Z)
     output <-
       list(
         data =
-          list(z = attributes(Z)$z,
+          list(z = attrZ$z,
                y = y),
         N = n,
         basis_matrix = list(
           Z = Z,
-          degree = attributes(Z)$degree,
-          knots = attributes(Z)$knots,
-          number_basis_functions = attributes(Z)$number_basis_functions
+          degree = attrZ$degree,
+          knots = 
+            list(
+              m = attrZ$knots,
+              knots_vec = attrZ$knots_vec,
+              knots_arrangement = attrZ$knots_arrangement
+            ),
+          number_basis_functions = attrZ$number_basis_functions
         ),
         weighted_basis =
           list(location = penweighted_Z_loc,

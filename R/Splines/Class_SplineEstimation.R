@@ -136,7 +136,10 @@ summary.SplineEstimation <- function(estimation) {
   cat("Estimation type: '", type, "' | Family: 'Normal' | Method: '", algorithm$estimation_method, "'\n", sep = "")
   cat("\n")
   cat("== Basis:\n")
-  cat("Degree:", basis_matrix$degree, "| Knots:", basis_matrix$knots, "| Number of basis functions:", basis_matrix$number_basis_functions, "\n")
+  cat("Degree: ", basis_matrix$degree, 
+      " | Knots: ", basis_matrix$knots$m, " (", basis_matrix$knots$knots_arrangement, ")", 
+      " | Basis functions: ", basis_matrix$number_basis_functions, "\n", 
+      sep = "")
   cat("\n")
   cat("== Algorithm:\n")
   cat("Type: '", algorithm$type, "'", sep = "")

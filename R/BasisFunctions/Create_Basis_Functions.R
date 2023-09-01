@@ -13,7 +13,7 @@
 #' @param l Degree of the basis functions (most common degree 3 is used when calculating a B-Spline, a high degree is choosen when a P-Spline is calculated)
 #' @param first_run Argument, if its the first run - important for the knots calculation (default = TRUE)
 #' @param original_run Argument, if its the original run (default = TRUE)
-#' @param knots_vec Vector of the knots (default = NULL)
+#' @param knots_vec Vector of the knots (default = NULL). For internal recursive calculation only.
 #' @return An object with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation) 
 #' @examples
 #' CreateBasis (z, 1, 20, 20, 3)
@@ -23,14 +23,15 @@ CreateBasis <-
            b = max(z),
            m,
            l,
+           quantile_based = FALSE,
            first_run = TRUE,
            original_run = TRUE,
            knots_vec = NULL) {
     # Creating vector of knots depending on interval [a, b], number of knots m ----
     # (only on first run)
-    # Knots are by default equidistant; later quantile-based knots may be implemented
+    # Knots are by default equidistant;
     if (first_run) {
-      knots_vec <- CreateKnots(a, b, m, equidistant = TRUE)
+      knots_vec <- CreateKnots(a, b, m, quantile_based = quantile_based, z = z)
       
       # Input validation:
       if (l < 0) {
@@ -71,7 +72,9 @@ CreateBasis <-
       
       # Calculation of recursive basis matrix (one degree smaller):
       recbasis <-
-        CreateBasis(z, a, b, m, l - 1, first_run, original_run = FALSE, knots_vec)
+        CreateBasis(z, a, b, m, l - 1, 
+                    quantile_based = quantile_based,
+                    first_run, original_run = FALSE, knots_vec)
       
       for (j in 1:d) {
         # Calculate recursive basis matrices
@@ -124,6 +127,7 @@ CreateBasis <-
       attr(Z, "degree") <- l
       attr(Z, "knots") <- m
       attr(Z, "knots_vec") <- knots_vec
+      attr(Z, "knots_arrangement") <- ifelse(quantile_based, "quantile-based", "equidistant")
       attr(Z, "number_basis_functions") <- d
       attr(Z, "z") <- z
       attr(Z, "n") <- length(z)
