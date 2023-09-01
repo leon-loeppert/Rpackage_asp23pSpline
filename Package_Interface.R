@@ -9,7 +9,7 @@
 # Load package
 ################
 
-#devtools::install_gitlab()  # change me! Specify repo and host
+#devtools::install_git("https://gitlab.gwdg.de/team-datendrang/asp-splines")
 library("asp23pSpline")
 
 
