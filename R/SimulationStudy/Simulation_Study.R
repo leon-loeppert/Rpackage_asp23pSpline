@@ -123,7 +123,10 @@ RunSimulationStudy <-
           # Estimate B-Spline ----
           if(study_B) {
             B_estimation <- 
-              try({EstimateSplines(x = z, y = y, knots = m, spline_type = "B", simstudy = TRUE)},
+              try({EstimateSplines(x = z, y = y, 
+                                   knots = m, degree = l,
+                                   quantile_based = FALSE,
+                                   spline_type = "B", simstudy = TRUE)},
                   silent = TRUE)
             
             # Rerun current simulation run on numerical computation error 
@@ -152,6 +155,7 @@ RunSimulationStudy <-
                 EstimateSplines(
                   z, y, 
                   knots = m, degree = l,
+                  quantile_based = FALSE,
                   spline_type = "P", 
                   init_method = init_method,
                   estimation_result = estimation_result,
@@ -252,9 +256,9 @@ RunSimulationStudy <-
 # Initialize simulation study ----
 
 # Study parameters 
-n_vec <- c(50, 200, 500, 800, 1000) # Propsal: c(50, 200, 500, 800, 1000)
-simulation_runs <- 10 # Propsal: 30
-n_functions <- 1  # Propsal: 10
+n_vec <- c(50, 200, 500, 800, 1000) # Proposal: c(50, 200, 500, 800, 1000)
+simulation_runs <- 30 # Proposal: 30
+n_functions <- 10  # Proposal: 10
 study_B <- TRUE
 study_P <- TRUE
 
