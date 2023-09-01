@@ -260,16 +260,23 @@ Attributes of the weighted matrix are copied from the original Z matrix, and a n
 \newpage
 \section{Simulation Study}
 
-Performing a simulation study when programming a package can be highly benefical for several reasons. Firstly, we want to verify the correctness of our algorithm and implementation. By looking at estimated outcomes in comparison to the expected we can ensure our package functions as intended. Furthermore, we can uncover unexpected behaviour and handle them. We can also evaluate the performance of our functions and test different scenarios with different parameters as well as edge cases. 
-The simulation study allows us to explore a variety of different use cases that our package might be applied to. 
-Including a simulation study in the process of developing a package can lead to a more robust, reliable and user-friendly software tool. It ensures that our package functions are accurate, efficient and aligned with the intended goal of our package.
+Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals.
 
-Therefore we generate random data based on a pre-defined function. The function underlying the generation of the data for the simulation study is as follows:
+
+Therefore we generate random data based on the ADEMP approach \cite{ADEMP_Morris}. This approached from Morris et al. considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
+
+\textbf{Aim: } \\ 
+The aim of our simulation study is to verify the correctness of our algorithm while testing different scenarios. We look at different sample sizes and different data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements.
+
+\textbf{Data-generating mechanism: } \\
+A function underlying the generation of the data for the simulation study is as follows:
+
 \begin{equation}
     \textbf{a}  x * \sin(\textbf{b}x) + \textbf{c}x + \textbf{d} 
     + \text{ r}\left(\text{sd} = \left(\textbf{e} * \sin(\textbf{f}x)\right)^2 + \textbf{g} + \textbf{h} * (x- \textbf{i})^2\right)
     \label{formula_datageneration}
 \end{equation}
+
 where the function $r$ describes the \mintinline{latex}{rnorm()} function in R and  the different variables are random but fixed numbers from defined intervals:
 %intervalle angeben
 \begin{table} [H]
@@ -279,34 +286,48 @@ where the function $r$ describes the \mintinline{latex}{rnorm()} function in R a
     \end{tabular}
     \label{tab:parameters_simStudy}
 \end{table}
-With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios. 
+With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios. Furthermore, we look at different data sample sizes $n = {50, 200, 500, 800, 1000}$. When looking at $10$ different parameter sets, we get $50$ different scenarios.
 
-With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs and number of different random generated functions as in (\ref{formula_datageneration}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions.
+\textbf{Estimands and other targets: }\\
+The estimands we are looking at are $\mathbf{\hat{\mu}} = (\hat{\mu_{1}}, \dots, \hat{\mu_n})$ and $\mathbf{\hat{\sigma}} = (\hat{\sigma_{1}}, \dots, \hat{\sigma_n})$
 
-We look within the function at the quality of performance using the following measurements:
+\textbf{Methods: }\\
+We calculated the $\mu$ and $\sigma$ with
+
+\mintinline{latex}{EstimateSplines()}
+\mintinline{latex}{CreateBasis()}
+\mintinline{latex}{EstimateBSpline()}
+\mintinline{latex}{EstimatePSpline()}
+
+
+\textbf{Performance measurements: } \\
+To evaluate the performance we calculate the measurements for bias, empirical standard deviation and mean squared error for mu $\mu$, while looking at different number of observations. Furthermore, we want to compare the behavior of B- and P-Spline in forms of the named measurements.  
+We look at the quality of performance using the following measurements:
 
 \begin{table}[H]
     \centering
-    \begin{tabular}{|l|l|}
-         Measurements & Estimation  \\
+    \begin{tabular}{|l|l|l|}
+         Measurements & Estimation for $\mu$ & Estimation for $\sigma$ \\
          \hline 
          \hline
-         Bias &  $\frac{1}{n} \sum_{i = 1}^n \hat{\mu}_i - \mu_i$ \\
-         Empirical Std. Deviation & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2}$ \\
-         MSE & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$
+         Bias &  $\frac{1}{n} \sum_{i = 1}^n \hat{\mu}_i - \mu_i$ & $\frac{1}{n} \sum_{i = 1}^n \hat{\sigma}_i - \sigma_i$ \\
+         Empirical Std. Deviation & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2}$ & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\sigma}_i - \sigma_i)^2}$ \\
+         MSE & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ \\
     \end{tabular}
+    \caption{Performance measurements in our Simulation Study}
     \label{tab:my_label}
 \end{table}
 
-To evaluate the performance we calculate the measurements for bias, empirical standard deviation and mean squared error for mu $\mu$, while looking at different regarding the number of observations. Furthermore, we want to compare the behavior of B- and P-Spline in forms of the named measurements.  
 
 \subsection{Results}
+
+With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs and number of different random generated functions as in (\ref{formula_datageneration}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions.
 
 \textbf{Bias:}\\
 Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration. 
 
 \textbf{Empirical standard deviation (ESD):} \\
-Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the ESD for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the ESD of the splines cross in the end and therefore indicates that the ESD of the B-Spline is closer to zero whereas the ESD of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small ESD is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here. \\
+Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the ESD for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the ESD of the splines cross in the end and therefore indicates that the ESD of the B-Spline is closer to zero whereas the ESD of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small ESD is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here.
 
 \textbf{Mean Squared Error (MSE):} \\
 In the case of MSE the B-Spline starts at a higher level and increases at the beginning. When looking at the MSE from P-Spline, there are also cases where the function is alternating but still running towards zero. Both splines approaching zero with increasing amount of observations. 
@@ -340,9 +361,7 @@ In the case of MSE the B-Spline starts at a higher level and increases at the be
 \section{Appendix}
 
 \newpage
-
-
-\bibliographystyle{alpha}
+\bibliographystyle{gerunsrt}
 \bibliography{sample}
 
 
