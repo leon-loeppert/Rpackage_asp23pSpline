@@ -35,13 +35,13 @@ EstimateSplines(
 
 \item{y}{a vector of the response variable}
 
-\item{lower}{lower bound of the estimation interval, respectively the interval of the basis functions (defaults to \code{min(x)})}
+\item{lower}{lower bound \code{a} of the estimation interval, respectively the interval of the basis functions (defaults to \code{min(x)})}
 
-\item{upper}{upper bound of the estimation interval, respectively the interval of the basis functions (defaults to \code{max(x)})}
+\item{upper}{upper bound \code{b} of the estimation interval, respectively the interval of the basis functions (defaults to \code{max(x)})}
 
-\item{knots}{initial number of knots for the basis functions. If set too high such that numerical errors occur, the algorithm reduces the value automatically and prints a warning.}
+\item{knots}{initial number of knots \code{m} for the basis functions. If set too high such that numerical errors occur, the algorithm reduces the value automatically and prints a warning.}
 
-\item{degree}{degree of the basis functions.}
+\item{degree}{degree of the basis functions \code{l}.}
 
 \item{quantile_based}{logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).}
 

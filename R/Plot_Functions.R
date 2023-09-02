@@ -3,15 +3,42 @@
 # for Basis matrix and Splines
 ################################
 
-#' PlotBasisCurves
+#' Plot the basis curves of basis matrix object
 #'
-#' Depending on the input argument for 'Z' this function returns 
-#' a plot of the untransformed, weighted or weighted and penalized basis functions.
+#' @description
+#' Plots all basis functions of a basis matrix \eqn{\bold{Z}}. This can either be an 
+#' untransformed, weighted, or weighted and penalized basis matrix.
 #' 
-#' @import ggplot2
-#' @param Z The object Z is previous calculated by CreateBasis().
-#' @param legend Boolean, if the legend should be shown (default = FALSE).
-#' @return A plot containing data, B-, P-Spline and/or DGP depending on the input arguments. 
+#' @param Z A basis matrix object. This is manually calculated by \code{CreateBasis()}
+#' or can be extracted from the estimation output of \code{EstimateSplines()}: e.g., \code{output$basis_matrix$Z} or \code{output$weighted_basis$location}.
+#' @param legend logical. Should a legend be shown?
+#' @return A \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
+#' The title and caption contain information about possible transformations that have been applied as well as the knots and degree of the basis function.
+#' @examples
+#' library(asp23pSpline)
+#' # Generate Data
+#' data <- GenerateData(n = 500)
+#' # Calculate basis matrix
+#' Z <- 
+#'   CreateBasis(
+#'     z = data$x,
+#'     m = 40, 
+#'     l = 3
+#'     )
+#' # Plot untransformed basis curves
+#' PlotBasisCurves(Z)
+#' # Estimate B-Spline
+#' B_estimation <- 
+#'   EstimateSplines(
+#'     x = data$x, y = data$y,
+#'     spline_type = "B",
+#'     knots = 40, 
+#'     degree = 3
+#'     )
+#' # Plot weighted basis functions for location
+#' Z_weighted_loc <- B_estimation$weighted_basis$location
+#' PlotBasisCurves(Z_weighted_loc)
+#' @import ggplot2 
 #' @export PlotBasisCurves
 PlotBasisCurves <- function(Z, legend = FALSE) {
  
@@ -24,7 +51,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   basis_type <- attributes(Z)$transformations
   
   # Create a data frame for plotting
-  df <-
+  plot_data <-
     data.frame(
       x = rep(z, times = d),
       y = c(Z),
@@ -33,32 +60,35 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   
   # Setting up the plot ----
   plt <-
-    ggplot(df, aes(
+    ggplot(plot_data, aes(
       x = x,
       y = y,
       color = factor(element)
+    ))
+  
+  plt <- 
+    plt +
+    geom_line(show.legend = legend) +
+    geom_vline(
+      xintercept = knots_vec,
+      lty = 2,
+      col = "grey",
+      linewidth = 0.4
+    ) +
+    xlab("z") +
+    ylab("B(z)") +
+    labs(color = "Basis Function") +
+    ggtitle(ifelse(
+      basis_type == "none",
+      paste("Basis functions"),
+      ifelse(
+        basis_type == "weighted",
+        paste("Weighted basis functions"),
+        paste("Penalized and weighted basis functions")
+      )
     )) +
-      geom_line(show.legend = legend) +
-      geom_vline(
-        xintercept = knots_vec,
-        lty = 2,
-        col = "grey",
-        linewidth = 0.4
-      ) +
-      xlab("z") +
-      ylab("B(z)") +
-      labs(color = "Basis Function") +
-      ggtitle(ifelse(
-        basis_type == "none",
-        paste("Basis functions"),
-        ifelse(
-          basis_type == "weighted",
-          paste("Weighted basis functions"),
-          paste("Penalized and weighted basis functions")
-        )
-      )) +
-      theme_minimal() +
-      theme(plot.title = element_text(hjust = 0.5))
+    theme_minimal() +
+    theme(plot.title = element_text(hjust = 0.5))
 
   # Adding caption with basis matrix information
   l <- attrZ$degree
@@ -84,6 +114,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
     theme(plot.caption = element_text(hjust = 0,
                                       size = 8)
     )
+  
   return(plt)
 }
 

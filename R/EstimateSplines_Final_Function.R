@@ -29,10 +29,10 @@
 #'
 #' @param x a vector of the explanatory variable 
 #' @param y a vector of the response variable
-#' @param lower lower bound of the estimation interval, respectively the interval of the basis functions (defaults to \code{min(x)})
-#' @param upper upper bound of the estimation interval, respectively the interval of the basis functions (defaults to \code{max(x)})
-#' @param knots initial number of knots for the basis functions. If set too high such that numerical errors occur, the algorithm reduces the value automatically and prints a warning.
-#' @param degree degree of the basis functions.
+#' @param lower lower bound \code{a} of the estimation interval, respectively the interval of the basis functions (defaults to \code{min(x)})
+#' @param upper upper bound \code{b} of the estimation interval, respectively the interval of the basis functions (defaults to \code{max(x)})
+#' @param knots initial number of knots \code{m} for the basis functions. If set too high such that numerical errors occur, the algorithm reduces the value automatically and prints a warning.
+#' @param degree degree of the basis functions \code{l}.
 #' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).
 #' @param spline_type one of \code{"B"} or \code{"P"}. Specifies whether to fit a B- or P-Spline model.
 #' @param init_method one of \code{"lmls", "ols", "estimation_result"}, or \code{"sample_statistics"} (= mean and standard deviation). 

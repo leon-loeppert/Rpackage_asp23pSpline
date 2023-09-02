@@ -48,13 +48,13 @@ For \eqn{l = 1}:
    0 & \text{otherwise}
 \end{cases}}
 The vector of knots is either quantile-based or equidistant and consists of \code{m} inner knots and \code{2l} which are equally distributed on both sides of the inner knots:
-\deqn{\kappa_{1-l}, ...,\kappa_1, ..., \kappa_m, ... \kappa_{m+l}}.
+\eqn{\kappa_{1-l}, ...,\kappa_1, ..., \kappa_m, ... \kappa_{m+l}}.
 }
 \examples{
 library(asp23pSpline)
 # Generate Data
 data <- GenerateData(n = 800)
-# Calculate basis matrix Z
+# Calculate and print basis matrix Z
 z <- data$x
 Z <- CreateBasis(z, m = 40, l = 3)
 print(Z)

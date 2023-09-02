@@ -34,7 +34,7 @@
 #' library(asp23pSpline)
 #' # Generate Data
 #' data <- GenerateData(n = 800)
-#' # Calculate basis matrix Z
+#' # Calculate and print basis matrix Z
 #' z <- data$x
 #' Z <- CreateBasis(z, m = 40, l = 3)
 #' print(Z)

@@ -2,19 +2,46 @@
 % Please edit documentation in R/Plot_Functions.R
 \name{PlotBasisCurves}
 \alias{PlotBasisCurves}
-\title{PlotBasisCurves}
+\title{Plot the basis curves of basis matrix object}
 \usage{
 PlotBasisCurves(Z, legend = FALSE)
 }
 \arguments{
-\item{Z}{The object Z is previous calculated by CreateBasis().}
+\item{Z}{A basis matrix object. This is manually calculated by \code{CreateBasis()}
+or can be extracted from the estimation output of \code{EstimateSplines()}: e.g., \code{output$basis_matrix$Z} or \code{output$weighted_basis$location}.}
 
-\item{legend}{Boolean, if the legend should be shown (default = FALSE).}
+\item{legend}{logical. Should a legend be shown?}
 }
 \value{
-A plot containing data, B-, P-Spline and/or DGP depending on the input arguments.
+A \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
+The title and caption contain information about possible transformations that have been applied as well as the knots and degree of the basis function.
 }
 \description{
-Depending on the input argument for 'Z' this function returns 
-a plot of the untransformed, weighted or weighted and penalized basis functions.
+Plots all basis functions of a basis matrix \eqn{\bold{Z}}. This can either be an 
+untransformed, weighted, or weighted and penalized basis matrix.
+}
+\examples{
+library(asp23pSpline)
+# Generate Data
+data <- GenerateData(n = 500)
+# Calculate basis matrix
+Z <- 
+  CreateBasis(
+    z = data$x,
+    m = 40, 
+    l = 3
+    )
+# Plot untransformed basis curves
+PlotBasisCurves(Z)
+# Estimate B-Spline
+B_estimation <- 
+  EstimateSplines(
+    x = data$x, y = data$y,
+    spline_type = "B",
+    knots = 40, 
+    degree = 3
+    )
+# Plot weighted basis functions for location
+Z_weighted_loc <- B_estimation$weighted_basis$location
+PlotBasisCurves(Z_weighted_loc)
 }
