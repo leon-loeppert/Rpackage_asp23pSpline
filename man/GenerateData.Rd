@@ -57,6 +57,7 @@ Further settings include the generation of function values for the DGP of locati
 \examples{
 library(asp23pSpline)
 # Generate random data for x and y
+set.seed(247)
 data <- GenerateData(n = 300, min = 0, max = 50)
 PlotSplines(data = data)
 attributes(data)$DGP_parameters

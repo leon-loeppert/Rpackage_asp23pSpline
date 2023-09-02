@@ -33,6 +33,7 @@
 #' @examples 
 #' library(asp23pSpline)
 #' # Generate Data
+#' set.seed(247)
 #' data <- GenerateData(n = 800)
 #' # Calculate and print basis matrix Z
 #' z <- data$x

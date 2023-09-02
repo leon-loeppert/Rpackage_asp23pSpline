@@ -34,6 +34,7 @@
 #' @examples 
 #' library(asp23pSpline)
 #' # Generate random data for x and y
+#' set.seed(247)
 #' data <- GenerateData(n = 300, min = 0, max = 50)
 #' PlotSplines(data = data)
 #' attributes(data)$DGP_parameters
@@ -144,8 +145,11 @@ GenerateData <- function(n = NULL,
 #'    }
 #' @examples 
 #' library(asp23pSpline)
+#' # Generate and print random parameter
+#' set.seed(247)
 #' param_list <- GenerateParameter()
 #' print(param_list)
+#' # Generate and print random data based on parameter list
 #' data <- GenerateData(n = 100, param_list = param_list)
 #' PlotSplines(data = data)
 #' @return A list of the randomly generated parameters \code{a} to \code{i}.

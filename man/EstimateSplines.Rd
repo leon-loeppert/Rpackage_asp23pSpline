@@ -150,6 +150,7 @@ The \code{SplineEstimation} object works with the following generic functions:
 library(asp23pSpline)
 library(ggpubr)
 # Generating data
+set.seed(247)
 data <- GenerateData(n = 500)
 # Estimation of B-Spline
 B_estimation <- 
