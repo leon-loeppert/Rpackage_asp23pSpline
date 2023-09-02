@@ -8,7 +8,7 @@
 #' The data generating process \emph{(DGP)} is given by:
 #' \deqn{y = a*x* \sin(b*x)+c*x + d + \epsilon}
 #' where
-#' \deqn{\epsilon \sim N(0, \exp(g(x))^2)}
+#' \deqn{\epsilon \sim N(0,\text{ }\exp(g(x))^2)}
 #' and 
 #' \deqn{g(x) = (e * sin(f * x))^2 + g + h * (x - i) ^ 2)}
 #' 
@@ -150,7 +150,8 @@ GenerateData <- function(n = NULL,
 #' PlotSplines(data = data)
 #' @return A list of the randomly generated parameters \code{a} to \code{i}.
 #' @import stats
-#' @export GenerateParameter
+#' @keywords internal
+#' @noRd
 GenerateParameter <- function() {
   # Data generating process:
   # a*x*sin(b*x) + c*x + d

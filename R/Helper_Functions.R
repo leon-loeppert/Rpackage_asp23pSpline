@@ -18,6 +18,7 @@
 #' (default is FALSE, which are equidistant knots).
 #' @return A vector of knots for the basis functions.
 #' @export CreateKnots
+#' @keywords internal
 CreateKnots <- function(a, b, m, quantile_based = FALSE, z = NULL) {
   
   if (!quantile_based) {
@@ -40,6 +41,7 @@ CreateKnots <- function(a, b, m, quantile_based = FALSE, z = NULL) {
 #' Indicator-Function
 #' 
 #' Calculates the basis functions for degree 0.
+#' @keywords internal
 #' @noRd
 ind <- function(z, m, knots, j) {
   d <- m - 1
@@ -68,6 +70,7 @@ ind <- function(z, m, knots, j) {
 #' @param order Specified order of difference matrix. For P-Splines usually order = 2 is used.
 #' @return A penalty matrix used for regularization in spline smoothing.
 #' @export PenaltyMatrix
+#' @keywords internal
 
 PenaltyMatrix <- function(k, order = 2) {
   # Calculate the difference matrix with specified order

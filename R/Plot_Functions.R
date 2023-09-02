@@ -191,7 +191,7 @@ PlotSplines <- function(B_estimation = NULL,
       # Calculating CI borders for P-Spline
       P_df <- P_estimation$effective_df$residual
       P_t <- qt(prob, P_df)
-      P_sigma <- P_estimation$fitted$scale
+      P_sigma_hat <- P_estimation$fitted$scale
       plot_input_data$P_CI_lower <- P_mu_hat - P_t * P_sigma_hat
       plot_input_data$P_CI_upper <- P_mu_hat + P_t * P_sigma_hat
       

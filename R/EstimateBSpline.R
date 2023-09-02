@@ -5,8 +5,9 @@
 
 #' EstimateBSpline
 #' 
-#' Estimation function for estimating B-Splines. Based on "lmls"-package algorithm.
+#' @description Estimation function for estimating B-Splines. Based on "lmls"-package algorithm.
 #' @noRd
+#' @keywords internal
 #' @import lmls
 #' @import stats
 

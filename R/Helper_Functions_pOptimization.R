@@ -8,6 +8,7 @@
 #' 
 #' Returns the Log-Likelihood (normal distribution) dependend on y, mu, and sigma
 #' @noRd
+#' @keywords internal
 LogLikelihood <- function(y, mu, sigma) {
   n <- length(y)
   LLH <- -(n/2) * log(2 * pi) - sum(log(sigma)) - 1/2 * sum(((y - mu) / sigma)^2)
@@ -19,6 +20,7 @@ LogLikelihood <- function(y, mu, sigma) {
 #' 
 #' Returns the Score function values for mu (normal distribution) dependend on y, mu, and sigma
 #' @noRd
+#' @keywords internal
 MuScore <- function(y, mu, sigma) {
   
   result <- (y - mu)/(sigma^2)
@@ -30,6 +32,7 @@ MuScore <- function(y, mu, sigma) {
 #' 
 #' Returns the Score function values for Sigma (normal distribution) dependend on y, mu, and sigma
 #' @noRd
+#' @keywords internal
 SigmaScore <- function(y, mu, sigma) {
   
   result <- (y - mu)^2/sigma^2 - 1
@@ -41,6 +44,7 @@ SigmaScore <- function(y, mu, sigma) {
 #' 
 #' Saves the target function (GAIC or GCV) for finding optimal lambda dependend on the input criterion. Input for "FindLambda". 
 #' @noRd
+#' @keywords internal
 getTarget <- function(criterion) {
   # Generalized Akaike Information Criterion
   if(criterion == "GAIC") {

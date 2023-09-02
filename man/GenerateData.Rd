@@ -43,7 +43,7 @@ Creates a data frame dependent on a predefined function and input parameters.
 The data generating process \emph{(DGP)} is given by:
 \deqn{y = a*x* \sin(b*x)+c*x + d + \epsilon}
 where
-\deqn{\epsilon \sim N(0, \exp(g(x))^2)}
+\deqn{\epsilon \sim N(0,\text{ }\exp(g(x))^2)}
 and 
 \deqn{g(x) = (e * sin(f * x))^2 + g + h * (x - i) ^ 2)}
 

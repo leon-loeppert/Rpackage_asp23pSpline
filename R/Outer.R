@@ -9,6 +9,7 @@
 #' 
 #' Outer iteration of the RS P-Spline optimization algorithm. Input for EstimatePSpline() function.
 #' @noRd
+#' @keywords internal
 outer_iteration <-
   function(Z,
            y,
@@ -83,7 +84,6 @@ outer_iteration <-
           # Range in which optimal lambda is searched
           min_lambda = min_lambda_mu, 
           max_lambda = max_lambda_mu, 
-          lambda_optim_step,
           GAIC_kappa = 2, # To use GAIC. Use log(n) instead for SBC
           trace = trace
         )
@@ -129,7 +129,6 @@ outer_iteration <-
           # Range in which optimal lambda is searched
           min_lambda = min_lambda_sigma,
           max_lambda = max_lambda_sigma,
-          lambda_optim_step,
           GAIC_kappa = 2, # To use GAIC. Use log(n) instead for SBC
           trace = trace
         )

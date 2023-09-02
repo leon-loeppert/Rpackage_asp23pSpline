@@ -3,36 +3,137 @@
 # Final function for the user
 #######################################
 
-#' EstimateSplines
+#' Estimating B- and P-Spline models for location and scale
 #'
-#' The summary function returns an output on the console which gives an overview over the 
-#' object created by the SplineEstimation.
+#' @description
+#' Estimates a Gaussian Location-Scale Regression model for a normally distributed response variable
+#' and one covariate based on the implementation of B-Splines and P-Splines. The model assumed in the fitting process is as follows:
+#' \deqn{y_i \overset{iid}{\sim} N(\bold{x_i'\beta},\text{ }\exp(\bold{z_i'\gamma})^2)}
+#' @details 
+#' The scope of the function includes the calculation of basis functions and the corresponding basis matrix \eqn{\bold{Z}} based on the input arguments.
+#' For B-Splines the estimation is performed via the algorithm of the \emph{lmls}-package from Riebl, H. (2022). 
+#' However, the estimation of P-Splines follows and extends the iteratively reweighted least squares optimization (RS-)algorithm of
+#' Stasinopoulos et al. (2017).
+#' After initialitation (e.g., OLS, WLS, sample statistics, ...) inside of outer iterations, 
+#' two inner optimization iterations for the location \eqn{\mu} and the scale parameter \eqn{\sigma} take place, respectively.
+#' The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017) via Fisher-Scoring while the other parameter is held constant.
+#' After each inner iteration the optimization of the smoothness penalty parameter \eqn{\lambda} is performed based on a in-sample goodness of fit criterion (default: \emph{GAIC}).
+#' The optimization algorithm stops when the global deviance between two outer iterations converges, i.e. the penalized maximum-likelihood estimates are found for 
+#' \eqn{\bold{\beta}}, \eqn{\bold{\gamma}}, \eqn{\mu}, and \eqn{\sigma}. 
+#' Note that \eqn{\sigma_i} is log-linked to the linear predictor \eqn{\bold{z_i'\gamma}}.
+#' 
+#' Possible numerical errors that come from an inadequate initial number of knots 
+#' \code{m} (e.g., too few observations) are handled by an automatic reduction of knots until the calculations are numerically solveable.
+#' 
+#' The \code{EstimateSplines()} function is considered as the main function of this package.
 #'
+#' @param x a vector of the explanatory variable 
+#' @param y a vector of the response variable
+#' @param lower lower bound of the estimation interval, respectively the interval of the basis functions (defaults to \code{min(x)})
+#' @param upper upper bound of the estimation interval, respectively the interval of the basis functions (defaults to \code{max(x)})
+#' @param knots initial number of knots for the basis functions. If set too high such that numerical errors occur, the algorithm reduces the value automatically and prints a warning.
+#' @param degree degree of the basis functions.
+#' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).
+#' @param spline_type one of \code{"B"} or \code{"P"}. Specifies whether to fit a B- or P-Spline model.
+#' @param init_method one of \code{"lmls", "ols", "estimation_result"}, or \code{"sample_statistics"} (= mean and standard deviation). 
+#' Specifies the initialization method for the P-Spline optimization algorithm (P-Spline only). 
+#' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ.
+#' @param estimation_result object of class \code{SplineEstimation}. 
+#' When \code{"estimation_result"} is used as \code{init_method}, 
+#' the object from a previous estimation must be given (e.g., from estimating B-Spline).
+#' @param outer_tol absolute convergence tolerance for the global deviance in the outer iterations (P-Spline only).
+#' @param mu_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} (P-Spline only).
+#' @param sigma_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} (P-Spline only).
+#' @param maxit_outer maximum number of iterations for the outer loop (P-Spline only).
+#' @param maxit_inner_mu maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops (P-Spline only).
+#' @param maxit_inner_sigma maximum number of iterations for each of the inner \eqn{\bold{\sigma}} optimization loops (P-Spline only).
+#' @param lambda_criterion one of \code{GAIC} (= Generalized Akaike Information Criterion) or \code{GCV} (= Generalized Cross Validation). 
+#' Selects the target function that will be minimized in order to find an optimal value of the penalty parameters \eqn{\lambda} in the predictors for location and scale.
+#' @param max_lambda_mu an initial upper bound of the penalization parameter for location. 
+#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the runtime.
+#' However, if the value is set too low, it will be automatically adjusted.
+#' If not necessary, do not change. (P-Spline only)
+#' @param max_lambda_sigma an initial upper bound of the penalization parameter for scale.
+#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the runtime.
+#' However, if the value is set too low, it will be automatically adjusted.
+#' If not necessary, do not change. (P-Spline only)
+#' @param lambda_optim_step a number that defines the width of the optimization interval for \eqn{\lambda} in subsequent executions. 
+#' The interval will be narrowed down to a value of \eqn{[\lambda^* \pm} \code{lambda_optim_step}\eqn{* \lambda^*]} 
+#' after a optimal value for \eqn{\lambda^*} is found. 
+#' The value of \code{lambda_optim_step} halves after each outer iteration (up to 4 times). This massively speeds up the run time of our algorithm.
+#' If not necessary, do not change. (P-Spline only)
+#' @param trace logical. Should detailed information on the state of the optimization algorithm be printed to the console? (P-Spline only)
+#' @param simstudy logical. Internal argument. Set to \code{TRUE} while performing simulation study to suppress warnings of too few data points etc.
+#' @param order_penalty_matrix a number that defines the order of the 
+#' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term (P-Spline only).
+#' @return A fitted model estimation output for location and scale stored as a list object of class \code{SplineEstimation}.
+#' The object stores the following information:
+#'  \itemize{
+#'    \item \code{data}: contains the vectors of the explanatory variable and the response.
+#'    \item \code{N}: number of observations.
+#'    \item \code{basis_matrix}: list including the basis matrix \eqn{\bold{Z}}, its \code{degree},
+#'    information about the \code{knots}, and the \code{number_of_functions}.
+#'    \item \code{weighted_basis}: list of weighted basis matrices for location and scale (= linear predictor). 
+#'    \item \code{weights}: list of weights for location (\eqn{\bold{\beta}}) and scale (\eqn{\bold{\gamma}}).
+#'    \item \code{fitted}: list of fitted values for location (\eqn{\bold{\hat{\mu}}}) and scale (\eqn{\bold{\hat{\sigma}}}).
+#'    \item \code{residuals}: vector of residuals of the response.
+#'    \item \code{penalization_parameter}: estimated values of the smoothness 
+#'    penalty parameters \eqn{\lambda} for location and scale as well as the penalty matrix \eqn{\bold{K}}.
+#'    \item \code{algorithm}: list with information about the optimization algorithm, 
+#'    i.e., the \code{type}, \code{init_method}, and \code{estimation_method}. 
+#'    For P-Splines only: Information about the \code{lambda_criterion}, \code{iterations}, convergence such as the values of the P-Spline specific controls arguments.
+#'    \item \code{goodness_of_fit}: list of information criteria \code{global_deviance, logLik, AIC},
+#'    and \code{SBC} for the goodness of fit of the estimated model.
+#'    \item \code{df}, \code{effective_df}: 
+#'    list of the degrees of freedom for the fit and the residuals. 
+#'    For P-Splines the effective degrees of freedom for the reisiduals are calculated as the trace of the smoother matrix \eqn{\bold{S}}.
+#'    \item \code{vcov}: list of the variance-covariance matrices for the estimated weight parameters in the location and scale equation, respectively.
+#'    \item \code{type}: character that tells if a B-Spline or P-Spline was estimated.
+#'    }
+#' @note 
+#' The \code{SplineEstimation} object works with the following generic functions: 
+#' \code{summary(), fitted(), coef(), residuals(), AIC(), logLik(), deviance()}
+#' @references Riebl, H., (2022) Location-Scale Regression and the \emph{lmls} Package, CRAN
+#' @references Stasinopoulos D. M., Rigby R.A., Heller G., Voudouris V., and De Bastiani F., (2017) Flexible Regression and Smoothing: Using GAMLSS in R, Chapman and Hall/CRC.
+#' @examples 
+#' library(asp23pSpline)
+#' library(ggpubr)
+#' # Generating data
+#' data <- GenerateData(n = 500)
+#' # Estimation of B-Spline
+#' B_estimation <- 
+#'  EstimateSplines(
+#'    x = data$x, y = data$y, 
+#'    knots = 40, degree = 3,
+#'    spline_type = "B"
+#'    )
+#' summary(B_estimation)
+#' B_plot <- 
+#'  PlotSplines(
+#'    B_estimation = B_estimation,
+#'    CI = TRUE, level = 0.95, 
+#'    legend = TRUE
+#'    )
+#' B_plot
+#' # Estimation of P-Spline
+#' P_estimation <-
+#'  EstimateSplines(
+#'    x = data$x, y = data$y, 
+#'    knots = 40, degree = 3,
+#'    spline_type = "P",
+#'    lambda_criterion = "GAIC",
+#'    trace = FALSE
+#'  ) 
+#' summary(P_estimation)
+#' P_plot <- 
+#'  PlotSplines(
+#'    P_estimation = P_estimation, 
+#'    CI = TRUE, 
+#'    level = 0.95, 
+#'    legend = TRUE
+#'    )
+#' P_plot
 #' @import lmls
-#' @param x The data x-values 
-#' @param y The data y-values
-#' @param lower Lower bound of basis functions (default = min(x))
-#' @param upper Upper bound of basis functions (default = max(x))
-#' @param knots Number of knots (default = 40)
-#' @param degree Degree of the basis functions (default = 3)
-#' @param quantile_based Specifies whether quantile-based knots should be calculated (TRUE) or equidistant (FALSE)
-#' @param spline_type Type of the Spline, B- or P-Spline (default = "P")
-#' @param init_method The inital method which is used when the P-Spline is estimated ("lmls", "ols", "sample_statistics" (mean and sd), "estimation_result" from previous estimations)
-#' @param estimation_result When "estimation_result" is used as the initialization method, the object from the previous needs to be given.
-#' @param outer_tol bla
-#' @param mu_tol bla
-#' @param sigma_tol bla
-#' @param maxit_outer bla
-#' @param maxit_inner_mu bla
-#' @param maxit_inner_sigma bla
-#' @param lambda_criterion bla
-#' @param max_lambda_mu bla
-#' @param max_lambda_sigma bla
-#' @param lambda_optim_step bla
-#' @param trace bla
-#' @param simstudy bla
-#' @param order_penalty_matrix bla
-#' @return An object is returned, which includes all infos about the estimated spline.
 #' @export EstimateSplines
 EstimateSplines <-
   function(x,

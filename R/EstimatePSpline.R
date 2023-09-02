@@ -3,7 +3,14 @@
 # Input for EstimateSplines()
 ################################
 
+#' EstimatePSpline
+#' 
+#' @description
+#' Estimation function for estimating P-Splines. Based on RS-algorithm.
+#' @noRd
+#' @keywords internal
 #' @import lmls
+#' @import stats
 
 EstimatePSpline <-
   function(Z,

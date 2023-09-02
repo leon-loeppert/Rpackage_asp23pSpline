@@ -11,6 +11,7 @@
 #' 
 #' Finding optimal value of lambda within a predefined interval and based on an optimization target function. Criteria are minimizing GAIC or GCV value.
 #' @noRd
+#' @keywords internal
 #' @import stats
 
 FindLambda <-
@@ -18,7 +19,6 @@ FindLambda <-
            parameter,
            min_lambda = 0,
            max_lambda,
-           lambda_optim_step,
            GAIC_kappa = 2,
            trace) {
     if (trace) {

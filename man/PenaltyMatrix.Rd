@@ -18,3 +18,4 @@ A penalty matrix used for regularization in spline smoothing.
 PenaltyMatrix function generates a penalty matrix for regularization in spline smoothing.
 The penalty matrix helps control the smoothness of the estimated spline function.
 }
+\keyword{internal}

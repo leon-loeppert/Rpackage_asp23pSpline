@@ -2,6 +2,9 @@
 # Simulation Study
 ####################
 
+# Load package
+library(asp23pSpline)
+
 # Simulation study code ----
 
 #' RunSimulationStudy
@@ -61,7 +64,7 @@ RunSimulationStudy <-
       metrics_names <- colnames(metrics)
       
       # Generate a set of random function parameters
-      param_list <- GenerateParameter()
+      param_list <- asp23pSpline:::GenerateParameter()
       message(paste("Generated Parameters:"))
       message(paste(  "a: ", round(param_list$a, 2) ,
                     ", b: ", round(param_list$b, 2),

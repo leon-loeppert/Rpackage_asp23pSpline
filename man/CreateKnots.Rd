@@ -27,3 +27,4 @@ A vector of knots for the basis functions.
 CreateKnots function generates a vector of knots for B-Spline or P-Spline basis functions.
 The knots are calculated based on the given interval. For internal use only.
 }
+\keyword{internal}

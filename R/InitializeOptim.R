@@ -8,6 +8,7 @@
 #' Initializes the P-Spline optimization algorithm with initial values. The output is based on the choosen "input_method".
 #' @import stats
 #' @noRd
+#' @keywords internal
 InitializeOptim <-
   function(Z,
            y,

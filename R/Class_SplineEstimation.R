@@ -8,7 +8,17 @@
 #' @noRd
 setClass("SplineEstimation")
 
-# AIC
+# Get global deviance
+#' AIC.SplineEstimation
+#' 
+#' Method that returns global deviance from an "SplineEstimation" output.
+#' @noRd
+#' @export
+deviance.SplineEstimation <- function(object, ...) {
+  object$goodness_of_fit$global_deviance
+}
+
+# Get AIC
 #' AIC.SplineEstimation
 #' 
 #' Method that returns AIC from an "SplineEstimation" output.
@@ -18,7 +28,7 @@ AIC.SplineEstimation <- function(object, ..., k = 2) {
   object$goodness_of_fit$AIC
 }
 
-# logLik
+# Get logLik
 #' logLik.SplineEstimation
 #' 
 #' Method that returns Log-Likelihood from an "SplineEstimation" output.
@@ -28,7 +38,7 @@ logLik.SplineEstimation <- function(object, ...) {
   object$goodness_of_fit$logLik
 }
 
-# coef
+# Get weights
 #' coef.SplineEstimation
 #' 
 #' Method that returns coefficients from an "SplineEstimation" output.
@@ -38,7 +48,7 @@ coef.SplineEstimation <- function(object, ...) {
   object$weights
 }
 
-# predict
+# Get fitted values (predictions)
 #' predict.SplineEstimation
 #' 
 #' Method that returns fitted values (predictions) from an "SplineEstimation" output.
@@ -48,7 +58,7 @@ predict.SplineEstimation <- function(object, ...) {
   object$fitted
 }
 
-# residuals
+# Get residuals
 #' residuals.SplineEstimation
 #' 
 #' Method that returns residuals from an "SplineEstimation" output.
