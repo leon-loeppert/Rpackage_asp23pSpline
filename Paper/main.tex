@@ -80,7 +80,7 @@ Secondly, the basis functions are constructed. This is done with the recursive f
 
 \begin{equation}
 \label{eq_recursive_formula}
-    B^{'}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(z),
+    B^{l}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(z),
 \end{equation}
 !!explain equation!!
 The formula calculates the basis functions of degree $l$ and the count of the number of basis function $j = 1,...,d$ where

@@ -2,20 +2,45 @@
 # Calculation of basis function matrix
 ########################################
 
-#' CreateBasis
-#'
-#' Calculation of basis functions
-#'
-#' @param z Based on the data these are the x-values
-#' @param a Start of the interval; start of the x-values
-#' @param b End of the interval; end of the x-values
-#' @param m Number of knots
-#' @param l Degree of the basis functions (most common degree 3 is used when calculating a B-Spline, a high degree is choosen when a P-Spline is calculated)
-#' @param quantile_based Specifies whether quantile-based knots should be calculated (TRUE) or equidistant (FALSE)
-#' @param first_run Argument, if its the first run - important for the knots calculation (default = TRUE)
-#' @param original_run Argument, if its the original run (default = TRUE)
-#' @param knots_vec Vector of the knots (default = NULL). For internal recursive calculation only.
-#' @return An object with attributes (Z-Matrix, degree, knots, knots_vec, number of basis functions, z-values, n, transformation) 
+#' Calculation of basis functions and Z-matrix
+#' 
+#' @description
+#' Calculates the values of basis functions among the range of a given explanatory variable \code{z} and stores them column-wise into a basis matrix \eqn{\bold{Z}}. Based on the basis matrix, B- and P-Splines will be calculated.
+#' 
+#' In total, there are \eqn{d = m + l - 1} basis functions \eqn{B_j}, where \eqn{j = 1,...,d}. Each of the \eqn{l} functions is defined by a recursive formula (Fahrmeier et al., 2015), which is based on the degree \code{l}, positions of the knots \eqn{\kappa_j}, and the vector of the explanatory variable \code{z}.
+#' 
+#' For \eqn{l \geq 1}:
+#' \deqn{B^{l}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(z)}
+#' For \eqn{l = 1}:
+#' \deqn{I(\kappa_j \leq z < \kappa_{j+1}) = \begin{cases}
+#'    1 & \text{if } \kappa_j \leq z < \kappa_{j+1},\text{ }j = 1, ..., d-1 \\
+#'    0 & \text{otherwise}
+#' \end{cases}}
+#' The vector of knots is either quantile-based or equidistant and consists of \code{m} inner knots and \code{2l} which are equally distributed on both sides of the inner knots:
+#' \eqn{\kappa_{1-l}, ...,\kappa_1, ..., \kappa_m, ... \kappa_{m+l}}.
+#' 
+#' @param z vector of the explanatory variable.
+#' @param a lower bound of the basis function calculation interval; recommended to set value to min(z).
+#' @param b upper bound of the basis function calculation interval; recommended to set value to max(z).
+#' @param m number of inner knots \eqn{\kappa_j}.
+#' @param l degree of the basis functions. Affects the flexibility of the spline. Degree \code{l = 3} is often used.
+#' @param quantile_based specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots.
+#' @param original_run logical. Is it the original run (\code{TRUE}) or a recursive run (\code{FALSE})? Internal use only. Do not change.
+#' @param knots_vec vector of the knots. Internal use only. Do not specify.
+#' @return A matrix object of dimensions \eqn{n \times d}. With \code{attributes(object)} you can access information about the creation of the basis matrix like \code{degree, knots, knots_vec, number_basis_functions, z, n}, and possible \code{transformation}s.
+#' @references Fahrmeir, L., Kneib, T., Lang, S., and Marx, B. D. (2015). Regression: Models, Methods
+#' and Applications. Springer, Berlin, softcover re-print edition
+#' @examples 
+#' library(asp23pSpline)
+#' # Generate Data
+#' data <- GenerateData(n = 800)
+#' # Calculate basis matrix Z
+#' z <- data$x
+#' Z <- CreateBasis(z, m = 40, l = 3)
+#' print(Z)
+#' # Plot basis curves
+#' PlotBasisCurves(Z)
+#' 
 #' @export CreateBasis
 CreateBasis <-
   function(z,
@@ -24,13 +49,12 @@ CreateBasis <-
            m,
            l,
            quantile_based = FALSE,
-           first_run = TRUE,
            original_run = TRUE,
            knots_vec = NULL) {
     # Creating vector of knots depending on interval [a, b], number of knots m ----
     # (only on first run)
     # Knots are by default equidistant;
-    if (first_run) {
+    if (original_run) {
       knots_vec <- CreateKnots(a, b, m, quantile_based = quantile_based, z = z)
       
       # Input validation:
@@ -53,7 +77,6 @@ CreateBasis <-
         b <- max(z)
       }
       
-      first_run <- FALSE
     }
     
     # Calculate number of basis functions (d)
@@ -74,7 +97,7 @@ CreateBasis <-
       recbasis <-
         CreateBasis(z, a, b, m, l - 1, 
                     quantile_based = quantile_based,
-                    first_run, original_run = FALSE, knots_vec)
+                    original_run = FALSE, knots_vec)
       
       for (j in 1:d) {
         # Calculate recursive basis matrices
@@ -145,10 +168,11 @@ CreateBasis <-
 # Calculation of weighted basis matrix
 ########################################
 
-#' CreateBasis
+#' CreateWeightedBasis
 #'
 #' Calculation of weighted basis functions
 #' @noRd
+#' @keywords internal
 CreateWeightedBasis <-
   function(Z, weights, parameter, penalized = FALSE) {
     # Calculate weighted basis matrix
