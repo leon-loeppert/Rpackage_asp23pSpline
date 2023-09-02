@@ -63,7 +63,7 @@ B_estimation <- EstimateSplines(z, y,
                                 )
  # In case number of knots was to large and basis matrix was recalculated with lower m:
    # Z <- B_estimation$basis_matrix$Z
-   # m <- B_estimation$basis_matrix$knots
+   # m <- B_estimation$basis_matrix$knots$m
 summary(B_estimation)
 
 # Extraction of beta (basis matrix weights for location): ----

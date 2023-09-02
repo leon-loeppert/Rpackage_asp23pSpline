@@ -9,7 +9,7 @@
 setClass("SplineEstimation")
 
 # Get global deviance
-#' AIC.SplineEstimation
+#' deviance.SplineEstimation
 #' 
 #' Method that returns global deviance from an "SplineEstimation" output.
 #' @noRd

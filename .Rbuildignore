@@ -6,3 +6,5 @@
 Archive
 Paper
 Package_Interface.R
+^doc$
+^Meta$

@@ -118,6 +118,7 @@ The object stores the following information:
    \item \code{vcov}: list of the variance-covariance matrices for the estimated weight parameters in the location and scale equation, respectively.
    \item \code{type}: character that tells if a B-Spline or P-Spline was estimated.
    }
+ Most of the outputs are stored for both location and scale in the list.
 }
 \description{
 Estimates a Gaussian Location-Scale Regression model for a normally distributed response variable

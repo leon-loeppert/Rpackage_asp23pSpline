@@ -105,8 +105,8 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   if(basis_type == "weighted and penalized") {
     caption_text <-
       substitute(
-        caption_text~ "For penalization optimal" 
-        ~lambda~ "=" ~opt_lambda_formatted~ "is taken.")
+        caption_text~ "Optimal penalization parameter:" 
+        ~lambda~ "=" ~opt_lambda_formatted)
   }
   
   plt <-
@@ -513,9 +513,9 @@ PlotSplines <- function(B_estimation = NULL,
       lambda_sigma_formatted <- sprintf("%.2f", lambda_sigma)
       caption_text <-
         substitute(
-          caption_text ~ "For penalization optimal"
+          caption_text ~ "Optimal penalization parameters:"
           ~ lambda[mu] ~ "=" ~ lambda_mu_formatted ~
-            "and" ~ lambda[sigma] ~ "=" ~ lambda_sigma_formatted ~ "are taken."
+            "and" ~ lambda[sigma] ~ "=" ~ lambda_sigma_formatted
         )
     }
     
