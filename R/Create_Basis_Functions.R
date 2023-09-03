@@ -24,7 +24,7 @@
 #' @param b upper bound of the basis function calculation interval; recommended to set value to max(z).
 #' @param m number of inner knots \eqn{\kappa_j}.
 #' @param l degree of the basis functions. Affects the flexibility of the spline. Degree \code{l = 3} is often used.
-#' @param quantile_based specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots.
+#' @param quantile_based logical. It specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots \code{(default = FALSE)}.
 #' @param original_run logical. Is it the original run (\code{TRUE}) or a recursive run (\code{FALSE})? Internal use only. Do not change.
 #' @param knots_vec vector of the knots. Internal use only. Do not specify.
 #' @return matrix object of dimensions \eqn{n \times d}. With \code{attributes(object)} you can access information about the creation of the basis matrix like \code{degree, knots, knots_vec, number_basis_functions, z, n}, and possible \code{transformation}s.

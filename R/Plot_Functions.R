@@ -9,10 +9,10 @@
 #' Plots all basis functions of a basis matrix \eqn{\bold{Z}}. This can either be an 
 #' untransformed, weighted, or weighted and penalized basis matrix.
 #' 
-#' @param Z A basis matrix object. This is manually calculated by \code{CreateBasis()}
+#' @param Z basis matrix object. This is manually calculated by \code{CreateBasis()}
 #' or can be extracted from the estimation output of \code{EstimateSplines()}: e.g., \code{output$basis_matrix$Z} or \code{output$weighted_basis$location}.
-#' @param legend logical. Should a legend be shown?
-#' @return A \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
+#' @param legend logical. Should a legend be shown? \code{(default = FALSE)}.
+#' @return \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
 #' The title and caption contain information about possible transformations that have been applied as well as the knots and degree of the basis function.
 #' @examples
 #' library(asp23pSpline)
