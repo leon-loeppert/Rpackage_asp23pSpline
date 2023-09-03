@@ -26,7 +26,7 @@ CreateBasis(
 
 \item{l}{degree of the basis functions. Affects the flexibility of the spline. Degree \code{l = 3} is often used.}
 
-\item{quantile_based}{specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots.}
+\item{quantile_based}{logical. Specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots (default).}
 
 \item{original_run}{logical. Is it the original run (\code{TRUE}) or a recursive run (\code{FALSE})? Internal use only. Do not change.}
 

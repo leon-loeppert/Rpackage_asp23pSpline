@@ -315,7 +315,7 @@ algorithm from the `lmls`-package available on CRAN.
 #### 3.2. Extracting B-spline Components
 
 In the `SplineEstimation` output all the information about the
-estimation is stored
+estimation is stored.
 
 Now lets extract the $\beta$ weights, the weighted basis matrix and the
 fitted values for $\mu$, which are the most interesting components of
@@ -398,7 +398,9 @@ B_plot
 
 You can see that the P-Spline clearly overfits the data. This is why we
 introduce the smoothness penalty term and provide a solution to estimate
-a smoother curve through the data.
+a smoother curve through the data. This also means that the resulting
+P-spline can be better generalised and is therefore not only applicable
+to these specific data points.
 
 ### 4. P-splines
 

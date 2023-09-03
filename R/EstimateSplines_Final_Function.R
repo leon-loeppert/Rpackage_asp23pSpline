@@ -29,32 +29,34 @@
 #'
 #' @param x vector of the explanatory variable 
 #' @param y vector of the response variable
-#' @param lower lower bound \code{a} of the estimation interval, respectively the interval of the basis functions \code{(default = min(x))}.
-#' @param upper upper bound \code{b} of the estimation interval, respectively the interval of the basis functions \code{(default = min(x))}.
-#' @param knots initial number of knots \code{m} for the basis functions. If set too high such that numerical errors occur, the algorithm reduces the value automatically and prints a warning \code{(default = 30)}.
-#' @param degree degree of the basis functions \code{l} \code{(default = 3)}.
+#' @param lower lower bound \code{a} of the estimation interval, respectively the interval of the basis functions (default = \code{min(x)}).
+#' @param upper upper bound \code{b} of the estimation interval, respectively the interval of the basis functions (default = \code{max(x)}).
+#' @param knots initial number of knots \code{m} for the basis functions (default = \code{30}).
+#' Most of the time, when inconveniences in the output occur, the initial number of knots was set too high. To fix it, reduce and try again.
+#' If they are set so high that even numerical errors occur (i.e., too few observations but too many knots), the algorithm lowers the value automatically and prints a warning.
+#' @param degree degree of the basis functions \code{l} (default = \code{3}).
 #' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).
-#' @param spline_type one of \code{"B"} or \code{"P"}. Specifies whether to fit a B- or P-Spline model \code{(default = "P")}.
-#' @param init_method one of \code{"lmls", "ols", "estimation_result"}, or \code{"sample_statistics"} (= mean and standard deviation) \code{(default = "lmls")}. 
+#' @param spline_type one of \code{"B"} or \code{"P"}. Specifies whether to fit a B- or P-Spline model.
+#' @param init_method one of \code{"lmls"} (default), \code{"ols"}, \code{"estimation_result"}, or \code{"sample_statistics"} (= mean and standard deviation). 
 #' Specifies the initialization method for the P-Spline optimization algorithm (P-Spline only). 
 #' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ.
-#' @param estimation_result object of class \code{SplineEstimation} \code{(default = NULL)}.. 
+#' @param estimation_result object of class \code{SplineEstimation}.. 
 #' When \code{"estimation_result"} is used as \code{init_method}, 
 #' the object from a previous estimation must be given (e.g., from estimating B-Spline).
-#' @param outer_tol absolute convergence tolerance for the global deviance in the outer iterations (P-Spline only) \code{(default = 1e-5)}.
-#' @param mu_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} (P-Spline only) \code{(default = 1e-5)}.
-#' @param sigma_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} (P-Spline only) \code{(default = 1e-5)}.
+#' @param outer_tol absolute convergence tolerance for the global deviance in the outer iterations (P-Spline only).
+#' @param mu_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} (P-Spline only).
+#' @param sigma_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} (P-Spline only).
 #' @param maxit_outer maximum number of iterations for the outer loop (P-Spline only) \code{(default = 25)}.
-#' @param maxit_inner_mu maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops (P-Spline only) \code{(default = 80)}.
-#' @param maxit_inner_sigma maximum number of iterations for each of the inner \eqn{\bold{\sigma}} optimization loops (P-Spline only) \code{(default = 80)}.
+#' @param maxit_inner_mu maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops (P-Spline only).
+#' @param maxit_inner_sigma maximum number of iterations for each of the inner \eqn{\bold{\sigma}} optimization loops (P-Spline only).
 #' @param lambda_criterion one of \code{GAIC} (= Generalized Akaike Information Criterion) or \code{GCV} (= Generalized Cross Validation). 
-#' Selects the target function that will be minimized in order to find an optimal value of the penalty parameters \eqn{\lambda} in the predictors for location and scale \code{(default = "GAIC")}.
+#' Selects the target function that will be minimized in order to find an optimal value of the penalty parameters \eqn{\lambda} in the predictors for location and scale (default = \code{"GAIC"}).
 #' @param max_lambda_mu initial upper bound of the penalization parameter for location. 
-#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the runtime.
+#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the run time.
 #' However, if the value is set too low, it will be automatically adjusted.
 #' If not necessary, do not change. (P-Spline only)
 #' @param max_lambda_sigma initial upper bound of the penalization parameter for scale.
-#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the runtime.
+#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the run time.
 #' However, if the value is set too low, it will be automatically adjusted.
 #' If not necessary, do not change. (P-Spline only)
 #' @param lambda_optim_step number that defines the width of the optimization interval for \eqn{\lambda} in subsequent executions. 
@@ -66,7 +68,7 @@
 #' @param simstudy logical. Internal argument. Set to \code{TRUE} while performing simulation study to suppress warnings of too few data points etc.
 #' @param order_penalty_matrix number that defines the order of the 
 #' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term (P-Spline only).
-#' @return fitted model estimation output for location and scale stored as a list object of class \code{SplineEstimation}.
+#' @return A fitted model estimation output for location and scale stored as a list object of class \code{SplineEstimation}.
 #' The object stores the following information:
 #'  \itemize{
 #'    \item \code{data}: contains the vectors of the explanatory variable and the response.

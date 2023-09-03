@@ -7,7 +7,7 @@
 PlotBasisCurves(Z, legend = FALSE)
 }
 \arguments{
-\item{Z}{A basis matrix object. This is manually calculated by \code{CreateBasis()}
+\item{Z}{basis matrix object. This is manually calculated by \code{CreateBasis()}
 or can be extracted from the estimation output of \code{EstimateSplines()}: e.g., \code{output$basis_matrix$Z} or \code{output$weighted_basis$location}.}
 
 \item{legend}{logical. Should a legend be shown?}

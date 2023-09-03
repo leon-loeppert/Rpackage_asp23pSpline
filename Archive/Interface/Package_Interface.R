@@ -101,7 +101,7 @@ P_estimation <-
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",
-   trace = T,
+   trace = TRUE,
    order_penalty_matrix = 2
    ) 
 summary(P_estimation)
@@ -115,7 +115,7 @@ PlotBasisCurves(P_penweighted_Z_loc)
 
 # Visualization of P-spline: -----
 P_plot <- PlotSplines(P_estimation = P_estimation, 
-                     CI = T, level = 0.95, 
+                     CI = TRUE, level = 0.95, 
                      legend = T)
 P_plot
 
@@ -133,6 +133,6 @@ PlotSplines(B_estimation = B_estimation,
             P_estimation = P_estimation, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = TRUE, show_P = TRUE,
-            show_DGP = T, data = data,
+            show_DGP = TRUE, data = data,
             show_data = TRUE) 
 
