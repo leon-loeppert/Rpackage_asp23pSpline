@@ -20,7 +20,7 @@ knitr::opts_chunk$set(
 ## Introduction
 
 This vignette provides a user guide for the `asp23pSpline` R package. In this guide, we will walk you through the various functionalities of the package with explanations and code examples.
-The main goal of the package is to model non-linear covariate effects of one explanatory variable on a response via a Gaussian Location-Scale regression model for a normally distributed. In a location-scale model, not only the mean vector ($\mu$) but also the values for the standard deviation ($\sigma$) around it are estimated. Both parameters are assumed to vary across the data.
+The main goal of the package is to model non-linear covariate effects of one explanatory variable on a response via a Gaussian Location-Scale regression model for a normally distributed response variable. In a location-scale model, not only the mean vector ($\mu$) but also the values for the standard deviation ($\sigma$) around it are estimated. Both parameters are assumed to vary across the data.
 
 
 ## Load Package
@@ -100,6 +100,7 @@ print(Z[1:10, 1:10])
 ### 2.3. Visualizing Basis Functions
 
 You can visualize the untransformed basis functions as follows:
+
 ```{r VisualizeBasis, fig.width = 7, fig.height = 4}
 PlotBasisCurves(Z, legend = FALSE)
 ```
@@ -136,7 +137,7 @@ The B-Spline optimization is performed using the Fisher-Scoring algorithm from t
 
 ### 3.2. Extracting B-spline Components
 
-In the `SplineEstimation` output all the information about the estimation is stored
+In the `SplineEstimation` output all the information about the estimation is stored.
 
 Now lets extract the $\beta$ weights, the weighted basis matrix and the fitted values for $\mu$, which are the most interesting components of the B-Spline estimation:
 
@@ -151,6 +152,7 @@ print(B_mu_hat[1:10])
 ```
 
 You can not only visualize normal basis functions, but also the weighted basis functions with the functions provided in our package:
+
 ```{r B_plot_weighted, fig.width = 7, fig.height = 4}
 PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 ```
@@ -168,7 +170,6 @@ Just in case the initial number of knots `m` was set to high and a warning due t
 You can see that this is not the case here.
 
 
-
 ### 3.3. Visualizing B-splines
 
 You can visualize the B-splines with confidence intervals:
@@ -184,8 +185,7 @@ B_plot <-
 B_plot
 ```
 
-You can see that the P-Spline clearly overfits the data. This is why we introduce the smoothness penalty term and provide a solution to estimate a smoother curve through the data. 
-
+You can see that the B-Spline clearly overfits the data. This is why we introduce the smoothness penalty term and provide a solution to estimate a smoother curve through the data. This also means that the resulting P-spline can be better generalised and is therefore not only applicable to these specific data points. 
 
 
 ## 4. P-splines
@@ -216,6 +216,7 @@ The optimization algorithm can be traced if `trace`is set to `TRUE`. A detailed 
 ### 4.2. Extracting P-spline Components
 
 Let's extract components of interest for the P-spline as with the B-Spline estimation output (weights, predictions for location and scale parameters, and the weighted basis matrix):
+
 ```{r P_extract}
 betas <- P_estimation$weights$location
 P_penweighted_Z_loc <- P_estimation$weighted_basis$location
@@ -232,6 +233,7 @@ print(P_mu_hat[1:10])
 
 You can not only plot the regular untransformed basis functions but also the weighted and weighted penalized versions of them.
 We visualize the penalized weighted basis functions for the linear predictor of $\mu$:
+
 ```{r Visualize_P_penw_Z, fig.width = 7.5, fig.height = 4}
 PlotBasisCurves(P_penweighted_Z_loc)
 ```
