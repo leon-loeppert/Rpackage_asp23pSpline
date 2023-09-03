@@ -124,7 +124,7 @@ We can visualize the generated data using the following plot function:
 PlotSplines(data = data)
 ```
 
-<img src="man/figures/README-VisualizeData-1.png" width="100%" />
+<img src="man/figures/README-VisualizeData-1.png" width="90%" height="90%" />
 
 ### 2. Basis Functions
 
@@ -180,7 +180,7 @@ You can visualize the untransformed basis functions as follows:
 PlotBasisCurves(Z, legend = FALSE)
 ```
 
-<img src="man/figures/README-VisualizeBasis-1.png" width="100%" />
+<img src="man/figures/README-VisualizeBasis-1.png" width="90%" height="90%" />
 
 ### 3. B-splines
 
@@ -377,7 +377,7 @@ basis functions with the functions provided in our package:
 PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 ```
 
-<img src="man/figures/README-B_plot_weighted-1.png" width="100%" />
+<img src="man/figures/README-B_plot_weighted-1.png" width="90%" height="90%" />
 
 Just in case the initial number of knots `m` was set to high and a
 warning due to a numerical computation error gets printed to the
@@ -414,7 +414,7 @@ B_plot <-
 B_plot
 ```
 
-<img src="man/figures/README-VisualizeB-1.png" width="100%" />
+<img src="man/figures/README-VisualizeB-1.png" width="90%" height="90%" />
 
 You can see that the P-Spline clearly overfits the data. This is why we
 introduce the smoothness penalty term and provide a solution to estimate
@@ -622,7 +622,7 @@ penalized weighted basis functions for the linear predictor of $\mu$:
 PlotBasisCurves(P_penweighted_Z_loc)
 ```
 
-<img src="man/figures/README-Visualize_P_penw_Z-1.png" width="100%" />
+<img src="man/figures/README-Visualize_P_penw_Z-1.png" width="90%" height="90%" />
 
 #### 4.4. Visualizing P-spline
 
@@ -638,7 +638,7 @@ P_plot <-
 P_plot
 ```
 
-<img src="man/figures/README-VisualizeP-1.png" width="100%" />
+<img src="man/figures/README-VisualizeP-1.png" width="90%" height="90%" />
 
 #### 4.5 Generic R functions for estimation outputs
 
@@ -679,7 +679,7 @@ PlotSplines(B_estimation = B_estimation,
             show_data = TRUE) 
 ```
 
-<img src="man/figures/README-VisCompareBP-1.png" width="100%" />
+<img src="man/figures/README-VisCompareBP-1.png" width="90%" height="90%" />
 
 Since our data is generated from the `GenerateData()` function, we know
 the underlying data generating process of our Splines. You can easily
@@ -695,7 +695,7 @@ PlotSplines(B_estimation = B_estimation,
             show_data = TRUE) 
 ```
 
-<img src="man/figures/README-VisComparePDGP-1.png" width="100%" />
+<img src="man/figures/README-VisComparePDGP-1.png" width="90%" height="90%" />
 
 What a fantastic fit!
 
