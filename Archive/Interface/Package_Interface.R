@@ -43,7 +43,7 @@ PlotSplines(data = data)
 # Set parameters: ----
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
-m <- 40 # number of knots 
+m <- 30 # number of knots 
 l <- 3 # degree of the Basis Functions
 
 # Creation of basis matrix: ----
@@ -133,6 +133,6 @@ PlotSplines(B_estimation = B_estimation,
             P_estimation = P_estimation, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = TRUE, show_P = TRUE,
-            show_DGP = TRUE, data = data,
+            show_DGP = T, data = data,
             show_data = TRUE) 
 

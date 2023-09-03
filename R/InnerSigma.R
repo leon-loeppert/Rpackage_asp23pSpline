@@ -26,6 +26,9 @@ InnerSigma <-
     # Calculate LLH and global deviance before updating sigma
     global_deviance_old <- -2 * LogLikelihood(y, mu, sigma)
     
+    # Calculate constants
+    lambda_sigma_K <- lambda_sigma * K
+    
     # Starting optimization loop ----
     while (TRUE) {
       # Calculate score for sigma
@@ -41,7 +44,7 @@ InnerSigma <-
       # Update gamma via PWLS estimation
       tZW_sigma <- tZ %*% W_sigma
       gamma <-
-        solve(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma %*% z_sigma
+        solve(tZW_sigma %*% Z + lambda_sigma_K) %*% tZW_sigma %*% z_sigma
       
       # Recalculate sigma
         # To avoid overshooting of max. LLH, the new sigma is a weighted average of old and new

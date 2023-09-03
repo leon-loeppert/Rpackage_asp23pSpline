@@ -12,7 +12,7 @@ study_B <- TRUE
 study_P <- TRUE
 
 # Spline parameters 
-m <- 40
+m <- 30
 l <- 3 
 d <- m + l - 1
 

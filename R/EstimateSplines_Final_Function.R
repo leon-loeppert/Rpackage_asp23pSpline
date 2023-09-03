@@ -106,7 +106,7 @@
 #' B_estimation <- 
 #'  EstimateSplines(
 #'    x = data$x, y = data$y, 
-#'    knots = 40, degree = 3,
+#'    knots = 30, degree = 3,
 #'    spline_type = "B"
 #'    )
 #' summary(B_estimation)
@@ -121,7 +121,7 @@
 #' P_estimation <-
 #'  EstimateSplines(
 #'    x = data$x, y = data$y, 
-#'    knots = 40, degree = 3,
+#'    knots = 30, degree = 3,
 #'    spline_type = "P",
 #'    lambda_criterion = "GAIC",
 #'    trace = FALSE
@@ -142,7 +142,7 @@ EstimateSplines <-
            y,
            lower = min(x), # Lower bound of basis functions
            upper = max(x), # Upper bound of basis functions
-           knots = 40, # Number of knots
+           knots = 30, # Number of knots
            degree = 3, # degree of basis function
            quantile_based = FALSE, # If FALSE, equidistant knots are created
            spline_type = "P", # "B" or "P"-Spline

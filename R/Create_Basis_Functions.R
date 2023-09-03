@@ -37,7 +37,7 @@
 #' data <- GenerateData(n = 800)
 #' # Calculate and print basis matrix Z
 #' z <- data$x
-#' Z <- CreateBasis(z, m = 40, l = 3)
+#' Z <- CreateBasis(z, m = 30, l = 3)
 #' print(Z)
 #' # Plot basis curves
 #' PlotBasisCurves(Z)

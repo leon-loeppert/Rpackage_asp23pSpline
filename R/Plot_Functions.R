@@ -23,7 +23,7 @@
 #' Z <- 
 #'   CreateBasis(
 #'     z = data$x,
-#'     m = 40, 
+#'     m = 30, 
 #'     l = 3
 #'     )
 #' # Plot untransformed basis curves
@@ -33,7 +33,7 @@
 #'   EstimateSplines(
 #'     x = data$x, y = data$y,
 #'     spline_type = "B",
-#'     knots = 40, 
+#'     knots = 30, 
 #'     degree = 3
 #'     )
 #' # Plot weighted basis functions for location

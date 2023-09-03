@@ -9,7 +9,7 @@ EstimateSplines(
   y,
   lower = min(x),
   upper = max(x),
-  knots = 40,
+  knots = 30,
   degree = 3,
   quantile_based = FALSE,
   spline_type = "P",
@@ -157,7 +157,7 @@ data <- GenerateData(n = 500)
 B_estimation <- 
  EstimateSplines(
    x = data$x, y = data$y, 
-   knots = 40, degree = 3,
+   knots = 30, degree = 3,
    spline_type = "B"
    )
 summary(B_estimation)
@@ -172,7 +172,7 @@ B_plot
 P_estimation <-
  EstimateSplines(
    x = data$x, y = data$y, 
-   knots = 40, degree = 3,
+   knots = 30, degree = 3,
    spline_type = "P",
    lambda_criterion = "GAIC",
    trace = FALSE
