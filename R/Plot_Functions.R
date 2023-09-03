@@ -434,13 +434,13 @@ PlotSplines <- function(B_estimation = NULL,
     plt <- plt +
       ggtitle("B-Spline and P-Spline") +
       guides(linetype = guide_legend(
-        order = 1,
+        order = 2,
         override.aes = list(
           color = c(color[1], color[2]),
           fill = c(color[1], color[2])
         )
       ),
-      color = guide_legend(order = 2))
+      color = guide_legend(order = 1))
     
   }
   if (show_B == TRUE & show_DGP == TRUE) {
