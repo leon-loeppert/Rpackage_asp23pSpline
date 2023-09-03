@@ -90,7 +90,7 @@
 #'    \item \code{vcov}: list of the variance-covariance matrices for the estimated weight parameters in the location and scale equation, respectively.
 #'    \item \code{type}: character that tells if a B-Spline or P-Spline was estimated.
 #'    }
-#'  Most of the outputs are stored for both location and scale in the list.
+#'  Most of the outputs are stored for both location and scale in this list.
 #' @note 
 #' The \code{SplineEstimation} object works with the following generic functions: 
 #' \code{summary(), fitted(), coef(), residuals(), AIC(), logLik(), deviance()}
