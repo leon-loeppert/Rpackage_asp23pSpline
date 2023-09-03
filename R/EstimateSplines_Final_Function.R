@@ -279,6 +279,11 @@ EstimateSplines <-
         error = function(e) {
           # When facing numerical computation error: reduce number of knots by 1, recalculate Z and re-estimate P-Spline
           # Only catch error, not warnings, since many warnings are implemented our functions (see input validation!)
+          
+          if (trace) {
+            cat("Numerical problems occured (singularity). Automatically reducing number of knots and restarting computation...\n")
+          }
+          
           while (m > 2) {
             m <- m - 1
             Z <- CreateBasis(z, a, b, m, l,
@@ -310,12 +315,8 @@ EstimateSplines <-
             warning = function(w) {}
             )
             # end here if no break is reached => next 'while' iteration => m will be further reduced
-            if (trace) {
-              
-              cat("\n Numerical problem occured. Reducing number of knots by 1 and restarting computation...\n")
-              
-            }
           }
+          
           return(estimation) # if break is reached, i.e. estimation successful, return estimation result
         })
     } else {

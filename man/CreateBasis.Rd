@@ -8,8 +8,8 @@ CreateBasis(
   z,
   a = min(z),
   b = max(z),
-  m,
-  l,
+  m = 30,
+  l = 3,
   quantile_based = FALSE,
   original_run = TRUE,
   knots_vec = NULL

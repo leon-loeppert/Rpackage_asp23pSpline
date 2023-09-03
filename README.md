@@ -21,11 +21,11 @@ project was under supervision of *Quentin Seifert*
 
 For the user, we decided to implement a function `GenerateData()`
 generating random data from a complex mathematical function. This
-process not only models varying location (= mean or $\mu$) but also
-scale (= standard deviation or $\sigma$) across the data. The foundation
-of estimating the non-linear effect of one covariate on a gaussian
-response with Splines is the implementation of basis functions via
-`GenerateBasis()`.
+process not only models varying location (= mean or
+$\mathbf{\mathbf{\mu}}$) but also scale (= standard deviation or
+$\mathbf{\sigma}$) across the data. The foundation of estimating the
+non-linear effect of one covariate on a gaussian response with Splines
+is the implementation of basis functions via `GenerateBasis()`.
 
 The main function of our package `EstimateSplines()` integrates these
 calculations and allows the user to fit a B-Spline or P-Spline model for
@@ -36,18 +36,19 @@ implements the *Fisher-Scoring algorithm* from *Hannes Riebl’s*
 Our P-Spline optimization algorithm is an adapted version of the so
 called *RS-algorithm* by [Stasinopoulos et
 al. (2017)](https://doi.org/10.1201/b21973). Basically, this is an
-*iteratively reweighted least squares algorithm*, where the $\mu$ and
-$\sigma$ are alternately optimized while the other parameter is held
-constant, respectively. After each of these so called *inner iterations*
-an additional optimization of the penalty parameter $\lambda$ based on
-the target function for *GCV* or *GAIC* is performed. The
-maximum-likelihood optimization stops when the outer global deviance,
-based on the log-likelihood for the normal distribution, converges. The
-model outputs are of class `SplineEstimation` and not only list fitted
-values for location and scale but also other desired metrics like the
-weights in the linear predictor based on weighted basis matrices,
-goodness of fit measures, degrees of freedom, variance-covariance
-matrices, residuals and many more.
+*iteratively reweighted least squares algorithm*, where the vector of
+$\mathbf{\mu}$ and $\mathbf{\sigma}$ are alternately optimized while the
+other parameter is held constant, respectively. After each of these so
+called *inner iterations* an additional optimization of the penalty
+parameter $\lambda$ based on the target function for *GCV* or *GAIC* is
+performed. The maximum-likelihood optimization stops when the outer
+global deviance, based on the log-likelihood for the normal
+distribution, converges. The model outputs are of class
+`SplineEstimation` and not only list fitted values for location and
+scale but also other desired metrics like the weights in the linear
+predictor based on weighted basis matrices, goodness of fit measures,
+degrees of freedom, variance-covariance matrices, residuals and many
+more.
 
 We round off our package with functions based on the `ggplot2` library
 that allow plotting the results of the functions above. The function
@@ -58,8 +59,8 @@ generating process.
 
 To examine statistical properties of our functions we also perform a
 simulation study that assesses in-sample metrics like *bias*, *MSE*, and
-*emprical standard deviation* of the fitted values for $\mu$. The
-setting of the simulation study includes varying data generating
+*emprical standard deviation* of the fitted values for $\mathbf{\mu}$.
+The setting of the simulation study includes varying data generating
 functions and number of observations used for estimation.
 
 The theory about the statistical methodology of B- and P-Splines, a
@@ -97,7 +98,7 @@ examples.
 #### 1.1. Data Simulation
 
 Let’s start by simulating some data for your analysis. We generate a
-dataset with 500 observations and store the explanatory variable `x`and
+dataset with 500 observations and store the explanatory variable `x` and
 the response `y` as objects in the environment. Of course, you can also
 take your own datasets, but note that only one covariate may be
 included. However, using fewer than 50 observations is not recommended.
@@ -317,9 +318,9 @@ algorithm from the `lmls`-package available on CRAN.
 In the `SplineEstimation` output all the information about the
 estimation is stored.
 
-Now lets extract the $\beta$ weights, the weighted basis matrix and the
-fitted values for $\mu$, which are the most interesting components of
-the B-Spline estimation:
+Now lets extract the $\mathbf{\beta}$ weights, the weighted basis matrix
+and the fitted values for $\mathbf{\mathbf{\mu}}$, which are the most
+interesting components of the B-Spline estimation:
 
 ``` r
 betas <- B_estimation$weights$location
@@ -578,7 +579,8 @@ print(P_mu_hat[1:10])
 
 You can not only plot the regular untransformed basis functions but also
 the weighted and weighted penalized versions of them. We visualize the
-penalized weighted basis functions for the linear predictor of $\mu$:
+penalized weighted basis functions for the linear predictor of
+$mathbf{\mathbf{\mu}$}:
 
 ``` r
 PlotBasisCurves(P_penweighted_Z_loc)

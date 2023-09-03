@@ -20,7 +20,7 @@ knitr::opts_chunk$set(
 ## Introduction
 
 This vignette provides a user guide for the `asp23pSpline` R package. In this guide, we will walk you through the various functionalities of the package with explanations and code examples.
-The main goal of the package is to model non-linear covariate effects of one explanatory variable on a response via a Gaussian Location-Scale regression model for a normally distributed response variable. In a location-scale model, not only the mean vector ($\mu$) but also the values for the standard deviation ($\sigma$) around it are estimated. Both parameters are assumed to vary across the data.
+The main goal of the package is to model non-linear covariate effects of one explanatory variable on a response via a Gaussian Location-Scale regression model for a normally distributed response variable. In a location-scale model, not only the mean vector ($\mathbf{\mu)$) but also the values for the standard deviation ($\mathbf{\sigma)$) around it are estimated. Both parameters are assumed to vary across the data.
 
 
 ## Load Package
@@ -40,7 +40,7 @@ library("asp23pSpline")
 
 ### 1.1. Data Simulation
 
-Let's start by simulating some data for your analysis. We generate a dataset with 500 observations and store the explanatory variable `x`and the response `y` as objects in the environment. Of course, you can also take your own datasets, but note that only one covariate may be included. However, using fewer than 50 observations is not recommended.
+Let's start by simulating some data for your analysis. We generate a dataset with 500 observations and store the explanatory variable `x` and the response `y` as objects in the environment. Of course, you can also take your own datasets, but note that only one covariate may be included. However, using fewer than 50 observations is not recommended.
 
 ```{r GenData}
 set.seed(90)
@@ -139,7 +139,7 @@ The B-Spline optimization is performed using the Fisher-Scoring algorithm from t
 
 In the `SplineEstimation` output all the information about the estimation is stored.
 
-Now lets extract the $\beta$ weights, the weighted basis matrix and the fitted values for $\mu$, which are the most interesting components of the B-Spline estimation:
+Now lets extract the $\mathbf{\beta}$ weights, the weighted basis matrix and the fitted values for $\mathbf{\mu)$, which are the most interesting components of the B-Spline estimation:
 
 ```{r B_extract}
 betas <- B_estimation$weights$location
@@ -232,7 +232,7 @@ print(P_mu_hat[1:10])
 ### 4.3. Visualizing Penalized Basis Functions
 
 You can not only plot the regular untransformed basis functions but also the weighted and weighted penalized versions of them.
-We visualize the penalized weighted basis functions for the linear predictor of $\mu$:
+We visualize the penalized weighted basis functions for the linear predictor of $\mathbf{\mu)$:
 
 ```{r Visualize_P_penw_Z, fig.width = 7.5, fig.height = 4}
 PlotBasisCurves(P_penweighted_Z_loc)
