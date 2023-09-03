@@ -249,13 +249,24 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 \newpage
 \section{Implementation}
 
+%@nach funktionalität sortieren, sodass benutzte helpfer functions an der stelle erwähnt werden, wo sie gebraucht werden
+
 The \mintinline{latex}{CreateBasis()} function takes several parameters: z (data values), a (start of the interval), b (end of the interval), m (number of knots), l (degree of basis functions) and knots\_vec (the vector of the knots).
 This function calculates a basis matrix for a given set of data values using basis functions. Basis functions are often used in techniques like splines for approximating curves or surfaces.The basis matrix is constructed based on the calculated knot positions and other parameters using a series of calculations.
 The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
 
+\mintinline{latex}{ind()} \\
+\mintinline{latex}{CreateKnots()}
+
 The \mintinline{latex}{CreateWeightedBasis()} function takes the Z matrix (a basis matrix created using \mintinline{latex}{CreateBasis()}) and a boolean parameter, if the looked at scenario is the penalized one or not.
 This function calculates a weighted basis matrix by element-wise multiplication of the Z matrix with a diagonal matrix created from the weights.
 Attributes of the weighted matrix are copied from the original Z matrix, and a new attribute "transformations" is added to indicate if the matrix is weighted and possibly penalized. The function returns the weighted basis matrix.
+
+\mintinline{latex}{EstimateSpline()} \\
+\mintinline{latex}{EstimatePSpline()} \\
+\mintinline{latex}{EstimateBSpline()}
+
+%B-Splines über lmls package schätzen 
 
 \newpage
 \section{Simulation Study}
@@ -273,19 +284,30 @@ A function underlying the generation of the data for the simulation study is as 
 
 \begin{equation}
     \textbf{a}  x * \sin(\textbf{b}x) + \textbf{c}x + \textbf{d} 
-    + \text{ r}\left(\text{sd} = \left(\textbf{e} * \sin(\textbf{f}x)\right)^2 + \textbf{g} + \textbf{h} * (x- \textbf{i})^2\right)
-    \label{formula_datageneration}
 \end{equation}
+where 
+\begin{equation}
+ \epsilon \sim N(0,\text{ }\exp(s(x))^2)
+ \label{formula_datageneration}
+\end{equation}
+and
+ \begin{equation}
+     s(x) = e * sin(f * x))^2 + g + h * (x - i) ^ 2
+ \end{equation}
 
-where the function $r$ describes the \mintinline{latex}{rnorm()} function in R and  the different variables are random but fixed numbers from defined intervals:
+where the different variables are random but fixed numbers from defined intervals:
 %intervalle angeben
+
 \begin{table} [H]
     \begin{tabular}{lllll}
-    a $\in$ [1,2] &  b $\in$  [-0.5,0.5] & c $\in$  [-1,1] & d $\in$  [-5,5] & e $\in$  [0,2]  \\
-    f $\in$  [0,1] & g $\in$  [5,10] &  h $\in$  [0.01, 0.05] & i $\in$  [0,30] \\
+    a $\in$ [0.5,3] &  b $\in$  [0.1,3] & c $\in$  [-1,1] & d $\in$  [-10,30] & e $\in$  [0,3]  \\
+    f $\in$  [0,0.2] & g $\in$  [5,20] &  h $\in$  [0.01, 0.05] & i $\in$  [0,30] \\
     \end{tabular}
     \label{tab:parameters_simStudy}
 \end{table}
+
+This represents a very complex mathematical function and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
+
 With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios. Furthermore, we look at different data sample sizes $n = {50, 200, 500, 800, 1000}$. When looking at $10$ different parameter sets, we get $50$ different scenarios.
 
 \textbf{Estimands and other targets: }\\
@@ -362,7 +384,7 @@ In the case of MSE the B-Spline starts at a higher level and increases at the be
 
 \newpage
 \bibliographystyle{gerunsrt}
-\bibliography{sample}
+\bibliography{bibliotheque}
 
 
 \end{document}
