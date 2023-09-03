@@ -17,7 +17,7 @@
 #' @examples
 #' library(asp23pSpline)
 #' # Generate Data
-#' set.seed(247)
+#' set.seed(90)
 #' data <- GenerateData(n = 500)
 #' # Calculate basis matrix
 #' Z <- 
@@ -141,7 +141,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @examples
 #' library(asp23pSpline)
 #' # Generate Data
-#' set.seed(247)
+#' set.seed(90)
 #' data <- GenerateData(n = 500)
 #' # Plot data only
 #' PlotSplines(data = data)
@@ -307,14 +307,14 @@ PlotSplines <- function(B_estimation = NULL,
       DGP_params_mu <- attributes(data)$DGP_parameters[1:4]
       # Calculate real function TI
       if(CI == TRUE) {
-        DGP_params_sigma <- attributes(data)$DGP_parameters[5:10]
-        DGP_fn_sigma <- function(x, e, f, g, h, i) {(e * sin(f * x))^2 + g + h * (x-i)^2}
+        DGP_params_sigma <- attributes(data)$DGP_parameters[5:8]
+        DGP_fn_sigma <- function(x, e, f, g, h) {exp(e * cos(f * (x - g)) + h)}
         list2env(DGP_params_mu, envir = environment())
         list2env(DGP_params_sigma, envir = environment())
         
         DGP_x <- seq(min(z), max(z), by = 0.01)
         DGP_mu <- DGP_fn_mu(DGP_x, a, b, c, d)
-        DGP_sigma <- DGP_fn_sigma(DGP_x, e, f, g, h, i)
+        DGP_sigma <- DGP_fn_sigma(DGP_x, e, f, g, h)
         crit_val <- qnorm(prob)
         DGP_TI_upper <- DGP_mu + crit_val * DGP_sigma
         DGP_TI_lower <- DGP_mu - crit_val * DGP_sigma

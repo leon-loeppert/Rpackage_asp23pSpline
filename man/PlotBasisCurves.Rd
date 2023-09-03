@@ -23,7 +23,7 @@ untransformed, weighted, or weighted and penalized basis matrix.
 \examples{
 library(asp23pSpline)
 # Generate Data
-set.seed(247)
+set.seed(90)
 data <- GenerateData(n = 500)
 # Calculate basis matrix
 Z <- 

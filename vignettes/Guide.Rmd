@@ -43,7 +43,7 @@ library("asp23pSpline")
 Let's start by simulating some data for your analysis. We generate a dataset with 500 observations and store the explanatory variable `x`and the response `y` as objects in the environment. Of course, you can also take your own datasets, but note that only one covariate may be included. However, using fewer than 50 observations is not recommended.
 
 ```{r GenData}
-set.seed(247)
+set.seed(90)
 data <- GenerateData(
   n = 500,
   randomness = TRUE,

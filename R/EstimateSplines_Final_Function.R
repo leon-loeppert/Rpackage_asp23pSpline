@@ -100,7 +100,7 @@
 #' library(asp23pSpline)
 #' library(ggpubr)
 #' # Generating data
-#' set.seed(247)
+#' set.seed(90)
 #' data <- GenerateData(n = 500)
 #' # Estimation of B-Spline
 #' B_estimation <- 
@@ -158,7 +158,7 @@ EstimateSplines <-
            maxit_inner_sigma = 80,
            lambda_criterion = "GAIC",
            max_lambda_mu = 20,
-           max_lambda_sigma = 1e8,
+           max_lambda_sigma = 1e10,
            lambda_optim_step = 2,
            trace = TRUE,
            simstudy = FALSE,
@@ -308,6 +308,11 @@ EstimateSplines <-
             warning = function(w) {}
             )
             # end here if no break is reached => next 'while' iteration => m will be further reduced
+            if (trace) {
+              
+              cat("\n Numerical problem occured. Reducing number of knots by 1 and restarting computation...\n")
+              
+            }
           }
           return(estimation) # if break is reached, i.e. estimation successful, return estimation result
         })

@@ -9,8 +9,11 @@
 # Load package
 ################
 
-#devtools::install_git("https://gitlab.gwdg.de/team-datendrang/asp-splines")
+# devtools::install_git("https://gitlab.gwdg.de/team-datendrang/asp-splines")
 library("asp23pSpline")
+
+# Set seed:
+set.seed(90)
 
 
 #####################################

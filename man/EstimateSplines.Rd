@@ -23,7 +23,7 @@ EstimateSplines(
   maxit_inner_sigma = 80,
   lambda_criterion = "GAIC",
   max_lambda_mu = 20,
-  max_lambda_sigma = 1e+08,
+  max_lambda_sigma = 1e+10,
   lambda_optim_step = 2,
   trace = TRUE,
   simstudy = FALSE,
@@ -151,7 +151,7 @@ The \code{SplineEstimation} object works with the following generic functions:
 library(asp23pSpline)
 library(ggpubr)
 # Generating data
-set.seed(247)
+set.seed(90)
 data <- GenerateData(n = 500)
 # Estimation of B-Spline
 B_estimation <- 
