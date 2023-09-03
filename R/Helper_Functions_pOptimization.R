@@ -11,7 +11,8 @@
 #' @keywords internal
 LogLikelihood <- function(y, mu, sigma) {
   n <- length(y)
-  LLH <- -(n/2) * log(2 * pi) - sum(log(sigma)) - 1/2 * sum(((y - mu) / sigma)^2)
+  LLH <-
+    -0.5 * (n * log(2 * pi) + sum(((y - mu) / sigma) ^ 2)) - sum(log(sigma))
   return(LLH)
 }
 

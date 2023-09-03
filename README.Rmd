@@ -85,7 +85,7 @@ PlotSplines(data = data)
 
 #### 2.1. Setting Parameters
 
-Before we proceed, we need to set some parameters for the basis functions. We want to estimate our Splines over the full width of the data. Further, we decide for an intial value of `m` = 40 knots. Using such a high number for knots might lead to overfitting in the B-Spline but this problem will be solved in the smoothing procedure of the P-Spline optimization. Lastly, it is common practice to use basis functions of degree 3.
+Before we proceed, we need to set some parameters for the basis functions. We want to estimate our Splines over the full width of the data. Further, we decide for an intial value of `m` = 30 knots. Using such a high number for knots might lead to overfitting in the B-Spline but this problem will be solved in the smoothing procedure of the P-Spline optimization. Lastly, it is common practice to use basis functions of degree 3.
 
 * a: left border, recommended to set to min(z)
 * b: right border, recommended to set to max(z)
@@ -95,7 +95,7 @@ Before we proceed, we need to set some parameters for the basis functions. We wa
 ```{r SetParams}
 a <- min(z)
 b <- max(z)
-m <- 40
+m <- 30
 l <- 3
 ```
 

@@ -27,6 +27,9 @@ InnerMu <-
     # Calculate LLH and global deviance before updating mu
     global_deviance_old <- -2 * LogLikelihood(y, mu, sigma)
     
+    # Calculate constants
+    lambda_mu_K <- lambda_mu * K
+    
     # Starting optimization loop ----
     while (TRUE) {
       # Calculating score for mu
@@ -42,7 +45,7 @@ InnerMu <-
       # Update beta via PWLS estimation
       tZW_mu <- tZ %*% W_mu
       beta <-
-        solve(tZW_mu %*% Z + lambda_mu * K) %*% tZW_mu %*% z_mu
+        solve(tZW_mu %*% Z + lambda_mu_K) %*% tZW_mu %*% z_mu
       
       # Recalculate mu
         # To avoid overshooting of max. LLH, the new mu is a weighted average of old and new
@@ -51,7 +54,7 @@ InnerMu <-
       # Check for convergence ----
       global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
       if(is.nan(global_deviance_new)) {
-        stop("Mu had problems converging.")
+        stop("Mu had problems to converge.")
       }
       
       if (trace) {

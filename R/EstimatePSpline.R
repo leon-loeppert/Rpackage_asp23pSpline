@@ -71,7 +71,7 @@ EstimatePSpline <-
         cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", 
             sep = ""
             )
-      } else if (units(time_elapsed == "mins")) {
+      } else if (units(time_elapsed) == "mins") {
         time_elapsed_secs <- 
           sprintf("%.f", (as.numeric((time_elapsed)) %% 1) * 100)
         cat(
