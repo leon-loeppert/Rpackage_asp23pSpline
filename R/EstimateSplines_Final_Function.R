@@ -150,7 +150,6 @@ EstimateSplines <-
            spline_type = "P", # "B" or "P"-Spline
            init_method = "lmls", # Only for P-Spline: "lmls", "ols", "sample_statistics" (mean and sd), and "estimation_result" from previous estimations (e.g. B-Spline)
            estimation_result = NULL, # does only have to be specified if init_method == "estimation_result"
-           
            # Controls that do not have to be changed and are working well on default:
            outer_tol = 1e-5,
            mu_tol = 1e-5,
@@ -160,8 +159,8 @@ EstimateSplines <-
            maxit_inner_sigma = 80,
            lambda_criterion = "GAIC",
            max_lambda_mu = 20,
-           max_lambda_sigma = 1e10,
-           lambda_optim_step = 2,
+           max_lambda_sigma = 1e6,
+           lambda_optim_step = 5,
            trace = TRUE,
            simstudy = FALSE,
            order_penalty_matrix = 2) {

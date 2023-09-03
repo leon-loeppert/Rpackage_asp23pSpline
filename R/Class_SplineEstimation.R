@@ -197,14 +197,14 @@ summary.SplineEstimation <- function(object, ...) {
   cat(format(names(residual_info), width = 10, justify = "right"), "\n")
   cat(format(residual_info, width = 10, digits = 6), "\n")
   cat("\n")
-  cat("== Location coefficients (identity link):\n")
+  cat("== Location coefficients for basis (identity link):\n")
   for(row in 1:nrow(location_data)) {
     cat(unlist(location_data[row, ]), "\n")
   }
   cat("---\n")
   cat("Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n")
   cat("\n")
-  cat("== Scale coefficients (log link):\n")
+  cat("== Scale coefficients for basis (log link):\n")
   for(row in 1:nrow(scale_data)) {
     cat(unlist(scale_data[row, ]), "\n")
   }

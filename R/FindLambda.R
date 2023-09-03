@@ -76,9 +76,9 @@ FindLambda <-
         stop("Optimal lambda tends to converge against infinity. Optimal value could not be found.")
       }
       
-      # If optimal lambda is relatively close to upper bound: extend it (*10)...
+      # If optimal lambda is relatively close to upper bound: extend it (*100)...
       if ((1 - lambda / max_lambda) < 1e-4) {
-        max_lambda <- max_lambda * 10
+        max_lambda <- max_lambda * 100
         if (trace) {
           cat(
             " Maximum value for the lambda of ", parameter,

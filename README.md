@@ -217,7 +217,7 @@ summary(B_estimation)
 #>       Min.    1st Qu.     Median    3rd Qu.        Max 
 #> -92.053894 -12.637902   0.665448  13.191992  76.992441 
 #> 
-#> == Location coefficients (identity link):
+#> == Location coefficients for basis (identity link):
 #>      Estimate Std. Error t-value Pr(>|t|)  
 #> B1      8.949     72.707   0.123   0.9021     
 #> B2      1.510     16.797   0.090   0.9284     
@@ -254,7 +254,7 @@ summary(B_estimation)
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 #> 
-#> == Scale coefficients (log link):
+#> == Scale coefficients for basis (log link):
 #>      Estimate Std. Error t-value Pr(>|t|)  
 #> B1    -12.468      5.438  -2.293   0.0223 * 
 #> B2      4.934      1.083   4.557   0.0000 *** 
@@ -420,8 +420,175 @@ P_estimation <-
     spline_type = "P",               
     init_method = "lmls",            
     lambda_criterion = "GAIC",       
-    trace = FALSE,                    
-    order_penalty_matrix = 2)
+    trace = TRUE)
+#> 
+#> ==============================================================
+#>           Starting outer optimization - Iteration 1 
+#> ==============================================================
+#> 
+#>  Optimization algorithm initialized with lmls results using 32 basis functions of degree 3 based on 30 knots.
+#>  Starting global deviance = 4382.26 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of mu while keeping sigma constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4382.26 | Deviance change: 0.00
+#>  Mu converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 20.00]...
+#>  => Optimal lambda: 0.01 | GAIC = 540.42 
+#>  Updating beta and mu...
+#>  Global deviance: 4397.58 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of sigma while keeping mu constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4396.90 | Deviance change: -0.68
+#>  It. 2: Global deviance: 4396.49 | Deviance change: -0.41
+#>  It. 3: Global deviance: 4396.39 | Deviance change: -0.10
+#>  It. 4: Global deviance: 4396.38 | Deviance change: -0.01
+#>  Sigma converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 1000000.00]...
+#>  => Optimal lambda: 28258.66 | GAIC = 527.68 
+#>  Updating gamma and sigma...
+#>  Global deviance: 4427.34 
+#> 
+#> ---------------------------------------------------------------------------
+#> Finished outer it. 1 
+#> Global deviance = 4427.34 | Deviance change: 45.08 | Model not converged!
+#> ---------------------------------------------------------------------------
+#> 
+#> 
+#> ==============================================================
+#>           Starting outer optimization - Iteration 2 
+#> ==============================================================
+#> 
+#>  Starting global deviance = 4427.34 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of mu while keeping sigma constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4427.31 | Deviance change: -0.03
+#>  Mu converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 0.11]...
+#>  => Optimal lambda: 0.02 | GAIC = 526.54 
+#>  Updating beta and mu...
+#>  Global deviance: 4429.86 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of sigma while keeping mu constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4428.78 | Deviance change: -1.08
+#>  It. 2: Global deviance: 4428.74 | Deviance change: -0.04
+#>  Sigma converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 169551.97]...
+#>  => Optimal lambda: 48046.76 | GAIC = 505.75 
+#>  Updating gamma and sigma...
+#>  Global deviance: 4429.11 
+#> 
+#> ---------------------------------------------------------------------------
+#> Finished outer it. 2 
+#> Global deviance = 4429.11 | Deviance change: 1.77 | Model not converged!
+#> ---------------------------------------------------------------------------
+#> 
+#> 
+#> ==============================================================
+#>           Starting outer optimization - Iteration 3 
+#> ==============================================================
+#> 
+#>  Starting global deviance = 4429.11 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of mu while keeping sigma constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4429.34 | Deviance change: 0.23
+#>  It. 2: Global deviance: 4429.36 | Deviance change: 0.02
+#>  Mu converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 0.12]...
+#>  => Optimal lambda: 0.02 | GAIC = 523.47 
+#>  Updating beta and mu...
+#>  Global deviance: 4429.42 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of sigma while keeping mu constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4429.45 | Deviance change: 0.03
+#>  Sigma converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 168163.65]...
+#>  => Optimal lambda: 50291.26 | GAIC = 505.44 
+#>  Updating gamma and sigma...
+#>  Global deviance: 4429.48 
+#> 
+#> ---------------------------------------------------------------------------
+#> Finished outer it. 3 
+#> Global deviance = 4429.48 | Deviance change: 0.38 | Model not converged!
+#> ---------------------------------------------------------------------------
+#> 
+#> 
+#> ==============================================================
+#>           Starting outer optimization - Iteration 4 
+#> ==============================================================
+#> 
+#>  Starting global deviance = 4429.48 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of mu while keeping sigma constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4429.49 | Deviance change: 0.01
+#>  Mu converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 0.12]...
+#>  => Optimal lambda: 0.02 | GAIC = 523.39 
+#>  Updating beta and mu...
+#>  Global deviance: 4429.50 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of sigma while keeping mu constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4429.50 | Deviance change: 0.00
+#>  Sigma converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Looking for minimum in the interval [0.00, 113155.34]...
+#>  => Optimal lambda: 50087.47 | GAIC = 505.37 
+#>  Updating gamma and sigma...
+#>  Global deviance: 4429.50 
+#> 
+#> ---------------------------------------------------------------------------
+#> Finished outer it. 4 
+#> Global deviance = 4429.50 | Deviance change: 0.02
+#> Model converged!
+#> Optimization algorithm finished after 4 outer iterations.
+#> ------------------------------------------------------------------------
+#> Time elapsed: [1.97s]
 
 summary(P_estimation)
 #> ==================================================================
@@ -440,9 +607,9 @@ summary(P_estimation)
 #> 
 #> == Deviance residuals:
 #>       Min.    1st Qu.     Median    3rd Qu.        Max 
-#> -89.195294 -13.230178   0.555255  13.254374  78.076027 
+#> -89.195298 -13.230178   0.555255  13.254374  78.076027 
 #> 
-#> == Location coefficients (identity link):
+#> == Location coefficients for basis (identity link):
 #>      Estimate Std. Error t-value Pr(>|t|)  
 #> B1      4.331     78.561   0.055   0.9561     
 #> B2      4.923     15.855   0.310   0.7563     
@@ -475,11 +642,11 @@ summary(P_estimation)
 #> B29    -4.282     22.405  -0.191   0.8485     
 #> B30   -25.581     32.710  -0.782   0.4346     
 #> B31   -49.851     63.707  -0.783   0.4343     
-#> B32   -74.589    307.540  -0.243   0.8085     
+#> B32   -74.589    307.541  -0.243   0.8085     
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 #> 
-#> == Scale coefficients (log link):
+#> == Scale coefficients for basis (log link):
 #>      Estimate Std. Error t-value Pr(>|t|)  
 #> B1      2.237      5.438   0.411   0.6810     
 #> B2      2.291      1.083   2.116   0.0348 * 
@@ -519,7 +686,7 @@ summary(P_estimation)
 #> ------------------------------------------------------------------
 #> == Penalization parameters:
 #> Location:      0.02 
-#> Scale   :  50087.12 
+#> Scale   :  50087.47 
 #> Order of penalty matrix: 2 
 #> 
 #> NOTE: With P-Splines additive smoothing terms are added.
@@ -538,10 +705,10 @@ summary(P_estimation)
 #> ==================================================================
 ```
 
-The optimization algorithm can be traced if `trace`is set to `TRUE`. A
-detailed explanation of our implementation of the iteratively reweighted
-least squares RS-algorithm use ?help(EstimateSplines) and read our
-paper.
+The P-Spline optimization algorithm can be traced if `trace` is set to
+`TRUE`. A detailed explanation of our implementation of the *iteratively
+reweighted least squares* or *RS-algorithm* execute `?EstimateSplines`
+and read the paper we provide together with this package.
 
 #### 4.2. Extracting P-spline Components
 
@@ -556,20 +723,20 @@ P_mu_hat <- fitted(P_estimation)$location
 P_sigma_hat <- fitted(P_estimation)$scale
 
 print(betas[1: 10])
-#>  [1]  4.330809  4.922622  5.266049  4.938691  6.092212  9.650355 13.487878
-#>  [8] 14.031316 10.442224  6.212731
+#>  [1]  4.330810  4.922622  5.266049  4.938691  6.092212  9.650355 13.487878
+#>  [8] 14.031315 10.442224  6.212731
 print(P_penweighted_Z_loc[1:10, 1:10])
 #>              B1       B2        B3           B4 B5 B6 B7 B8 B9 B10
-#>  [1,] 0.7218015 3.281748 0.8776749 0.000000e+00  0  0  0  0  0   0
-#>  [2,] 0.6374066 3.273798 0.9887405 5.508683e-05  0  0  0  0  0   0
-#>  [3,] 0.6092893 3.267308 1.0297862 1.363491e-04  0  0  0  0  0   0
-#>  [4,] 0.5234172 3.233528 1.1695637 8.628918e-04  0  0  0  0  0   0
+#>  [1,] 0.7218016 3.281748 0.8776749 0.000000e+00  0  0  0  0  0   0
+#>  [2,] 0.6374067 3.273798 0.9887404 5.508683e-05  0  0  0  0  0   0
+#>  [3,] 0.6092893 3.267308 1.0297861 1.363491e-04  0  0  0  0  0   0
+#>  [4,] 0.5234173 3.233528 1.1695636 8.628918e-04  0  0  0  0  0   0
 #>  [5,] 0.5084309 3.225218 1.1964204 1.102846e-03  0  0  0  0  0   0
-#>  [6,] 0.4871598 3.212042 1.2359300 1.525307e-03  0  0  0  0  0   0
-#>  [7,] 0.4490757 3.184081 1.3110279 2.577959e-03  0  0  0  0  0   0
+#>  [6,] 0.4871599 3.212042 1.2359299 1.525307e-03  0  0  0  0  0   0
+#>  [7,] 0.4490757 3.184081 1.3110278 2.577959e-03  0  0  0  0  0   0
 #>  [8,] 0.3326789 3.055855 1.5821395 9.698483e-03  0  0  0  0  0   0
-#>  [9,] 0.1963566 2.779040 2.0160743 3.591432e-02  0  0  0  0  0   0
-#> [10,] 0.1342531 2.569608 2.2845456 6.506795e-02  0  0  0  0  0   0
+#>  [9,] 0.1963566 2.779040 2.0160742 3.591432e-02  0  0  0  0  0   0
+#> [10,] 0.1342531 2.569608 2.2845455 6.506795e-02  0  0  0  0  0   0
 print(P_mu_hat[1:10])
 #>  [1] 4.881224 4.900000 4.906520 4.927372 4.931172 4.936657 4.946762 4.980372
 #>  [9] 5.027385 5.053475
@@ -598,7 +765,7 @@ P_plot <-
               P_estimation,
               CI = TRUE, 
               level = 0.95, 
-                     legend = TRUE)
+              legend = TRUE)
 P_plot
 ```
 
@@ -621,8 +788,8 @@ print(residuals(P_estimation)[1:10])
 #>          8          9         10 
 #> -17.710606  -9.795934  30.227355
 print(predict(P_estimation)$scale[1:10])
-#>  [1]  9.888409  9.910248  9.917962  9.943142  9.947820  9.954626  9.967334
-#>  [8] 10.011432 10.079387 10.121719
+#>  [1]  9.888411  9.910249  9.917963  9.943144  9.947822  9.954627  9.967336
+#>  [8] 10.011434 10.079389 10.121721
 ```
 
 Due to overfitting, the AIC of the B-Spline estimation is slightly

@@ -9,7 +9,7 @@
 # Load package
 ################
 
-# devtools::install_git("https://gitlab.gwdg.de/team-datendrang/asp-splines")
+# devtools::install_git("https://gitlab.gwdg.de/team-datendrang/asp-splines", build_vignettes = TRUE)
 library("asp23pSpline")
 
 # Set seed:
@@ -101,8 +101,7 @@ P_estimation <-
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",
-   trace = TRUE,
-   order_penalty_matrix = 2
+   trace = TRUE
    ) 
 summary(P_estimation)
 

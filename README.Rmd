@@ -220,13 +220,12 @@ P_estimation <-
     spline_type = "P",               
     init_method = "lmls",            
     lambda_criterion = "GAIC",       
-    trace = FALSE,                    
-    order_penalty_matrix = 2)
+    trace = TRUE)
 
 summary(P_estimation)
 ```
 
-The optimization algorithm can be traced if `trace`is set to `TRUE`. A detailed explanation of our implementation of the iteratively reweighted least squares RS-algorithm use ?help(EstimateSplines) and read our paper.
+The P-Spline optimization algorithm can be traced if `trace` is set to `TRUE`. A detailed explanation of our implementation of the *iteratively reweighted least squares* or *RS-algorithm* execute `?EstimateSplines` and read the paper we provide together with this package.
 
 
 #### 4.2. Extracting P-spline Components
@@ -266,7 +265,7 @@ P_plot <-
               P_estimation,
               CI = TRUE, 
               level = 0.95, 
-                     legend = TRUE)
+              legend = TRUE)
 P_plot
 ```
 

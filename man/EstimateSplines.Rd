@@ -23,8 +23,8 @@ EstimateSplines(
   maxit_inner_sigma = 80,
   lambda_criterion = "GAIC",
   max_lambda_mu = 20,
-  max_lambda_sigma = 1e+10,
-  lambda_optim_step = 2,
+  max_lambda_sigma = 1e+06,
+  lambda_optim_step = 5,
   trace = TRUE,
   simstudy = FALSE,
   order_penalty_matrix = 2
