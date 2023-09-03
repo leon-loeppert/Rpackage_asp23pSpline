@@ -10,7 +10,7 @@
 #' where
 #' \deqn{\epsilon \sim N(0,\text{ }\exp(s(x))^2)}
 #' and 
-#' \deqn{s(x) = exp(e * cos(f * (x - g)) + h)}
+#' \deqn{s(x) = e * cos(f * (x - g)) + h}
 #' 
 #' This represents a very complex mathematical function and thus is very suitable 
 #' to show the capacities of our package in estimating non-linear covariate effects on location and scale. 
