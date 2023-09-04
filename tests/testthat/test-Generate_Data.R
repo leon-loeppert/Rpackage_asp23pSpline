@@ -1,3 +1,8 @@
+########################
+# Testing
+# Generate random data
+########################
+
 test_that("GenerateParameter() works", {
   
   output <- GenerateParameter()
@@ -5,6 +10,7 @@ test_that("GenerateParameter() works", {
   expect_no_error(GenerateParameter())
   expect_no_warning(GenerateParameter())
   expect_no_message(GenerateParameter())
+  expect_silent(GenerateParameter())
   
   expect_equal(is.list(output),TRUE)
   expect_length(GenerateParameter(),8)
