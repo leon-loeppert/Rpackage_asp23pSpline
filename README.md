@@ -58,10 +58,11 @@ function for B- and P-Splines, the data as well as its underlying data
 generating process.
 
 To examine statistical properties of our functions we also perform a
-simulation study that assesses in-sample metrics like *bias*, *MSE*, and
-*emprical standard deviation* of the fitted values for $\mathbf{\mu}$.
-The setting of the simulation study includes varying data generating
-functions and number of observations used for estimation.
+simulation study that assesses *bias*, *MSE*, and *emprical standard
+deviation* of the estimates for $\mathbf{\mu}$ and $\mathbf{\mu}$
+compared to their population values. The setting of the simulation study
+includes varying data generating functions and number of observations
+used for estimation.
 
 The theory about the statistical methodology of B- and P-Splines, a
 documentation of their implementation in our package, and the results of
@@ -588,7 +589,7 @@ P_estimation <-
 #> Model converged!
 #> Optimization algorithm finished after 4 outer iterations.
 #> ------------------------------------------------------------------------
-#> Time elapsed: [1.97s]
+#> Time elapsed: [1.31s]
 
 summary(P_estimation)
 #> ==================================================================

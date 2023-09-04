@@ -18,7 +18,7 @@ EstimateSplines(
   outer_tol = 1e-05,
   mu_tol = 1e-05,
   sigma_tol = 1e-05,
-  maxit_outer = 25,
+  maxit_outer = 30,
   maxit_inner_mu = 80,
   maxit_inner_sigma = 80,
   lambda_criterion = "GAIC",
@@ -26,7 +26,6 @@ EstimateSplines(
   max_lambda_sigma = 1e+06,
   lambda_optim_step = 5,
   trace = TRUE,
-  simstudy = FALSE,
   order_penalty_matrix = 2
 )
 }
@@ -89,8 +88,6 @@ The value of \code{lambda_optim_step} halves after each outer iteration (up to 4
 If not necessary, do not change. (P-Spline only)}
 
 \item{trace}{logical. Should detailed information on the state of the optimization algorithm be printed to the console? (P-Spline only)}
-
-\item{simstudy}{logical. Internal argument. Set to \code{TRUE} while performing simulation study to suppress warnings of too few data points etc.}
 
 \item{order_penalty_matrix}{number that defines the order of the 
 differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term (P-Spline only).}

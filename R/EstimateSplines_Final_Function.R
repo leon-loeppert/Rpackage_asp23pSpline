@@ -65,7 +65,6 @@
 #' The value of \code{lambda_optim_step} halves after each outer iteration (up to 4 times). This massively speeds up the run time of our algorithm.
 #' If not necessary, do not change. (P-Spline only)
 #' @param trace logical. Should detailed information on the state of the optimization algorithm be printed to the console? (P-Spline only)
-#' @param simstudy logical. Internal argument. Set to \code{TRUE} while performing simulation study to suppress warnings of too few data points etc.
 #' @param order_penalty_matrix number that defines the order of the 
 #' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term (P-Spline only).
 #' @return A fitted model estimation output for location and scale stored as a list object of class \code{SplineEstimation}.
@@ -154,7 +153,7 @@ EstimateSplines <-
            outer_tol = 1e-5,
            mu_tol = 1e-5,
            sigma_tol = 1e-5,
-           maxit_outer = 25,
+           maxit_outer = 30,
            maxit_inner_mu = 80,
            maxit_inner_sigma = 80,
            lambda_criterion = "GAIC",
@@ -162,7 +161,6 @@ EstimateSplines <-
            max_lambda_sigma = 1e6,
            lambda_optim_step = 5,
            trace = TRUE,
-           simstudy = FALSE,
            order_penalty_matrix = 2) {
 
     # Backup initial number of knots (in case it gets reduced)
@@ -178,7 +176,7 @@ EstimateSplines <-
     if (length(x) != length(y)) {
       stop("Lengths of x and y differ.")
     }
-    if (length(x) < 100 & simstudy == FALSE) {
+    if (length(x) < 100) {
       warning("It is recommended to use more than 100 observations.")
     }
     if (!(init_method %in% c("lmls", "ols", "sample_statistics", "estimation_result"))) {
