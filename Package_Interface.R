@@ -48,7 +48,7 @@ l <- 3 # degree of the Basis Functions
 
 # Creation of basis matrix: ----
 Z <- CreateBasis(z, a, b, m, l,
-                 quantile_based = FALSE)
+                 quantile_based = TRUE)
 
 # Visualization of basis functions: ----
 PlotBasisCurves(Z, legend = FALSE)
