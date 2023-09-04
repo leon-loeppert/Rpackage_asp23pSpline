@@ -46,7 +46,7 @@
 #' @param outer_tol absolute convergence tolerance for the global deviance in the outer iterations \emph{(P-Spline only)}.
 #' @param mu_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} \emph{(P-Spline only)}.
 #' @param sigma_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} \emph{(P-Spline only)}.
-#' @param maxit_outer maximum number of iterations for the outer loop (P-Spline only) \code{(default = 25)}.
+#' @param maxit_outer maximum number of iterations for the outer loop (P-Spline only).
 #' @param maxit_inner_mu maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops \emph{(P-Spline only)}.
 #' @param maxit_inner_sigma maximum number of iterations for each of the inner \eqn{\bold{\sigma}} optimization loops \emph{(P-Spline only)}.
 #' @param lambda_criterion one of \code{GAIC} (= Generalized Akaike Information Criterion) or \code{GCV} (= Generalized Cross Validation). 

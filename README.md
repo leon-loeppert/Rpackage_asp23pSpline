@@ -21,11 +21,11 @@ project was under supervision of *Quentin Seifert*
 
 For the user, we decided to implement a function `GenerateData()`
 generating random data from a complex mathematical function. This
-process not only models varying location (= mean or
-$\mathbf{\mathbf{\mu}}$) but also scale (= standard deviation or
-$\mathbf{\sigma}$) across the data. The foundation of estimating the
-non-linear effect of one covariate on a gaussian response with Splines
-is the implementation of basis functions via `GenerateBasis()`.
+process not only models varying location (= mean or $\mathbf{\mu}$) but
+also scale (= standard deviation or $\mathbf{\sigma}$) across the data.
+The foundation of estimating the non-linear effect of one covariate on a
+gaussian response with Splines is the implementation of basis functions
+via `GenerateBasis()`.
 
 The main function of our package `EstimateSplines()` integrates these
 calculations and allows the user to fit a B-Spline or P-Spline model for
@@ -592,7 +592,7 @@ modelP <-
 #> Model converged!
 #> Optimization algorithm finished after 4 outer iterations.
 #> ------------------------------------------------------------------------
-#> Time elapsed: [1.75s]
+#> Time elapsed: [1.74s]
 
 summary(modelP)
 #> ==================================================================

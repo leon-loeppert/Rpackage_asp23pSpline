@@ -61,7 +61,7 @@ the object from a previous estimation must be given, for example from a B-Spline
 
 \item{sigma_tol}{absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} \emph{(P-Spline only)}.}
 
-\item{maxit_outer}{maximum number of iterations for the outer loop (P-Spline only) \code{(default = 25)}.}
+\item{maxit_outer}{maximum number of iterations for the outer loop (P-Spline only).}
 
 \item{maxit_inner_mu}{maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops \emph{(P-Spline only)}.}
 
