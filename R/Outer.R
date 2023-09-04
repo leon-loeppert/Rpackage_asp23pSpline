@@ -153,7 +153,7 @@ outer_iteration <-
         )
       }
       
-      # Check for convergence ----
+      # Check for convergence and plausibility ----
       LLH_outer_new <- LogLikelihood(y, mu, sigma)
       global_deviance_outer_new <- -2 * LLH_outer_new
       
@@ -174,6 +174,16 @@ outer_iteration <-
         )
       }
       
+      # Plausability
+      if(abs(global_deviance_outer_new) > abs(global_deviance_outer_old * 100)) {
+        # When global deviance shoots up, there might be a numerical error.
+        # Although, the algorithm might converge back to normal values of global deviance,
+        # this would take many outer iterations. Due to 'maxit_outer' the estimation would be erroneous.
+        # Algorithm stops such that EstimateSplines() reduces number of knots automatically.
+        stop("Having problems to converge. Please reduce number of knots.") 
+      }
+      
+      # Convergence
       if (all.equal(global_deviance_outer_new, global_deviance_outer_old, tol = outer_tol) == TRUE) {
         if (trace) {
           cat("\nModel converged!\n")

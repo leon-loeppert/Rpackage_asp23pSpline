@@ -11,8 +11,8 @@
 #' 
 #' @param Z basis matrix object. This is manually calculated by \code{CreateBasis()}
 #' or can be extracted from the estimation output of \code{EstimateSplines()}: e.g., \code{output$basis_matrix$Z} or \code{output$weighted_basis$location}.
-#' @param legend logical. Should a legend be shown? \code{(default = FALSE)}.
-#' @return \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
+#' @param legend logical. Should a legend be shown?
+#' @return A \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
 #' The title and caption contain information about possible transformations that have been applied as well as the knots and degree of the basis function.
 #' @examples
 #' library(asp23pSpline)
@@ -130,7 +130,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @param B_estimation B-Spline estimation object of class \code{SplineEstimation}
 #' @param P_estimation P-Spline estimation object of class \code{SplineEstimation}
 #' @param CI logical. Should confidence intervals (\emph{CI}) be shown in the plot? For the DGP this corresponds to its tolerance interval (\emph{TI}). 
-#' @param level number in the interval [0,1] which describes the confidence level \eqn{1-\alpha} used for calculating quantiles from the t-distribution that are needed to construct confidence intervals.
+#' @param level number in the interval [0, 1] which describes the confidence level \eqn{1-\alpha} used for calculating quantiles from the t-distribution that are needed to construct confidence intervals.
 #' @param legend logical. Should the legend be displayed?
 #' @param show_B logical. Should the B-Spline be shown?
 #' @param show_P logical. Should the P-Spline be shown?

@@ -24,10 +24,10 @@
 #' @param b upper bound of the basis function calculation interval; recommended to set value to max(z).
 #' @param m number of inner knots \eqn{\kappa_j}.
 #' @param l degree of the basis functions. Affects the flexibility of the spline. Degree \code{l = 3} is often used.
-#' @param quantile_based logical. It specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots \code{(default = FALSE)}.
+#' @param quantile_based logical. Specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots (default).
 #' @param original_run logical. Is it the original run (\code{TRUE}) or a recursive run (\code{FALSE})? Internal use only. Do not change.
 #' @param knots_vec vector of the knots. Internal use only. Do not specify.
-#' @return matrix object of dimensions \eqn{n \times d}. With \code{attributes(object)} you can access information about the creation of the basis matrix like \code{degree, knots, knots_vec, number_basis_functions, z, n}, and possible \code{transformation}s.
+#' @return A matrix object of dimensions \eqn{n \times d}. With \code{attributes(object)} you can access information about the creation of the basis matrix like \code{degree, knots, knots_vec, number_basis_functions, z, n}, and possible \code{transformation}s.
 #' @references Fahrmeir, L., Kneib, T., Lang, S., and Marx, B. D. (2015). Regression: Models, Methods
 #' and Applications. Springer, Berlin, softcover re-print edition
 #' @examples 
@@ -47,8 +47,8 @@ CreateBasis <-
   function(z,
            a = min(z),
            b = max(z),
-           m,
-           l,
+           m = 30,
+           l = 3,
            quantile_based = FALSE,
            original_run = TRUE,
            knots_vec = NULL) {

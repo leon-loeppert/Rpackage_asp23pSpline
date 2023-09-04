@@ -24,7 +24,7 @@ PlotSplines(
 
 \item{CI}{logical. Should confidence intervals (\emph{CI}) be shown in the plot? For the DGP this corresponds to its tolerance interval (\emph{TI}).}
 
-\item{level}{number in the interval [0,1] which describes the confidence level \eqn{1-\alpha} used for calculating quantiles from the t-distribution that are needed to construct confidence intervals.}
+\item{level}{number in the interval [0, 1] which describes the confidence level \eqn{1-\alpha} used for calculating quantiles from the t-distribution that are needed to construct confidence intervals.}
 
 \item{legend}{logical. Should the legend be displayed?}
 

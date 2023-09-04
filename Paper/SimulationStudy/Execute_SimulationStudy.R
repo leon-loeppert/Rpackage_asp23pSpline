@@ -1,13 +1,16 @@
+# Load package and source Simulation Study Code
 library(asp23pSpline)
 source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
-
 # Initialize simulation study ----
 
+# Set seed for reproducibility
+set.seed(123)
+
 # Study parameters 
-n_vec <- c(50, 200, 500, 800, 1000) # Proposal: c(50, 200, 500, 800, 1000)
-simulation_runs <- 20 # Proposal: 20
-n_functions <- 5  # Proposal: 5
+n_vec <- c(50, 100, 200, 300, 500) # Proposal: c(50, 100, 200, 300, 500, 800)
+simulation_runs <- 5 # Proposal: 30
+n_functions <- 4  # Proposal: 10
 study_B <- TRUE
 study_P <- TRUE
 
@@ -18,6 +21,7 @@ d <- m + l - 1
 
 # Run simulation study ----
 RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_P)
+
 
 # Save files for further analysis ----
 output_files <- grep("^metrics_func", ls(), value = TRUE)
