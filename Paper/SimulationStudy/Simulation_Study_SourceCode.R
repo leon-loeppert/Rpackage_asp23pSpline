@@ -65,16 +65,23 @@ RunSimulationStudy <-
       
       # Generate a set of random function parameters
       param_list <- asp23pSpline:::GenerateParameter()
+      
       message(paste("Generated Parameters:"))
-      message(paste(  "a: ", round(param_list$a, 2) ,
-                    ", b: ", round(param_list$b, 2),
-                    ", c: ", round(param_list$c, 2),
-                    ", d: ", round(param_list$d, 2),
-                    ", e: ", round(param_list$e, 2),
-                    ", f: ", round(param_list$f, 2),
-                    ", g: ", round(param_list$g, 2),
-                    ", h: ", round(param_list$h, 2),
-                    ", i: ", round(param_list$i, 2)))
+      message(paste("Location:"))
+      message(paste0("  a: ", round(param_list$a, 2),
+                     ", b: ", round(param_list$b, 2),
+                     ", c: ", round(param_list$c, 2),
+                     ", d: ", round(param_list$d, 2)
+                     )
+      )
+      message(paste("Scale:"))
+      message(paste0("  e: ", round(param_list$e, 2),
+                     ", f: ", round(param_list$f, 2),
+                     ", g: ", round(param_list$g, 2),
+                     ", h: ", round(param_list$h, 2)
+                    )
+      )
+              
       message("######################")
       
       m_init <- m
@@ -128,7 +135,7 @@ RunSimulationStudy <-
             
             # Rerun current simulation run on numerical computation error 
             if(inherits(B_estimation, "try-error")) { 
-              message("     Computational error in simulation run ", sim_run, ".", " Probably too few obervations or inconvenient settings for controls. Trying again with new data.")
+              message("  Computational error (singularity) in simulation run ", sim_run, ".", " Simulating new data.")
               next 
             }
           }
@@ -164,7 +171,7 @@ RunSimulationStudy <-
             
             # Rerun current simulation run on numerical computation error 
             if(inherits(P_estimation, "try-error")) { 
-              message("     Computational error in simulation run ", sim_run, ".", " Probably too few obervations or inconvenient settings for controls. Trying again with new data.")
+              message("  Computational error (singularity) in simulation run ", sim_run, ".", " Simulating new data.")
               next
             }
           }

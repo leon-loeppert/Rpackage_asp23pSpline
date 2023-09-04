@@ -5,9 +5,9 @@ source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 # Initialize simulation study ----
 
 # Study parameters 
-n_vec <- c(50, 200, 500, 800, 1000) # Proposal: c(50, 200, 500, 800, 1000)
-simulation_runs <- 20 # Proposal: 20
-n_functions <- 5  # Proposal: 5
+n_vec <- c(50, 100, 200, 300, 500, 800) # Proposal: c(50, 100, 200, 300, 500, 800)
+simulation_runs <- 30 # Proposal: 30
+n_functions <- 10  # Proposal: 10
 study_B <- TRUE
 study_P <- TRUE
 
