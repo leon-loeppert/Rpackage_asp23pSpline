@@ -124,9 +124,9 @@ PlotBasisCurves(Z, legend = FALSE)
 
 ### 3. B-Splines
 
-#### 3.1. Estimating B-spline
+#### 3.1. Estimating B-Spline
 
-Next, we'll estimate the B-spline with location and scale components and get an overview over the estimation output:
+Next, we'll estimate the B-Spline with location and scale components and get an overview over the estimation output:
 
 ```{r B_Est}
 modelB <- 
@@ -150,7 +150,7 @@ class(modelB)
 The B-Spline optimization is performed using the Fisher-Scoring algorithm from the `lmls`-package available on CRAN.
 
 
-#### 3.2. Extracting B-spline Components
+#### 3.2. Extracting B-Spline Components
 
 In the `SplineEstimation` output all the information about the estimation is stored.
 
@@ -185,9 +185,9 @@ Just in case the initial number of knots `m` was set to high and a warning due t
 You can see that this is not the case here.
 
 
-#### 3.3. Visualizing B-splines
+#### 3.3. Visualizing B-Splines
 
-You can visualize the B-splines with confidence intervals:
+You can visualize the B-Splines with confidence intervals:
 
 ```{r plotB, fig.width = 7, fig.height = 6}
 plotB <-   
@@ -200,15 +200,15 @@ plotB <-
 plotB
 ```
 
-You can see that the P-Spline clearly overfits the data. This is why we introduce the smoothness penalty term and provide a solution to estimate a smoother curve through the data. This also means that the resulting P-spline can be better generalised and is therefore not only applicable to these specific data points.
+You can see that the P-Spline clearly overfits the data. This is why we introduce the smoothness penalty term and provide a solution to estimate a smoother curve through the data. This also means that the resulting P-Spline can be better generalised and is therefore not only applicable to these specific data points.
 
 
 
 ### 4. P-Splines
 
-#### 4.1. Estimating P-spline
+#### 4.1. Estimating P-Spline
 
-Now, let's estimate the P-spline with location and scale components and show an overview over the estimation results:
+Now, let's estimate the P-Spline with location and scale components and show an overview over the estimation results:
 
 ```{r P_Est}
 modelP <-       
@@ -228,9 +228,9 @@ summary(modelP)
 The P-Spline optimization algorithm can be traced if `trace` is set to `TRUE`. A detailed explanation of our implementation of the *iteratively reweighted least squares* or *RS-algorithm* execute `?EstimateSplines` and read the paper we provide together with this package.
 
 
-#### 4.2. Extracting P-spline Components
+#### 4.2. Extracting P-Spline Components
 
-Let's extract components of interest for the P-spline as with the B-Spline estimation output (weights, predictions for location and scale parameters, and the weighted basis matrix):
+Let's extract components of interest for the P-Spline as with the B-Spline estimation output (weights, predictions for location and scale parameters, and the weighted basis matrix):
 
 ```{r P_extract}
 betas <- modelP$weights$location
@@ -255,9 +255,9 @@ PlotBasisCurves(P_penweighted_Z_loc)
 
 
 
-#### 4.4. Visualizing P-spline
+#### 4.4. Visualizing P-Spline
 
-Visualize the P-spline with confidence intervals:
+Visualize the P-Spline with confidence intervals:
 
 ```{r plotP, fig.width = 8.5, fig.height = 6}
 plotP <-   
@@ -286,7 +286,7 @@ Due to overfitting, the AIC of the B-Spline estimation is slightly higher. Howev
 
 ### 5. Graphical comparison of B- and P-Splines as well as the DGP
 
-Finally, let's compare estimated location and scale of B- and P-splines:
+Finally, let's compare estimated location and scale of B- and P-Splines:
 
 ```{r VisCompareBP, fig.width = 8.5, fig.height = 6}
 PlotSplines(model1 = modelB,
