@@ -1,0 +1,369 @@
+%\documentclass[12pt]{article}
+%
+%\usepackage[ngerman]{babel}
+%\usepackage{textcomp}
+%\usepackage[a4paper,top=2cm,%
+%    bottom=2cm,left=3cm,right=2cm,%
+%    inner=3cm,outer=2cm,%
+%    twoside=true,%
+%    marginparwidth=1.75cm]{geometry}
+%\usepackage{amsmath} 
+%\usepackage{amsfonts}
+%\usepackage{titletoc}
+%\usepackage{graphicx}
+%\usepackage{multirow}
+%\usepackage[table]{xcolor}
+%%\usepackage{hyperref}
+%\usepackage[style=index]{glossaries}
+%\usepackage{url}
+%\usepackage{wrapfig}
+%\usepackage{lscape}
+%\usepackage{float}
+%%% \usepackage{rotating}
+%\usepackage{makecell}
+%\usepackage{warpcol}
+%\usepackage{acronym}
+%\usepackage{tablefootnote} % for table footnotes
+%\usepackage{amssymb}
+%\usepackage{minted}
+%
+%%\usepackage[printonlyused]{acronym}
+%\usepackage[%
+%        labelfont={small,bf},%
+%        font={small,it}]{caption}
+%\title{our Paper}
+%\author{Laura Böhme - 24225289; \\
+%Heinke Thordsen - 23832743; \\
+%Leon Löppert - 29126088}
+%
+%
+%%% Ma"se
+%\parindent=0pt
+%
+%\begin{document}
+%\setlength{\parskip}{8pt plus2pt minus2pt}
+%
+%\pagestyle{plain}
+%\maketitle
+%
+%\newpage
+%
+%\section{Introduction}
+%
+%Purely linear models are not always sufficient to accurately model the effects of continuous covariates on a dependent variable. In such situations it makes sense to extend the linear model to be more flexible. One possibility to do so is using Splines. For this the global interval is split into multiple knots for which local polynomials are defined. 
+%
+%Compared to linear models, splines tend to introduce less bias. By being flexible, they are better able to capture the complexity of non-linear relationships. However, they tend to have a higher variance, which brings the danger of over-fitting accidental patterns. Thus, there is a bias-variance trade off in determining ideal fit, in other words the number of knots and the degree of the polynomial.
+%
+%One way around this issue is to use P-Splines. These introduce an additional penalty parameter which punishes flexibility. The smaller the penalty the more flexible the function; the larger the penalty, the more smooth the function. 
+%The optimal penalty parameter lambda $\lambda$ is then determined with cross-validation \textit{or another optimization algorithm}.
+%
+%In the following we will introduce our R-Package \mintinline{latex}{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
+%To do so we firstly,...
+%
+%
+%
+%\textbf{missing}: what does the location scale stuff have to do with this - used to estimate the B-Spline
+%
+%\section{Theoretical Background}
+%
+%Splines and in general non-linear methods are used when the assumption of linearity in the data no longer holds. The aim is to extend the linear model to be more flexible to better model different kinds of relations. 
+%
+%
+%The general idea is that we have a non-linear relationship between $x$ and $y$. Therefore, $x$ in the linear regression is replaced with a basis function b() that makes the relationship between y and b(x) linear. These basis functions are fixed and known. Linear regression is a special case where $b_0(x) = 1$ and $b_1(x)=x$.
+%For splines, the \textit(explanatory) variable x of the linear regression case is replaced with b1(x),.... The basis function ensure that the relationship between y and the $b_j(x)$ is linear. Then we fit the regression $f(x) = ß0b1(x)$....
+%
+%In the following, we go through the steps necessary for B-Splines and P-Splines.
+%
+%Firstly, one has to decide on the number of knots and the degree of the basis function. The more knots and the higher the degree the more flexible will the resulting spline be. 
+%
+%Secondly, the basis functions are constructed. This is done with the recursive formula below. 
+%
+%\begin{equation}
+%\label{eq_recursive_formula}
+%    B^{l}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(z),
+%\end{equation}
+%!!explain equation!!
+%The formula calculates the basis functions of degree $l$ and the count of the number of basis function $j = 1,...,d$ where
+%$m$ is the total number of knots and $\kappa_i$ describes a knot in the knot vector. 
+%
+%To calculate the basis function of degree 0, the following indicator formula is used.
+%\begin{equation}
+%\label{eq_indicator_function}
+%    B^{0}_{1}(z)= \mathbbm{1}{_{[\kappa_{1},\kappa_{2})} (z) }
+%\end{equation}
+%
+%
+%Based on equation (\ref{eq_recursive_formula}) and (\ref{eq_indicator_function}) the Z matrix is derived with the dimensions $n\times d$. Where $n$ is the number of observations and $d$ is the number of basis functions. 
+%
+%\begin{equation}
+%Z=\left( \begin{array}{rrr}
+%B^{l}_{1}(z_1) & \cdots & B^{l}_{d}(z_1) \\
+%\vdots &  \ddots & \vdots \\
+%B^{l}_{1}(z_n) & \cdots & B^{l}_{d}(z_n) \\
+%\end{array}\right) 
+%\end{equation}
+%
+%This matrix contains the information for the basis functions $B^{l}_{1},\dots, B^{l}_{d}$ for given degree $l$ evaluated at each observation $z_{1},\dots, z_{n}$. Thus, it contains $l + 1$ entrees unequal to $0$.
+%
+%Thirdly, the created $\textbf{Z}$ matrix is used to estimate the weights vector $\boldsymbol{\hat{\gamma}}$. This is done similarly to OLS estimation, except that instead of the data matrix \textbf{X}, we use the \textbf{Z} matrix.
+%\begin{equation}
+%    \boldmath\hat{\textbf{$\gamma$}} = (\textbf{Z}'\textbf{Z})^{-1}\textbf{Z}'\textbf{y}, 
+%\end{equation}
+%The resulting $\boldsymbol{\hat{\gamma}}$ vector has the dimensions $d\times 1$. For each basis function there exists a corresponding $\hat{\gamma_j}$. \\ Fourthly, the scaled basis functions are calculated. 
+%
+%With the basis functions, in the next step the scaled basis functions are calculated.
+%\begin{equation}
+%    \tilde{B}^{l}_{j}(z_i)= \hat{\gamma}_{j}B^{l}_{j}(z_i),
+%\end{equation}
+%Each basis function is weighted with is corresponding $\hat{\gamma_j}$.
+%
+%Lastly, the B-Spline for the respecting data is calculated by summing up the weighted basis functions for every observation.
+%\begin{equation}
+%    f(z)= \sum\limits_{j=1}^{d}\hat{{\gamma}}_{j}B^{l}_{j}(z) = \sum\limits_{j=1}^{d} \tilde{B}^{l}_{j}(z_i),
+%\end{equation}
+%
+%The issue with B-Splines is that the result highly depends on the chosen degree and number of knots. Additionally one has to take the bias-variance trade-off into account.
+%To cope with these issues is the use of P-Splines. The general idea is to estimate a spline that definitely over-fits the data and then penalize flexibility. The starting point behind this approach is that splines are smooth, if the neighboring points are similar. Similarity can be determined with the derivative of the function: the smaller their values the more similar the data points. 
+%For B-Splines the derivatives are known, thus we can use its derivative to examine whether neighbouring points are similar. By penalizing high values, it is possible to prevent large jumps in the spline and thereby over-fitting.
+%In short, the goal is to firstly characterise flexibility with derivatives and secondly penalize flexibility. 
+%Firstly, to characterise flexibility, we use the second derivative. This gives us the curvature of the spline and thereby tells us whether the spline is rather wiggly or rather smooth. 
+%The second derivative is reflected in the second order difference which tells us how different two data points are from each other. For example, if the first order difference is 0, the data points are not different from each other and the spline would be a constant.
+%\begin{equation}
+%    \triangle^{1}\gamma = (\gamma_{1}-\gamma_{2},\dots, \gamma_{d-1}-\gamma_{d})
+%\end{equation}
+%\begin{equation}
+%    \triangle^{2}\gamma = \left((\gamma_{1}-\gamma_{2})-(\gamma_{2}-\gamma_{3}),\dots, (\gamma_{d-2}-\gamma_{d-1})-(\gamma_{d-1}-\gamma_{d})\right)
+%\end{equation}
+%
+%To prevent terms cancelling each other out, the differences are squared. This way curvature is accounted for, no matter whether it is negative or positive.
+%
+%This results in the following formula:
+%\begin{equation}
+%    \sum\limits_{j=k+1}^{d}(\triangle^{k}\gamma_j)^2.
+%\end{equation}
+%
+%
+%Secondly, the penalty parameter $\lambda$ is multiplied with the differences. This is then added to the least-squares estimation of our spline. Thus, how smooth the P-Spline will be, is determined by $\lambda$. In general, the larger the $\lambda$, the smoother the resulting P-Spline. As $\lambda$ goes against infinity the resulting spline converges to a polynomial of degree $k-1$. With $\lambda$ going to zero, the penalty parameter has no effect on the over-fitted B-Spline.
+%
+%This results in the following formula:
+%\begin{equation}
+%    PKQ(\lambda)=\sum\limits_{i=1}^{n}\left(y_i \sum\limits_{j=1}^{d}{\gamma}_{j}B(z_i)\right)^2 + \lambda \sum\limits_{j=k+1}^{d}(\triangle^{k}\gamma_j)^2.
+%\end{equation}
+%
+%In matrix notation this equation looks like this: 
+%\begin{equation}
+%PKQ(\lambda)=(\mathbf{y}-\mathbf{Z\gamma})^{T}(\mathbf{y}-\mathbf{Z\gamma})+\lambda\mathbf{\gamma}^{T}\mathbf{K\gamma},
+%\end{equation}
+%
+%\textbf{fhjdkaö}
+%
+%
+%With P-Splines, the only parameter that has to be chosen is the penalty parameter $\lambda$. Thus, determining the optimal value is a central aspect of P-Splines. Typically this is done with an optimization algorithm such as cross-validation or ...
+%We use ...
+%\textbf{to be continued}
+%
+%\textbf{also missing is again the location-scale stuff}
+% 
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%\section{Optimization}
+%\subsection{Optimal lambda}
+%
+%A naive approximation is the residual sum of squares:
+%\begin{equation}
+%    \frac{1}{n}\sum_{i=1}^n \left(y_i - \hat{f}(z_i)\right)^2
+%\end{equation}
+%
+%Cross validation criterion:
+%\begin{equation}
+%   CV = \frac{1}{n} \sum_{i = 1}^n \left(y_i - \hat{f}^{(-i)}(z_i)\right)^2  
+%\end{equation}
+%where $\hat(f)^{(-i)}(z)$ denotes the estimated function when the $i$th-observation
+%$(y_i,z_i)$ is removed and $y_i$ describes the function value at $f(z_i)$.
+%
+%\begin{equation}
+%E(CV) = \frac{1}{n} \sum_{i = 1}^n \left(y_{n+i} - \hat{f}(z_i)\right)^2 
+%\end{equation}
+%
+%\begin{equation}
+%    CV = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - s_{ii}}\right)^2 
+%\end{equation}
+%where $s_{ii}$ are the diagonal elements of the smoother matrix $S$. The smoother matrix
+%is defined as follows for the classical linear model by
+%$\mathbf{S} = \mathbf{Z}(\mathbf{Z}'\mathbf{W}\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{W}$. In our case we need the least squares estimate with the PLS estimate $\mathbf{\hat{\gamma}}$, therefore we obtain: 
+%\begin{equation}
+%   \mathbf{S} = \mathbf{Z}(\mathbf{Z}'\mathbf{Z} + \lambda\mathbf{K})^{-1}\mathbf{Z}'
+%\end{equation}
+%
+%
+%Generalized Cross Validation criterion ($G_{CV}$) :
+%\begin{equation}
+%    G_{CV} = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - tr(\mathbf{S})/n}\right)^2 
+%\end{equation}
+%The following quantity is minimized by the local $G_{CV}$ with respect to $\lambda$.
+%\begin{equation}
+%    V_g = \frac{n || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 }{[n - \text{tr}(\mathbf{S}]^2}
+%\end{equation}
+%
+%Akaike's information criterion (AIC):
+%\begin{equation}
+%    AIC = n*\log{\hat{\sigma}^2} + 2(df + 1)
+%\end{equation}
+%this approach includes the amount of parameter which need to be estimated and as in a linear model, $\hat{\sigma}^2$ refers to the ML estimate for the error variance.
+%
+%Generalized Akaike information criterion ($G_{AIC}$):
+%The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and for given penalty $\kappa$:
+%\begin{equation}
+%    G_{AIC} = || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 + \kappa \text{ tr}(\mathbf{S})
+%\end{equation}
+%
+%\newpage
+%\section{Implementation}
+%
+%The \mintinline{latex}{CreateBasis()} function takes several parameters: z (data values), a (start of the interval), b (end of the interval), m (number of knots), l (degree of basis functions) and knots\_vec (the vector of the knots).
+%This function calculates a basis matrix for a given set of data values using basis functions. Basis functions are often used in techniques like splines for approximating curves or surfaces.The basis matrix is constructed based on the calculated knot positions and other parameters using a series of calculations.
+%The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
+%
+%The \mintinline{latex}{CreateWeightedBasis()} function takes the Z matrix (a basis matrix created using \mintinline{latex}{CreateBasis()}) and a boolean parameter, if the looked at scenario is the penalized one or not.
+%This function calculates a weighted basis matrix by element-wise multiplication of the Z matrix with a diagonal matrix created from the weights.
+%Attributes of the weighted matrix are copied from the original Z matrix, and a new attribute "transformations" is added to indicate if the matrix is weighted and possibly penalized. The function returns the weighted basis matrix.
+%
+%\newpage
+%\section{Simulation Study}
+%
+%Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals.
+%
+%
+%Therefore we generate random data based on the ADEMP approach \cite{ADEMP_Morris}. This approached from Morris et al. considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
+%
+%\textbf{Aim: } \\ 
+%The aim of our simulation study is to verify the correctness of our algorithm while testing different scenarios. We look at different sample sizes and different data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements.
+%
+%\textbf{Data-generating mechanism: } \\
+%A function underlying the generation of the data for the simulation study is as follows:
+%
+%\begin{equation}
+%    \textbf{a}  x * \sin(\textbf{b}x) + \textbf{c}x + \textbf{d} 
+%    + \text{ r}\left(\text{sd} = \left(\textbf{e} * \sin(\textbf{f}x)\right)^2 + \textbf{g} + \textbf{h} * (x- \textbf{i})^2\right)
+%    \label{formula_datageneration}
+%\end{equation}
+%
+%where the function $r$ describes the \mintinline{latex}{rnorm()} function in R and  the different variables are random but fixed numbers from defined intervals:
+%%intervalle angeben
+%\begin{table} [H]
+%    \begin{tabular}{lllll}
+%    a $\in$ [1,2] &  b $\in$  [-0.5,0.5] & c $\in$  [-1,1] & d $\in$  [-5,5] & e $\in$  [0,2]  \\
+%    f $\in$  [0,1] & g $\in$  [5,10] &  h $\in$  [0.01, 0.05] & i $\in$  [0,30] \\
+%    \end{tabular}
+%    \label{tab:parameters_simStudy}
+%\end{table}
+%With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios. Furthermore, we look at different data sample sizes $n = {50, 200, 500, 800, 1000}$. When looking at $10$ different parameter sets, we get $50$ different scenarios.
+%
+%\textbf{Estimands and other targets: }\\
+%The estimands we are looking at are $\mathbf{\hat{\mu}} = (\hat{\mu_{1}}, \dots, \hat{\mu_n})$ and $\mathbf{\hat{\sigma}} = (\hat{\sigma_{1}}, \dots, \hat{\sigma_n})$
+%
+%\textbf{Methods: }\\
+%We calculated the $\mu$ and $\sigma$ with
+%
+%\mintinline{latex}{EstimateSplines()}
+%\mintinline{latex}{CreateBasis()}
+%\mintinline{latex}{EstimateBSpline()}
+%\mintinline{latex}{EstimatePSpline()}
+%
+%
+%\textbf{Performance measurements: } \\
+%To evaluate the performance we calculate the measurements for bias, empirical standard deviation and mean squared error for mu $\mu$, while looking at different number of observations. Furthermore, we want to compare the behavior of B- and P-Spline in forms of the named measurements.  
+%We look at the quality of performance using the following measurements:
+%
+%\begin{table}[H]
+%    \centering
+%    \begin{tabular}{|l|l|l|}
+%         Measurements & Estimation for $\mu$ & Estimation for $\sigma$ \\
+%         \hline 
+%         \hline
+%         Bias &  $\frac{1}{n} \sum_{i = 1}^n \hat{\mu}_i - \mu_i$ & $\frac{1}{n} \sum_{i = 1}^n \hat{\sigma}_i - \sigma_i$ \\
+%         Empirical Std. Deviation & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2}$ & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\sigma}_i - \sigma_i)^2}$ \\
+%         MSE & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ \\
+%    \end{tabular}
+%    \caption{Performance measurements in our Simulation Study}
+%    \label{tab:my_label}
+%\end{table}
+%
+%
+%\subsection{Results}
+%
+%With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs and number of different random generated functions as in (\ref{formula_datageneration}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions.
+%
+%\textbf{Bias:}\\
+%Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration. 
+%
+%\textbf{Empirical standard deviation (ESD):} \\
+%Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the ESD for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the ESD of the splines cross in the end and therefore indicates that the ESD of the B-Spline is closer to zero whereas the ESD of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small ESD is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here.
+%
+%\textbf{Mean Squared Error (MSE):} \\
+%In the case of MSE the B-Spline starts at a higher level and increases at the beginning. When looking at the MSE from P-Spline, there are also cases where the function is alternating but still running towards zero. Both splines approaching zero with increasing amount of observations. 
+%
+%\newpage
+%
+%\begin{tabular}{| *{10}{c|} } 
+%    \hline
+%    \multirow{2}{*}{functions} & \multicolumn{3}{c|}{Bias} & \multicolumn{3}{c|}{ESD} & \multicolumn{3}{c|}{MSE} \\
+%    
+%     & \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500 & 
+%    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500 & 
+%    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500\\ 
+%    \hline
+%    1 & &  & &&&&&&\\ 
+%    2 &  &  & &&&&&&\\ 
+%    3 &  &  & &&&&&&\\
+%    4 &  &  & &&&&&&\\
+%    5 & cell8 & cell9 & &&&&&&\\
+%    6 & cell8 & cell9 & &&&&&&\\
+%    7 & cell8 & cell9 & &&&&&&\\
+%    8 & cell8 & cell9 & &&&&&&\\
+%    9 & cell8 & cell9 & &&&&&&\\
+%    10& cell8 & cell9 & &&&&&&\\
+%    \hline
+%\end{tabular}
+%
+%
+%\newpage
+%
+%\section{Appendix}
+%
+%\newpage
+%\bibliographystyle{gerunsrt}
+%\bibliography{sample}
+%
+%
+%\end{document}
+%

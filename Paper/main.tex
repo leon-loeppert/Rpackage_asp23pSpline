@@ -1,55 +1,106 @@
-\documentclass[12pt]{article}
+\documentclass[12pt, a4paper, oneside]{article}
+%die Pakete werden hier durch den Include-Befehl separat eingelesen
+\include{Pakete}
+\geometry{
+  left=1in,
+  right=1in,
+  top=1in,
+  bottom=1in,
+}
 
-\usepackage[ngerman]{babel}
-\usepackage{textcomp}
-\usepackage[a4paper,top=2cm,%
-    bottom=2cm,left=3cm,right=2cm,%
-    inner=3cm,outer=2cm,%
-    twoside=true,%
-    marginparwidth=1.75cm]{geometry}
-\usepackage{amsmath} 
-\usepackage{amsfonts}
-\usepackage{titletoc}
-\usepackage{graphicx}
-\usepackage{multirow}
-\usepackage[table]{xcolor}
-%\usepackage{hyperref}
-\usepackage[style=index]{glossaries}
-\usepackage{url}
-\usepackage{wrapfig}
-\usepackage{lscape}
-\usepackage{float}
-%% \usepackage{rotating}
-\usepackage{makecell}
-\usepackage{warpcol}
-\usepackage{acronym}
-\usepackage{tablefootnote} % for table footnotes
-\usepackage{amssymb}
-\usepackage{minted}
+\lstset{language=R}
+\lstset{basicstyle=\ttfamily,
+basicstyle=\small}
+\lstset{literate=%
+  {Ö}{{\"O}}1
+  {Ä}{{\"A}}1
+  {Ü}{{\"U}}1
+  {ü}{{\"u}}1
+  {ä}{{\"a}}1
+  {ö}{{\"o}}1
+}
 
-%\usepackage[printonlyused]{acronym}
-\usepackage[%
-        labelfont={small,bf},%
-        font={small,it}]{caption}
-\title{our Paper}
-\author{Laura Böhme - 24225289; \\
-Heinke Thordsen - 23832743; \\
-Leon Löppert - 29126088}
+\setlength{\parindent}{0cm} %keine Einrückung
+\linespread{1.5} 
 
+\acsetup{first-style=short}
+\newpage
+\newpage
+%Hier fängt die Deklarierung von Akronymen
+%in alphabetischer Reihenfolge an
+%auf Akronym im Text verweisen mittels \ac{ }
+\DeclareAcronym{AIC}{
+	short = AIC ,
+	long  = \hspace*{22mm}Akaike-Informationskriterium ,
+	tag = abbrev
+}
 
-%% Ma"se
-\parindent=0pt
+\DeclareAcronym{u.i.v.}{
+	short = u.i.v. ,
+	long  = \hspace*{22mm}unabhängig und identisch verteilt ,
+	tag = abbrev
+}
 
-\begin{document}
-\setlength{\parskip}{8pt plus2pt minus2pt}
-
-\pagestyle{plain}
-\maketitle
 
 \newpage
+\newpage
+%in alphabetischer Reihenfolge
+
+\newcounter{SeitenzahlSpeicher}
+\begin{document}
+
+\include{Titelseite}
+
+\begin{spacing}{1}
+\pagenumbering{Roman}
+\setcounter{page}{2}
+\tableofcontents
+\end{spacing}
+\newpage
+\begin{spacing}{1}
+\section*{Abbildungsverzeichnis} 
+\addcontentsline{toc}{section}{Abbildungsverzeichnis}
+\renewcommand{\listfigurename}{}
+\listoffigures
+\end{spacing}
+\newpage
+\section*{Tabellenverzeichnis} 
+\addcontentsline{toc}{section}{Tabellenverzeichnis} 
+\renewcommand{\listtablename}{}
+\listoftables % Tabellenverzeichnis
+\newpage
+\section*{Symbolverzeichnis} 
+\addcontentsline{toc}{section}{Symbolverzeichnis} 
+%Sortieren nach Auftreten im Text
+\begin{table}[h] \begin{center} \begin{tabular}{|lll|} \hline 
+& \textbf{Symbol} & \textbf{Bedeutung} \\ \hline \hline
+& $\mathbf{I}_n\colon$ &Einheitsmatrix der Dimension $n$\\
+& $k$ &Anzahl der unabhängigen Variablen\\
+& $\ell(\cdot)$ & logarithmische Plausibilitätsfunktion bzw. log-Likelihood-Funktion\\ 
+& $n\colon$& Stichprobenumfang\\
+& $p$ &Anzahl der Regressionsparameter\\
+& $\mathbf{X}\colon$& Versuchsplanmatrix \\ 
+& $\beta_1,\beta_2, \ldots, \beta_k\colon$& unbekannte Regressionsparameter\\ 
+& $ G_\Phi(\vartheta)$& Gütefunktion\\ 
+& $\hat{\boldsymbol \beta}\colon$& KQ-Schätzvektor \\ \hline
+\end{tabular} \end{center} \end{table}
+\newpage
+\section*{Abkürzungsverzeichnis} 
+\addcontentsline{toc}{section}{Abkürzungsverzeichnis}
+\printacronyms[include-tags=abbrev,name=Abkürzungen]
+\newpage
+\clearpage
+\setcounter{SeitenzahlSpeicher}{\value{page}}
+\pagenumbering{arabic}
+\newpage
+\pagenumbering{arabic}
 
 \section{Introduction}
-
+%\subsection{Situationsbeschreibung}
+%-Aktueller Bezug
+%-Größerer Bezugsrahmen
+%-Historischer Bezug
+%-beschreiben, welcher Autor welche Sicht hat und welches z.B. ein einflussreiches Paper ist und das die anderen Paper darauf aufbauen
 Purely linear models are not always sufficient to accurately model the effects of continuous covariates on a dependent variable. In such situations it makes sense to extend the linear model to be more flexible. One possibility to do so is using Splines. For this the global interval is split into multiple knots for which local polynomials are defined. 
 
 Compared to linear models, splines tend to introduce less bias. By being flexible, they are better able to capture the complexity of non-linear relationships. However, they tend to have a higher variance, which brings the danger of over-fitting accidental patterns. Thus, there is a bias-variance trade off in determining ideal fit, in other words the number of knots and the degree of the polynomial.
@@ -57,20 +108,29 @@ Compared to linear models, splines tend to introduce less bias. By being flexibl
 One way around this issue is to use P-Splines. These introduce an additional penalty parameter which punishes flexibility. The smaller the penalty the more flexible the function; the larger the penalty, the more smooth the function. 
 The optimal penalty parameter lambda $\lambda$ is then determined with cross-validation \textit{or another optimization algorithm}.
 
-In the following we will introduce our R-Package \mintinline{latex}{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
+In the following we will introduce our R-Package \emph{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
 To do so we firstly,...
-
-
 
 \textbf{missing}: what does the location scale stuff have to do with this - used to estimate the B-Spline
 
-\section{Theoretical Background}
+%\subsection{Motivation und Forschungsfragen}
+%-Problemorientierter Bezug
+%Problemstellung:
+%-Zentrales Ziel der Untersuchung bzw. Forschungsfrage
+%-(daraus abgeleitet) themenrelevante Teilfragen
 
+%\subsection{Vorgehensweise}
+%Gang der Untersuchung:
+%-Vorgehensweise
+%-Auf Kapitel beziehen
+
+
+\section{Theoretical Background}
 Splines and in general non-linear methods are used when the assumption of linearity in the data no longer holds. The aim is to extend the linear model to be more flexible to better model different kinds of relations. 
 
 
 The general idea is that we have a non-linear relationship between $x$ and $y$. Therefore, $x$ in the linear regression is replaced with a basis function b() that makes the relationship between y and b(x) linear. These basis functions are fixed and known. Linear regression is a special case where $b_0(x) = 1$ and $b_1(x)=x$.
-For splines, the \textit(explanatory) variable x of the linear regression case is replaced with b1(x),.... The basis function ensure that the relationship between y and the $b_j(x)$ is linear. Then we fit the regression $f(x) = ß0b1(x)$....
+For splines, the \textit(explanatory) variable x of the linear regression case is replaced with b1(x),.... The basis function ensure that the relationship between y and the $b_j(x)$ is linear. Then we fit the regression $f(x) = ß_0 b_1(x)$....
 
 In the following, we go through the steps necessary for B-Splines and P-Splines.
 
@@ -163,39 +223,7 @@ We use ...
 \textbf{to be continued}
 
 \textbf{also missing is again the location-scale stuff}
- 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-\section{Optimization}
 \subsection{Optimal lambda}
 
 A naive approximation is the residual sum of squares:
@@ -253,14 +281,11 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 
 The \mintinline{latex}{CreateBasis()} function takes several parameters: z (data values), a (start of the interval), b (end of the interval), m (number of knots), l (degree of basis functions) and knots\_vec (the vector of the knots).
 This function calculates a basis matrix for a given set of data values using basis functions. Basis functions are often used in techniques like splines for approximating curves or surfaces.The basis matrix is constructed based on the calculated knot positions and other parameters using a series of calculations.
-The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
+The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more. \\
+When calculating a basis matrix the \mintinline{latex}{ind()} function is used to calculate the values of the basis function of degree $0$.\\
+Furthermore, knots are estimated via \mintinline{latex}{CreateKnots()}.
 
-\mintinline{latex}{ind()} \\
-\mintinline{latex}{CreateKnots()}
-
-The \mintinline{latex}{CreateWeightedBasis()} function takes the Z matrix (a basis matrix created using \mintinline{latex}{CreateBasis()}) and a boolean parameter, if the looked at scenario is the penalized one or not.
-This function calculates a weighted basis matrix by element-wise multiplication of the Z matrix with a diagonal matrix created from the weights.
-Attributes of the weighted matrix are copied from the original Z matrix, and a new attribute "transformations" is added to indicate if the matrix is weighted and possibly penalized. The function returns the weighted basis matrix.
+When looking at weighted basis matrix the function \mintinline{latex}{CreateWeightedBasis()} is used which is based on \mintinline{latex}{CreateBasis()})
 
 \mintinline{latex}{EstimateSpline()} \\
 \mintinline{latex}{EstimatePSpline()} \\
@@ -305,10 +330,9 @@ where the different variables are random but fixed numbers from defined interval
     \end{tabular}
     \label{tab:parameters_simStudy}
 \end{table}
-
-This represents a very complex mathematical function and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
-
-With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios. Furthermore, we look at different data sample sizes $n = {50, 200, 500, 800, 1000}$. When looking at $10$ different parameter sets, we get $50$ different scenarios.
+With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios.
+The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
+Furthermore, we look at different data sample sizes $n = \{50, 200, 500, 800, 1000\}$.
 
 \textbf{Estimands and other targets: }\\
 The estimands we are looking at are $\mathbf{\hat{\mu}} = (\hat{\mu_{1}}, \dots, \hat{\mu_n})$ and $\mathbf{\hat{\sigma}} = (\hat{\sigma_{1}}, \dots, \hat{\sigma_n})$
@@ -377,14 +401,67 @@ In the case of MSE the B-Spline starts at a higher level and increases at the be
     \hline
 \end{tabular}
 
-
 \newpage
+\clearpage
+\pagenumbering{Roman}
+\setcounter{page}{\theSeitenzahlSpeicher}
+%\blindtext[3]
 
-\section{Appendix}
 
-\newpage
-\bibliographystyle{gerunsrt}
+%mit Bibtex gearbeitet:
+%Falls die Referenzen nicht funktionieren, mehrmals kompilieren mit F6 - F11 - F6 - F6 und dann F1 (Reihenfolge beachten) versuchen
+%google scolar dann auf zitieren Bixtex klicken und copy paste
+%thebibliography=Datei auf die Zugegriffen wird
+%\large If you want to learn about linear and semiparametric regression, you should try \cite{Regression}, whereas \cite{Hobbit} will be disappointing in this context.
+
+
+\section{Literaturverzeichnis}
+\bibliographystyle{gerplain}
+\renewcommand{\refname}{} 
 \bibliography{bibliotheque}
 
+\newpage
 
+
+\appendix %Anhang
+\pagenumbering{arabic}
+\section{Anhang}
+\subsection{Graphiken}
+%
+
+%
+\newpage
+%fig
+
+%
+%\subsection{Items}
+\subsection{Mathematischer Anhang}
+%
+\newpage
+\subsection{R-Code}
+
+Anbei, der R-Code auf der diese Arbeit aufbaut:
+\begin{tiny}
+\begin{lstlisting}
+#Daten einlesen:
+install.packages("haven")
+install.packages("Hmisc") 
+
+dat <- rio::import(file = 
+"/Users/maxmustermann/Desktop/Bachelorarbeit/Daten/fdhps.sav",
+na.strings = "NA")
+
+[...]
+\end{lstlisting}
+\end{tiny}
+
+\newpage
+
+\section{Eigenständigkeitserklärung}
+``Ich versichere, dass ich die Arbeit selbständig und ohne Benutzung anderer als der angegebenen Hilfsmittel angefertigt habe. Alle Stellen, die wörtlich oder sinngemäß aus Veröffentlichungen oder anderen Quellen entnommen sind, sind als solche kenntlich gemacht. Die schriftliche und die elektronische Form der Arbeit stimmen überein. Ich stimme der Überprüfung der Arbeit durch eine Plagiatssoftware zu.''
+\paragraph{}$~~$\\
+\paragraph{}$~~$\\
+\vspace{50pt} 
+\noindent\rule{5cm}{.4pt}\hfill\rule{5cm}{.4pt}\par 
+\noindent Ort, Datum \hfill Unterschrift 
 \end{document}
