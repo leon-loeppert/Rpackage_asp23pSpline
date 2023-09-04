@@ -38,35 +38,26 @@
 #' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).
 #' @param spline_type one of \code{"B"} or \code{"P"}. Specifies whether to fit a B- or P-Spline model.
 #' @param init_method one of \code{"lmls"} (default), \code{"ols"}, \code{"estimation_result"}, or \code{"sample_statistics"} (= mean and standard deviation). 
-#' Specifies the initialization method for the P-Spline optimization algorithm (P-Spline only). 
+#' Specifies the initialization method for the P-Spline optimization algorithm \emph{(P-Spline only)}. 
 #' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ.
-#' @param estimation_result object of class \code{SplineEstimation}.. 
+#' @param estimation_result object of class \code{SplineEstimation}. 
 #' When \code{"estimation_result"} is used as \code{init_method}, 
-#' the object from a previous estimation must be given (e.g., from estimating B-Spline).
-#' @param outer_tol absolute convergence tolerance for the global deviance in the outer iterations (P-Spline only).
-#' @param mu_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} (P-Spline only).
-#' @param sigma_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} (P-Spline only).
+#' the object from a previous estimation must be given, for example from a B-Spline fit \emph{(P-Spline only)}.
+#' @param outer_tol absolute convergence tolerance for the global deviance in the outer iterations \emph{(P-Spline only)}.
+#' @param mu_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} \emph{(P-Spline only)}.
+#' @param sigma_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} \emph{(P-Spline only)}.
 #' @param maxit_outer maximum number of iterations for the outer loop (P-Spline only) \code{(default = 25)}.
-#' @param maxit_inner_mu maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops (P-Spline only).
-#' @param maxit_inner_sigma maximum number of iterations for each of the inner \eqn{\bold{\sigma}} optimization loops (P-Spline only).
+#' @param maxit_inner_mu maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops \emph{(P-Spline only)}.
+#' @param maxit_inner_sigma maximum number of iterations for each of the inner \eqn{\bold{\sigma}} optimization loops \emph{(P-Spline only)}.
 #' @param lambda_criterion one of \code{GAIC} (= Generalized Akaike Information Criterion) or \code{GCV} (= Generalized Cross Validation). 
-#' Selects the target function that will be minimized in order to find an optimal value of the penalty parameters \eqn{\lambda} in the predictors for location and scale (default = \code{"GAIC"}).
-#' @param max_lambda_mu initial upper bound of the penalization parameter for location. 
-#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the run time.
-#' However, if the value is set too low, it will be automatically adjusted.
-#' If not necessary, do not change. (P-Spline only)
-#' @param max_lambda_sigma initial upper bound of the penalization parameter for scale.
-#' Needed in its first optimization run as an input for the \code{optimize()} function and could affect the run time.
-#' However, if the value is set too low, it will be automatically adjusted.
-#' If not necessary, do not change. (P-Spline only)
-#' @param lambda_optim_step number that defines the width of the optimization interval for \eqn{\lambda} in subsequent executions. 
-#' The interval will be narrowed down to a value of \eqn{[\lambda^* \pm} \code{lambda_optim_step}\eqn{* \lambda^*]} 
-#' after a optimal value for \eqn{\lambda^*} is found. 
-#' The value of \code{lambda_optim_step} halves after each outer iteration (up to 4 times). This massively speeds up the run time of our algorithm.
-#' If not necessary, do not change. (P-Spline only)
-#' @param trace logical. Should detailed information on the state of the optimization algorithm be printed to the console? (P-Spline only)
+#' Selects the target function that will be minimized in order to find an optimal value of the penalty parameters \eqn{\lambda} in the predictors for location and scale \emph{(P-Spline only)}.
+#' @param init_lambda_mu initial value used to find optimal penalization parameter for \eqn{\bold{\mu}} in first outer iteration. 
+#' In subsequent iterations the last optimal value will be used. Recommended to set relatively low (close to zero). You can also play around with this value when you are afraid that only a local minimum was found.
+#' @param init_lambda_sigma initial value used to find optimal penalization parameter for \eqn{\bold{\sigma}} in first outer iteration. In subsequent iterations the last optimal value will be used \emph{(P-Spline only)}. 
+#' Especially for scale it could speed up run time when starting with a higher value. You can also play around with this value when you are afraid that only a local minimum was found \emph{(P-Spline only)}.
+#' @param trace logical. Should detailed information on the state of the optimization algorithm be printed to the console? \emph{(P-Spline only)}
 #' @param order_penalty_matrix number that defines the order of the 
-#' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term (P-Spline only).
+#' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term \emph{(P-Spline only)}.
 #' @return A fitted model estimation output for location and scale stored as a list object of class \code{SplineEstimation}.
 #' The object stores the following information:
 #'  \itemize{
@@ -79,15 +70,15 @@
 #'    \item \code{fitted}: list of fitted values for location (\eqn{\bold{\hat{\mu}}}) and scale (\eqn{\bold{\hat{\sigma}}}).
 #'    \item \code{residuals}: vector of residuals of the response.
 #'    \item \code{penalization_parameter}: estimated values of the smoothness 
-#'    penalty parameters \eqn{\lambda} for location and scale as well as the penalty matrix \eqn{\bold{K}}.
+#'    penalty parameters \eqn{\lambda} for location and scale as well as the penalty matrix \eqn{\bold{K}} \emph{(P-Spline only)}.
 #'    \item \code{algorithm}: list with information about the optimization algorithm, 
 #'    i.e., the \code{type}, \code{init_method}, and \code{estimation_method}. 
-#'    For P-Splines only: Information about the \code{lambda_criterion}, \code{iterations}, convergence such as the values of the P-Spline specific controls arguments.
+#'    For \emph{P-Splines only}: Information about the \code{lambda_criterion}, \code{iterations}, convergence such as the values of the P-Spline specific controls arguments.
 #'    \item \code{goodness_of_fit}: list of information criteria \code{global_deviance, logLik, AIC},
 #'    and \code{SBC} for the goodness of fit of the estimated model.
 #'    \item \code{df}, \code{effective_df}: 
 #'    list of the degrees of freedom for the fit and the residuals. 
-#'    For P-Splines the effective degrees of freedom for the reisiduals are calculated as the trace of the smoother matrix \eqn{\bold{S}}.
+#'    For P-Splines the effective degrees of freedom for the residuals are calculated as the trace of the smoother matrix \eqn{\bold{S}}.
 #'    \item \code{vcov}: list of the variance-covariance matrices for the estimated weight parameters in the location and scale equation, respectively.
 #'    \item \code{type}: character that tells if a B-Spline or P-Spline was estimated.
 #'    }
@@ -104,22 +95,22 @@
 #' set.seed(90)
 #' data <- GenerateData(n = 500)
 #' # Estimation of B-Spline
-#' B_estimation <- 
+#' modelB <- 
 #'  EstimateSplines(
 #'    x = data$x, y = data$y, 
 #'    knots = 30, degree = 3,
 #'    spline_type = "B"
 #'    )
-#' summary(B_estimation)
-#' B_plot <- 
+#' summary(modelB)
+#' plotB <- 
 #'  PlotSplines(
-#'    B_estimation = B_estimation,
+#'    model1 = modelB,
 #'    CI = TRUE, level = 0.95, 
 #'    legend = TRUE
 #'    )
-#' B_plot
+#' plotB
 #' # Estimation of P-Spline
-#' P_estimation <-
+#' modelP <-
 #'  EstimateSplines(
 #'    x = data$x, y = data$y, 
 #'    knots = 30, degree = 3,
@@ -127,15 +118,15 @@
 #'    lambda_criterion = "GAIC",
 #'    trace = FALSE
 #'  ) 
-#' summary(P_estimation)
-#' P_plot <- 
+#' summary(modelP)
+#' plotP <- 
 #'  PlotSplines(
-#'    P_estimation = P_estimation, 
+#'    model1 = modelP, 
 #'    CI = TRUE, 
 #'    level = 0.95, 
 #'    legend = TRUE
 #'    )
-#' P_plot
+#' plotP
 #' @import lmls
 #' @export EstimateSplines
 EstimateSplines <-
@@ -157,12 +148,11 @@ EstimateSplines <-
            maxit_inner_mu = 80,
            maxit_inner_sigma = 80,
            lambda_criterion = "GAIC",
-           max_lambda_mu = 20,
-           max_lambda_sigma = 1e6,
-           lambda_optim_step = 5,
+           init_lambda_mu = 0,
+           init_lambda_sigma = 0,
            trace = TRUE,
            order_penalty_matrix = 2) {
-
+    
     # Backup initial number of knots (in case it gets reduced)
     m_init <- knots
     # To be consistent with all other scripts, rename variables to shorter book notation
@@ -185,10 +175,7 @@ EstimateSplines <-
            \"sample_statistics\" or \"estimation_result\".."
       )
     }
-    if (lambda_optim_step < 0.1) {
-      stop("\"lambda_optim_step\" must larger than 0.1.")
-    }
-    
+
     # Creation of basis matrix depending on init_method ----
     if (init_method == "estimation_result") {
       if (is.null(estimation_result)) {
@@ -266,9 +253,8 @@ EstimateSplines <-
             maxit_inner_mu = maxit_inner_mu,
             maxit_inner_sigma = maxit_inner_sigma,
             lambda_criterion = lambda_criterion,
-            max_lambda_mu = max_lambda_mu,
-            max_lambda_sigma = max_lambda_sigma,
-            lambda_optim_step = lambda_optim_step,
+            init_lambda_mu = init_lambda_mu,
+            init_lambda_sigma = init_lambda_sigma,
             trace = trace,
             order_penalty_matrix = order_penalty_matrix
           )
@@ -299,9 +285,8 @@ EstimateSplines <-
                   maxit_inner_mu = maxit_inner_mu,
                   maxit_inner_sigma = maxit_inner_sigma,
                   lambda_criterion = lambda_criterion,
-                  max_lambda_mu = max_lambda_mu,
-                  max_lambda_sigma = max_lambda_sigma,
-                  lambda_optim_step = lambda_optim_step,
+                  init_lambda_mu = init_lambda_mu,
+                  init_lambda_sigma = init_lambda_sigma,
                   trace = trace,
                   order_penalty_matrix = order_penalty_matrix
                 )

@@ -34,7 +34,7 @@
 #' library(asp23pSpline)
 #' # Generate Data
 #' set.seed(90)
-#' data <- GenerateData(n = 800)
+#' data <- GenerateData(n = 1000)
 #' # Calculate and print basis matrix Z
 #' z <- data$x
 #' Z <- CreateBasis(z, m = 30, l = 3)
@@ -131,7 +131,7 @@ CreateBasis <-
         bmatrix <- matrix(0, ncol = d, nrow = length(z))
         for (j in 1:d) {
           bmatrix[, j] <-
-            ind(z, m, knots_vec, j)
+            indBasis(z, m, knots_vec, j)
         }
         return(bmatrix)
       }

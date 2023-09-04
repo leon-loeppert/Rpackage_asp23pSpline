@@ -52,7 +52,7 @@ to show the capacities of our package in estimating non-linear covariate effects
 In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable \code{x}.
 Its function parameters \code{a} to \code{h} can either be specified by a list or are randomly drawn from prespcified intervals of the uniform distribution (default).
 We provide different functionalities like generating random values for both \code{x} and \code{y}, but also the opportunity to provide a given vector for \code{x}.
-Further settings include the generation of function values for the DGP of location and scale only.
+Further settings include the generation of function values for the DGP of location and scale only. In all our examples we set [0, 25] as a interval for data generation since our DGP is designed to return reasonable values in this interval only.
 }
 \note{
 The values for \code{a} to \code{h} are drawn from the uniform distribution in predefined ranges:
@@ -81,4 +81,6 @@ PlotSplines(data = data2)
 # Generate function values of the DGP within interval [min, max].
 data3 <- GenerateData(n = 800, min = 0, max = 25, randomness = FALSE)
 PlotSplines(data = data3)
+# Note: You do not have to simulate function values when you want to plot the DGP behind a Spline. 
+# Just provide some random data and set "show_DGP = TRUE".
 }

@@ -17,10 +17,6 @@ InitializeOptim <-
            estimation_result = NULL,
            order_penalty_matrix = 2) {
     
-    # Initialize lambdas with 0 (unpenalized)
-    lambda_mu <- 0
-    lambda_sigma <- 0
-    
     # Calculating penalty matrix and other constant input values
     # For avoiding unnecessary double calculations
     attrZ <- attributes(Z)
@@ -34,10 +30,10 @@ InitializeOptim <-
     # Initialization for the P-Spline optimization with ...
     if (init_method == "lmls") {
       # ... unpenalized lmls-estimation (B-Spline):
-      B_estimation <- EstimateBSpline(Z, y)
+      modelB <- EstimateBSpline(Z, y)
       
-      mu <- B_estimation$fitted$location
-      sigma <- B_estimation$fitted$scale
+      mu <- modelB$fitted$location
+      sigma <- modelB$fitted$scale
       
     } else if (init_method == "ols") {
       # ... OLS:
@@ -64,8 +60,6 @@ InitializeOptim <-
       list(
         d = d,
         m = m,
-        lambda_mu = lambda_mu,
-        lambda_sigma = lambda_sigma,
         sigma = sigma,
         mu = mu,
         K = K,

@@ -21,18 +21,18 @@ outer_iteration <-
            maxit_inner_mu,
            maxit_inner_sigma,
            lambda_criterion,
-           max_lambda_mu,
-           max_lambda_sigma,
-           lambda_optim_step,
+           init_lambda_mu,
+           init_lambda_sigma,
            trace) {
     # Initialize iteration counts
     outer_i <- 1
-    
     inner_mu_iterations_sum <- 0
     inner_sigma_iterations_sum <- 0
     
-    min_lambda_mu <- 0
-    min_lambda_sigma <- 0
+    # Initialize lambda values
+    lambda_mu <- init_lambda_mu
+    lambda_sigma <- init_lambda_sigma
+  
     
     # Outer optimization loop ----
     while (TRUE) { # Loop breaks when global deviance between runs converges
@@ -81,24 +81,10 @@ outer_iteration <-
         FindLambda(
           criterion = lambda_criterion,
           parameter = "mu",
-          # Range in which optimal lambda is searched
-          min_lambda = min_lambda_mu, 
-          max_lambda = max_lambda_mu, 
+          init_lambda = lambda_mu,
           GAIC_kappa = 2, # To use GAIC. Use log(n) instead for SBC
           trace = trace
         )
-      
-      # To speed up Lambda optimization the initially set optimization interval of lambda [0, max_lambda_mu]
-      # will be narrowed down after one optimal lambda is found.
-      # The interval is symmetric around the optimal lambda 
-      # and its width depends on the automatically decaying 'lambda_optim_step'
-      # However, for Mu it is at minimum "lambda +/- 0.1" since especially here the values of lambda tend to be very small. 
-      # Thus, a relative interval might be too small
-      lambda_mu_interval <-
-        max(c(lambda_mu * lambda_optim_step), 0.1)
-      
-      max_lambda_mu <- lambda_mu + lambda_mu_interval
-      min_lambda_mu <- lambda_mu - lambda_mu_interval
       
       # Update beta and mu with optimal penalization param. lambda for mu ----
       tZW_mu <- tZ %*% W_mu
@@ -126,18 +112,10 @@ outer_iteration <-
         FindLambda(
           criterion = lambda_criterion,
           parameter = "sigma",
-          # Range in which optimal lambda is searched
-          min_lambda = min_lambda_sigma,
-          max_lambda = max_lambda_sigma,
+          init_lambda = lambda_sigma,
           GAIC_kappa = 2, # To use GAIC. Use log(n) instead for SBC
           trace = trace
         )
-      
-      # To speed up Lambda optimization the  optimization interval of lambda
-      # will be narrowed down after one optimal lambda is found.
-      lambda_sigma_interval <- lambda_sigma * lambda_optim_step
-      max_lambda_sigma <- lambda_sigma + lambda_sigma_interval
-      min_lambda_sigma <- lambda_sigma - lambda_sigma_interval
       
       # Update gamma and sigma with optimal lambda ----
       tZW_sigma <- tZ %*% W_sigma
@@ -206,12 +184,6 @@ outer_iteration <-
           "---------------------------------------------------------------------------\n"
         )
         cat("\n")
-      }
-      
-      # Automatic decay (halving) of lambda_optim_step, i.e. the lambda_interval gets narrower ----
-      # each outer run (max. 4 times!); speeds up optimization
-      if (outer_i < 5) {
-        lambda_optim_step <- lambda_optim_step / 2
       }
       
       outer_i <- outer_i + 1

@@ -122,14 +122,14 @@ PlotBasisCurves(Z, legend = FALSE)
 
 
 
-### 3. B-splines
+### 3. B-Splines
 
 #### 3.1. Estimating B-spline
 
 Next, we'll estimate the B-spline with location and scale components and get an overview over the estimation output:
 
 ```{r B_Est}
-B_estimation <- 
+modelB <- 
   EstimateSplines(
     z, y,                   
     knots = m, 
@@ -138,13 +138,13 @@ B_estimation <-
     spline_type = "B"
     )
 
-summary(B_estimation)
+summary(modelB)
 ```
 
 Note that for the outputs of the `EstimateSplines()` function, we defined our own class:
 
 ```{r B_class}
-class(B_estimation)
+class(modelB)
 ```
 
 The B-Spline optimization is performed using the Fisher-Scoring algorithm from the `lmls`-package available on CRAN.
@@ -157,9 +157,9 @@ In the `SplineEstimation` output all the information about the estimation is sto
 Now lets extract the $\mathbf{\beta}$ weights, the weighted basis matrix and the fitted values for $\mathbf{\mathbf{\mu}}$, which are the most interesting components of the B-Spline estimation:
 
 ```{r B_extract}
-betas <- B_estimation$weights$location
-B_weighted_Z_loc <- B_estimation$weighted_basis$location
-B_mu_hat <- fitted(B_estimation)$location
+betas <- modelB$weights$location
+B_weighted_Z_loc <- modelB$weighted_basis$location
+B_mu_hat <- fitted(modelB)$location
 
 print(betas[1: 10])
 print(B_weighted_Z_loc[1:10, 1:10])
@@ -168,15 +168,15 @@ print(B_mu_hat[1:10])
 
 You can not only visualize normal basis functions, but also the weighted basis functions with the functions provided in our package:
 
-```{r B_plot_weighted, fig.width = 7, fig.height = 4}
+```{r plotB_weighted, fig.width = 7, fig.height = 4}
 PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 ```
 
 Just in case the initial number of knots `m` was set to high and a warning due to a numerical computation error gets printed to the console, our algorithm automatically reduces the number of knots `m` used for the creation of basis functions and re-runs the optimization procedure until there it is mathematically solveable. You can get the adjusted `Z` matrix and its number of knots `m` in the output list of your `SplineEstimation` object.
 
 ```{r B_new_m_Z}
- Z <- B_estimation$basis_matrix$Z
- m <- B_estimation$basis_matrix$knots$m
+ Z <- modelB$basis_matrix$Z
+ m <- modelB$basis_matrix$knots$m
  
  dim(Z)
  print(m)
@@ -189,29 +189,29 @@ You can see that this is not the case here.
 
 You can visualize the B-splines with confidence intervals:
 
-```{r VisualizeB, fig.width = 7, fig.height = 6}
-B_plot <-   
+```{r plotB, fig.width = 7, fig.height = 6}
+plotB <-   
   PlotSplines(
-    B_estimation = B_estimation,
+    model1 = modelB,
     CI = TRUE, 
     level = 0.95, 
     legend = TRUE
   )
-B_plot
+plotB
 ```
 
 You can see that the P-Spline clearly overfits the data. This is why we introduce the smoothness penalty term and provide a solution to estimate a smoother curve through the data. This also means that the resulting P-spline can be better generalised and is therefore not only applicable to these specific data points.
 
 
 
-### 4. P-splines
+### 4. P-Splines
 
 #### 4.1. Estimating P-spline
 
 Now, let's estimate the P-spline with location and scale components and show an overview over the estimation results:
 
 ```{r P_Est}
-P_estimation <-       
+modelP <-       
   EstimateSplines(
     z, y,
     knots = m,
@@ -222,7 +222,7 @@ P_estimation <-
     lambda_criterion = "GAIC",       
     trace = TRUE)
 
-summary(P_estimation)
+summary(modelP)
 ```
 
 The P-Spline optimization algorithm can be traced if `trace` is set to `TRUE`. A detailed explanation of our implementation of the *iteratively reweighted least squares* or *RS-algorithm* execute `?EstimateSplines` and read the paper we provide together with this package.
@@ -233,10 +233,10 @@ The P-Spline optimization algorithm can be traced if `trace` is set to `TRUE`. A
 Let's extract components of interest for the P-spline as with the B-Spline estimation output (weights, predictions for location and scale parameters, and the weighted basis matrix):
 
 ```{r P_extract}
-betas <- P_estimation$weights$location
-P_penweighted_Z_loc <- P_estimation$weighted_basis$location
-P_mu_hat <- fitted(P_estimation)$location
-P_sigma_hat <- fitted(P_estimation)$scale
+betas <- modelP$weights$location
+P_penweighted_Z_loc <- modelP$weighted_basis$location
+P_mu_hat <- fitted(modelP)$location
+P_sigma_hat <- fitted(modelP)$scale
 
 print(betas[1: 10])
 print(P_penweighted_Z_loc[1:10, 1:10])
@@ -259,14 +259,13 @@ PlotBasisCurves(P_penweighted_Z_loc)
 
 Visualize the P-spline with confidence intervals:
 
-```{r VisualizeP, fig.width = 8.5, fig.height = 6}
-P_plot <-   
-  PlotSplines(P_estimation = 
-              P_estimation,
+```{r plotP, fig.width = 8.5, fig.height = 6}
+plotP <-   
+  PlotSplines(model1 = modelP,
               CI = TRUE, 
               level = 0.95, 
               legend = TRUE)
-P_plot
+plotP
 ```
 
 #### 4.5 Generic R functions for estimation outputs
@@ -274,10 +273,10 @@ P_plot
 On our estimation outputs of class `SplineEstimation` generic functions like `AIC`, `logLik`, `coef`, `deviance`, `residuals`, `predict`, and `summary` can be applied. See examples:
 
 ```{r generic}
-print(AIC(B_estimation))
-print(AIC(P_estimation))
-print(residuals(P_estimation)[1:10])
-print(predict(P_estimation)$scale[1:10])
+print(AIC(modelB))
+print(AIC(modelP))
+print(residuals(modelP)[1:10])
+print(predict(modelP)$scale[1:10])
 ```
 
 Due to overfitting, the AIC of the B-Spline estimation is slightly higher. However, the fitted values for location and scale are not very smooth and thus bad for performing predictions. Further, this means that B-Spline results are less generalizable.
@@ -290,8 +289,8 @@ Due to overfitting, the AIC of the B-Spline estimation is slightly higher. Howev
 Finally, let's compare estimated location and scale of B- and P-splines:
 
 ```{r VisCompareBP, fig.width = 8.5, fig.height = 6}
-PlotSplines(B_estimation = B_estimation,
-            P_estimation = P_estimation, 
+PlotSplines(model1 = modelB,
+            model2 = modelP, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = TRUE, show_P = TRUE,
             show_DGP = FALSE,
@@ -301,8 +300,8 @@ PlotSplines(B_estimation = B_estimation,
 Since our data is generated from the `GenerateData()` function, we know the underlying data generating process of our Splines. You can easily compare the estimated P-Spline's location and scale with the function values and tolerance interval of the underlying DGP:
 
 ```{r VisComparePDGP, fig.width = 8.5, fig.height = 6}
-PlotSplines(B_estimation = B_estimation,
-            P_estimation = P_estimation, 
+PlotSplines(model1 = modelB,
+            model2 = modelP, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = FALSE, show_P = TRUE,
             show_DGP = TRUE, data = data,

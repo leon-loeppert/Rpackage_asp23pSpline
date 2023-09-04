@@ -43,7 +43,7 @@ CreateKnots <- function(a, b, m, quantile_based = FALSE, z = NULL) {
 #' Calculates the basis functions for degree 0.
 #' @keywords internal
 #' @noRd
-ind <- function(z, m, knots, j) {
+indBasis <- function(z, m, knots, j) {
   d <- m - 1
   # Formula for all columns (basis functions) but the last
     # Note: next knot is not included

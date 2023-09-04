@@ -5,8 +5,8 @@
 \title{Plot Splines, DGP, and data}
 \usage{
 PlotSplines(
-  B_estimation = NULL,
-  P_estimation = NULL,
+  model1 = NULL,
+  model2 = NULL,
   CI = TRUE,
   level = 0.95,
   legend = TRUE,
@@ -18,9 +18,9 @@ PlotSplines(
 )
 }
 \arguments{
-\item{B_estimation}{B-Spline estimation object of class \code{SplineEstimation}}
+\item{model1}{Fitted Spline model object of class \code{SplineEstimation}. Can either be B- or P-Spline but type must differ from \code{model2}.}
 
-\item{P_estimation}{P-Spline estimation object of class \code{SplineEstimation}}
+\item{model2}{Fitted Spline model object of class \code{SplineEstimation}. Can either be B- or P-Spline but type must differ from \code{model1}.}
 
 \item{CI}{logical. Should confidence intervals (\emph{CI}) be shown in the plot? For the DGP this corresponds to its tolerance interval (\emph{TI}).}
 
@@ -55,7 +55,7 @@ data <- GenerateData(n = 500)
 # Plot data only
 PlotSplines(data = data)
 # Estimate B-Spline
-B_estimation <- 
+modelB <- 
  EstimateSplines(
   x = data$x,
   y = data$y,
@@ -63,11 +63,11 @@ B_estimation <-
   )
 # Plot location and scale from B-Spline estimation
 PlotSplines(
-  B_estimation = B_estimation,
+  model1 = modelB,
   CI = TRUE
   )
 # Estimate P-Spline
-P_estimation <-
+modelP <-
   EstimateSplines(
     x = data$x,
     y = data$y,
@@ -76,25 +76,25 @@ P_estimation <-
   )
 # Plot location and scale from P-Spline estimation
  PlotSplines(
-  P_estimation = P_estimation,
+  model1 = modelP,
   CI = TRUE
  )
 # Compare B- and P-Spline in one plot
 PlotSplines(
-  B_estimation = B_estimation,
-  P_estimation = P_estimation,
+  model1 = modelB,
+  model2 = modelP,
   CI = TRUE
 )
 # Compare location and scale of estimated B-Spline with DGP + TI
 PlotSplines(
-  B_estimation = B_estimation,
+  model1 = modelB,
   CI = TRUE,
   show_DGP = TRUE,
   data = data
 )
 # Compare location and scale of estimated P-Spline with DGP + TI
 PlotSplines(
-  P_estimation = P_estimation,
+  model1 = modelP,
   CI = TRUE,
   show_DGP = TRUE,
   data = data

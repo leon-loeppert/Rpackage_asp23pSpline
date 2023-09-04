@@ -7,8 +7,8 @@
 PlotBasisCurves(Z, legend = FALSE)
 }
 \arguments{
-\item{Z}{basis matrix object. This is manually calculated by \code{CreateBasis()}
-or can be extracted from the estimation output of \code{EstimateSplines()}: e.g., \code{output$basis_matrix$Z} or \code{output$weighted_basis$location}.}
+\item{Z}{basis matrix object. This is either manually calculated by \code{CreateBasis()}
+or can be extracted from the model output of \code{EstimateSplines()}: e.g., \code{model$basis_matrix$Z} or \code{model$weighted_basis$location}.}
 
 \item{legend}{logical. Should a legend be shown?}
 }
@@ -35,7 +35,7 @@ Z <-
 # Plot untransformed basis curves
 PlotBasisCurves(Z)
 # Estimate B-Spline
-B_estimation <- 
+modelB <- 
   EstimateSplines(
     x = data$x, y = data$y,
     spline_type = "B",
@@ -43,6 +43,6 @@ B_estimation <-
     degree = 3
     )
 # Plot weighted basis functions for location
-Z_weighted_loc <- B_estimation$weighted_basis$location
+Z_weighted_loc <- modelB$weighted_basis$location
 PlotBasisCurves(Z_weighted_loc)
 }

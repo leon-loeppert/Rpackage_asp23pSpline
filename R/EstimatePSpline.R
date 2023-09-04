@@ -24,9 +24,8 @@ EstimatePSpline <-
            maxit_inner_mu,
            maxit_inner_sigma,
            lambda_criterion,
-           max_lambda_mu,
-           max_lambda_sigma,
-           lambda_optim_step,
+           init_lambda_mu,
+           init_lambda_sigma,
            trace = TRUE,
            order_penalty_matrix = 2) {
     
@@ -55,7 +54,7 @@ EstimatePSpline <-
         outer_tol, mu_tol, sigma_tol, 
         maxit_outer, maxit_inner_mu, maxit_inner_sigma,
         lambda_criterion,
-        max_lambda_mu, max_lambda_sigma, lambda_optim_step,
+        init_lambda_mu, init_lambda_sigma,
         trace
       )
     
@@ -173,9 +172,8 @@ EstimatePSpline <-
                 maxit_outer = maxit_outer,
                 maxit_inner_mu = maxit_inner_mu,
                 maxit_inner_sigma = maxit_inner_sigma,
-                init_max_lambda_mu = max_lambda_mu,
-                init_max_lambda_sigma = max_lambda_sigma,
-                lambda_optim_step = lambda_optim_step
+                init_lambda_mu = init_lambda_mu,
+                init_lambda_sigma = init_lambda_sigma
               ),
             converged = converged
           ),

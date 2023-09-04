@@ -17,13 +17,13 @@ EstimateBSpline <- function(Z, y) {
   scale_formula <-
     as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
 
-  B_model <- 
+  modelB <- 
     lmls(location = y ~ . - 1,
          scale = scale_formula,
          data = regdata)
   
   # Calculate weighted basis matrices for location and scale
-  weights <- B_model$coefficients
+  weights <- modelB$coefficients
   
   weighted_Z_loc <-
     CreateWeightedBasis(Z, weights$location, parameter = "location")
@@ -31,13 +31,13 @@ EstimateBSpline <- function(Z, y) {
     CreateWeightedBasis(Z, weights$scale, parameter = "scale")
   
   # Calculate mu and sigma
-  fit <- B_model$fitted.values
+  fit <- modelB$fitted.values
   mu <- fit$location
   sigma <- fit$scale # equals exp(Z %*% gamma) - Log Link
   
   # Degrees of freedom
-  df <- B_model$df
-  df_residual <- B_model$df.residual
+  df <- modelB$df
+  df_residual <- modelB$df.residual
   
   # Calculating logLik, Global Deviance, AIC, and SBC
   LLH <- LogLikelihood(y, mu, sigma)
@@ -83,7 +83,7 @@ EstimateBSpline <- function(Z, y) {
         list(
           type = "lmls-Package",
           estimation_method = "ML",
-          iterations = B_model$iterations
+          iterations = modelB$iterations
         ),
       goodness_of_fit =
         list(
@@ -96,7 +96,7 @@ EstimateBSpline <- function(Z, y) {
         list(fit = df,
              residual = df_residual),
       vcov =
-        B_model$vcov,
+        modelB$vcov,
       type = "B-Spline"
     )
   

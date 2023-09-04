@@ -9,8 +9,8 @@
 #' Plots all basis functions of a basis matrix \eqn{\bold{Z}}. This can either be an 
 #' untransformed, weighted, or weighted and penalized basis matrix.
 #' 
-#' @param Z basis matrix object. This is manually calculated by \code{CreateBasis()}
-#' or can be extracted from the estimation output of \code{EstimateSplines()}: e.g., \code{output$basis_matrix$Z} or \code{output$weighted_basis$location}.
+#' @param Z basis matrix object. This is either manually calculated by \code{CreateBasis()}
+#' or can be extracted from the model output of \code{EstimateSplines()}: e.g., \code{model$basis_matrix$Z} or \code{model$weighted_basis$location}.
 #' @param legend logical. Should a legend be shown?
 #' @return A \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
 #' The title and caption contain information about possible transformations that have been applied as well as the knots and degree of the basis function.
@@ -29,7 +29,7 @@
 #' # Plot untransformed basis curves
 #' PlotBasisCurves(Z)
 #' # Estimate B-Spline
-#' B_estimation <- 
+#' modelB <- 
 #'   EstimateSplines(
 #'     x = data$x, y = data$y,
 #'     spline_type = "B",
@@ -37,7 +37,7 @@
 #'     degree = 3
 #'     )
 #' # Plot weighted basis functions for location
-#' Z_weighted_loc <- B_estimation$weighted_basis$location
+#' Z_weighted_loc <- modelB$weighted_basis$location
 #' PlotBasisCurves(Z_weighted_loc)
 #' @import ggplot2 
 #' @export PlotBasisCurves
@@ -127,8 +127,8 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' Implements the calculation of confidence intervals around the mean.
 #' Useful for comparison of the fitted values for location and scale between B- and P-Splines.
 #' Can also be used for a graphical assessment of the P-Spline optimization algorithm by comparing the estimated Spline with its underlying data generating process. Titles and legens adjust automatically depending on the choosen input arguments.
-#' @param B_estimation B-Spline estimation object of class \code{SplineEstimation}
-#' @param P_estimation P-Spline estimation object of class \code{SplineEstimation}
+#' @param model1 Fitted Spline model object of class \code{SplineEstimation}. Can either be B- or P-Spline but type must differ from \code{model2}.
+#' @param model2 Fitted Spline model object of class \code{SplineEstimation}. Can either be B- or P-Spline but type must differ from \code{model1}.
 #' @param CI logical. Should confidence intervals (\emph{CI}) be shown in the plot? For the DGP this corresponds to its tolerance interval (\emph{TI}). 
 #' @param level number in the interval [0, 1] which describes the confidence level \eqn{1-\alpha} used for calculating quantiles from the t-distribution that are needed to construct confidence intervals.
 #' @param legend logical. Should the legend be displayed?
@@ -146,7 +146,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' # Plot data only
 #' PlotSplines(data = data)
 #' # Estimate B-Spline
-#' B_estimation <- 
+#' modelB <- 
 #'  EstimateSplines(
 #'   x = data$x,
 #'   y = data$y,
@@ -154,11 +154,11 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #'   )
 #' # Plot location and scale from B-Spline estimation
 #' PlotSplines(
-#'   B_estimation = B_estimation,
+#'   model1 = modelB,
 #'   CI = TRUE
 #'   )
 #' # Estimate P-Spline
-#' P_estimation <-
+#' modelP <-
 #'   EstimateSplines(
 #'     x = data$x,
 #'     y = data$y,
@@ -167,25 +167,25 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #'   )
 #' # Plot location and scale from P-Spline estimation
 #'  PlotSplines(
-#'   P_estimation = P_estimation,
+#'   model1 = modelP,
 #'   CI = TRUE
 #'  )
 #' # Compare B- and P-Spline in one plot
 #' PlotSplines(
-#'   B_estimation = B_estimation,
-#'   P_estimation = P_estimation,
+#'   model1 = modelB,
+#'   model2 = modelP,
 #'   CI = TRUE
 #' )
 #' # Compare location and scale of estimated B-Spline with DGP + TI
 #' PlotSplines(
-#'   B_estimation = B_estimation,
+#'   model1 = modelB,
 #'   CI = TRUE,
 #'   show_DGP = TRUE,
 #'   data = data
 #' )
 #' # Compare location and scale of estimated P-Spline with DGP + TI
 #' PlotSplines(
-#'   P_estimation = P_estimation,
+#'   model1 = modelP,
 #'   CI = TRUE,
 #'   show_DGP = TRUE,
 #'   data = data
@@ -193,8 +193,8 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' 
 #' @import stats
 #' @export PlotSplines
-PlotSplines <- function(B_estimation = NULL,
-                        P_estimation = NULL,
+PlotSplines <- function(model1 = NULL,
+                        model2 = NULL,
                         CI = TRUE,
                         level = 0.95,
                         legend = TRUE,
@@ -204,14 +204,40 @@ PlotSplines <- function(B_estimation = NULL,
                         show_data = TRUE,
                         data = NULL) {
   # Input validation
+  if(!is.null(model1) & !is.null(model2)) {
+    if((model1$type == model2$type)) {
+      stop("Model inputs must differ in Spline type.")
+    }
+  }
+  
+  # Setting models
+  modelB <- NULL
+  modelP <- NULL
+    
+  if(!is.null(model1)) {
+    if(model1$type == "B-Spline") {
+      modelB <- model1
+    } else {
+      modelP <- model1
+    }
+  }
+  if(!is.null(model2)) {
+    if(model2$type == "B-Spline") {
+      modelB <- model2
+    } else {
+      modelP <- model2
+    }
+  }
+  
+  # Input validation
   if (
     # Wrong class for Spline Estimation inputs provided
-    (!is.null(B_estimation) & !inherits(B_estimation, "SplineEstimation")) |
-    (!is.null(P_estimation) & !inherits(P_estimation, "SplineEstimation")) |
+    (!is.null(modelB) & !inherits(modelB, "SplineEstimation")) |
+    (!is.null(modelP) & !inherits(modelP, "SplineEstimation")) |
     # If estimation inputs are wrong and also no data for DGP is provided => nothing to plot
-    (!inherits(B_estimation, "SplineEstimation") & !inherits(P_estimation, "SplineEstimation") & is.null(data)) |
+    (!inherits(modelB, "SplineEstimation") & !inherits(modelP, "SplineEstimation") & is.null(data)) |
     # If none of the three inputs is provided
-    (is.null(B_estimation) & is.null(P_estimation) & is.null(data))
+    (is.null(modelB) & is.null(modelP) & is.null(data))
   ) {
     stop(
       "Input object(s) must be of class \"SplineEstimation\" and/or generated data frame from GenerateData()."
@@ -219,32 +245,32 @@ PlotSplines <- function(B_estimation = NULL,
   }
   
   # If input not provided, corresponding graph is not shown
-  if (is.null(B_estimation)) {
+  if (is.null(modelB)) {
     show_B <- FALSE
   }
   
-  if (is.null(P_estimation)) {
+  if (is.null(modelP)) {
     show_P <- FALSE
   }
   
   # Initializing plot data
   if (show_B) {
-    B_mu_hat <- B_estimation$fitted$location
-    z <- B_estimation$data$z
-    f <- B_estimation$data$y
+    B_mu_hat <- modelB$fitted$location
+    z <- modelB$data$z
+    f <- modelB$data$y
     plot_input_data <- data.frame(x = z, f = f)
     plot_input_data$B_mu_hat <- B_mu_hat
     
   }
   if (show_P) {
-    P_mu_hat <- P_estimation$fitted$location
-    z <- P_estimation$data$z
-    f <- P_estimation$data$y
+    P_mu_hat <- modelP$fitted$location
+    z <- modelP$data$z
+    f <- modelP$data$y
     plot_input_data <- data.frame(x = z, f = f)
     plot_input_data$P_mu_hat <- P_mu_hat
     
-    lambda_mu <- P_estimation$penalization_parameters$location
-    lambda_sigma <- P_estimation$penalization_parameters$scale
+    lambda_mu <- modelP$penalization_parameters$location
+    lambda_sigma <- modelP$penalization_parameters$scale
   }
   if (show_data == TRUE & show_B == FALSE & show_P == FALSE) {
     z <- data$x
@@ -265,24 +291,24 @@ PlotSplines <- function(B_estimation = NULL,
     
     if (show_B == TRUE) {
       # Calculating CI borders for B-Spline
-      B_df <- B_estimation$df$residual
+      B_df <- modelB$df$residual
       B_t <- qt(prob, B_df)
-      B_sigma_hat <- B_estimation$fitted$scale
+      B_sigma_hat <- modelB$fitted$scale
       plot_input_data$B_CI_lower <- B_mu_hat - B_t * B_sigma_hat
       plot_input_data$B_CI_upper <- B_mu_hat + B_t * B_sigma_hat
       
-      basis_info <- B_estimation$basis_matrix
+      basis_info <- modelB$basis_matrix
     }
     
     if (show_P == TRUE) {
       # Calculating CI borders for P-Spline
-      P_df <- P_estimation$effective_df$residual
+      P_df <- modelP$effective_df$residual
       P_t <- qt(prob, P_df)
-      P_sigma_hat <- P_estimation$fitted$scale
+      P_sigma_hat <- modelP$fitted$scale
       plot_input_data$P_CI_lower <- P_mu_hat - P_t * P_sigma_hat
       plot_input_data$P_CI_upper <- P_mu_hat + P_t * P_sigma_hat
       
-      basis_info <- P_estimation$basis_matrix
+      basis_info <- modelP$basis_matrix
     }
     CI_alpha <- 0.1
   }

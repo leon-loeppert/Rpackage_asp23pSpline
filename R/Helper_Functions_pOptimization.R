@@ -28,8 +28,7 @@ MuScore <- function(y, mu, sigma) {
   return(result)
 }
 
-# Definition of score function for sigma:
-#' SigmaScore
+# Definition of score function for sigma
 #' 
 #' Returns the Score function values for Sigma (normal distribution) dependend on y, mu, and sigma
 #' @noRd
@@ -41,9 +40,8 @@ SigmaScore <- function(y, mu, sigma) {
 }
 
 # Get target function for GAIC and GCV minimization w.r.t lambda
-#' getTarget
 #' 
-#' Saves the target function (GAIC or GCV) for finding optimal lambda dependend on the input criterion. Input for "FindLambda". 
+#' Saves the target function (GAIC or GCV) for finding optimal lambda dependent on the input criterion. Input for "FindLambda". 
 #' @noRd
 #' @keywords internal
 getTarget <- function(criterion) {
