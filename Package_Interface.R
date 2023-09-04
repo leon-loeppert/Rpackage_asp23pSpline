@@ -13,7 +13,7 @@
 library("asp23pSpline")
 
 # Set seed:
-set.seed(90)
+set.seed(9)
 
 
 #####################################
@@ -34,6 +34,23 @@ y <- data$y
 
 # Plot data: ----
 PlotSplines(data = data)
+
+# Estimation of location, scale and its components: ----
+modelP <-
+  EstimateSplines(
+    z, y, 
+    knots = m, degree = l,
+    quantile_based = FALSE,
+    spline_type = "P",
+    init_method = "lmls",
+    lambda_criterion = "GAIC",
+    trace = TRUE
+  ) 
+PlotSplines(modelP)
+
+
+
+
 
 
 ###################

@@ -17,7 +17,7 @@
 #' @examples
 #' library(asp23pSpline)
 #' # Generate Data
-#' set.seed(90)
+#' set.seed(9)
 #' data <- GenerateData(n = 500)
 #' # Calculate basis matrix
 #' Z <- 
@@ -141,7 +141,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #' @examples
 #' library(asp23pSpline)
 #' # Generate Data
-#' set.seed(90)
+#' set.seed(9)
 #' data <- GenerateData(n = 500)
 #' # Plot data only
 #' PlotSplines(data = data)

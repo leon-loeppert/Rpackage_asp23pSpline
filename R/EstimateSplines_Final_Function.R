@@ -90,9 +90,8 @@
 #' @references Stasinopoulos D. M., Rigby R.A., Heller G., Voudouris V., and De Bastiani F., (2017) Flexible Regression and Smoothing: Using GAMLSS in R, Chapman and Hall/CRC.
 #' @examples 
 #' library(asp23pSpline)
-#' library(ggpubr)
 #' # Generating data
-#' set.seed(90)
+#' set.seed(9)
 #' data <- GenerateData(n = 500)
 #' # Estimation of B-Spline
 #' modelB <- 

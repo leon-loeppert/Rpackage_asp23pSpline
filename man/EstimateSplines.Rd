@@ -137,9 +137,8 @@ The \code{SplineEstimation} object works with the following generic functions:
 }
 \examples{
 library(asp23pSpline)
-library(ggpubr)
 # Generating data
-set.seed(90)
+set.seed(9)
 data <- GenerateData(n = 500)
 # Estimation of B-Spline
 modelB <- 

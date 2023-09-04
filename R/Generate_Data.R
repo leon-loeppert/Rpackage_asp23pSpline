@@ -34,10 +34,10 @@
 #' @note
 #'  The values for \code{a} to \code{h} are drawn from the uniform distribution in predefined ranges:
 #'  \itemize{
-#'    \item \code{a}: [0.5, 3] 
-#'    \item \code{b}: [0.1, 3] 
-#'    \item \code{c}: [-1, 1] 
-#'    \item \code{d}: [-10, 30] 
+#'    \item \code{a}: [1.5, 5] 
+#'    \item \code{b}: [0.2, 0.6] 
+#'    \item \code{c}: [-1, 3] 
+#'    \item \code{d}: [-30, 50] 
 #'    \item \code{e}: [0.3, 0.8] 
 #'    \item \code{f}: [0.1, 0.15] 
 #'    \item \code{g}: [0, 100] 
@@ -147,10 +147,10 @@ GenerateData <- function(n = NULL,
 #' which are needed for the definition of the data generating process in the \code{GenerateData()} function.
 #'  The values are drawn from the uniform distribution in predefined ranges:
 #'  \itemize{
-#'    \item \code{a}: [0.5, 3] 
-#'    \item \code{b}: [0.1, 3] 
-#'    \item \code{c}: [-1, 1] 
-#'    \item \code{d}: [-10, 30] 
+#'    \item \code{a}: [1.5, 5] 
+#'    \item \code{b}: [0.2, 0.6] 
+#'    \item \code{c}: [-1, 3] 
+#'    \item \code{d}: [-30, 50] 
 #'    \item \code{e}: [0.3, 0.8] 
 #'    \item \code{f}: [0.1, 0.15] 
 #'    \item \code{g}: [0, 100] 
@@ -178,10 +178,10 @@ GenerateParameter <- function() {
   # within predefined intervals
   param_list <-
     list(
-      a = runif(1, min = 0.5, max = 3),
-      b = runif(1, min = 0.1, max = 0.5),
-      c = runif(1, min = -1, max = 1),
-      d = runif(1, min = -10, max = 30),
+      a = runif(1, min = 1.5, max = 5),
+      b = runif(1, min = 0.2, max = 0.6),
+      c = runif(1, min = -1, max = 3),
+      d = runif(1, min = -30, max = 50),
       e = runif(1, min = 0.3, max = 0.8),
       f = runif(1, min = 0.1, max = 0.15),
       g = runif(1, min = 0, max = 100),

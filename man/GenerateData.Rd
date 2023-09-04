@@ -57,10 +57,10 @@ Further settings include the generation of function values for the DGP of locati
 \note{
 The values for \code{a} to \code{h} are drawn from the uniform distribution in predefined ranges:
  \itemize{
-   \item \code{a}: [0.5, 2] 
+   \item \code{a}: [1.5, 5] 
    \item \code{b}: [0.2, 0.6] 
    \item \code{c}: [-1, 3] 
-   \item \code{d}: [-30, 30]  
+   \item \code{d}: [-30, 50] 
    \item \code{e}: [0.3, 0.8] 
    \item \code{f}: [0.1, 0.15] 
    \item \code{g}: [0, 100] 
