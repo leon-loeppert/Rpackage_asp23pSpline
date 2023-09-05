@@ -551,7 +551,7 @@ modelP <-
 #> Model converged!
 #> Optimization algorithm finished after 3 outer iterations.
 #> ------------------------------------------------------------------------
-#> Time elapsed: [2.58s]
+#> Time elapsed: [1.18s]
 
 summary(modelP)
 #> ==================================================================
