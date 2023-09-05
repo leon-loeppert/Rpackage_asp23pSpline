@@ -4,7 +4,7 @@
 # Input for EstimateSplines()
 ###############################
 
-test_that("multiplication works", {
+test_that("EstimateBSpline() works", {
   
   #--------Data preprocessing--------------
   data <-
@@ -26,8 +26,14 @@ test_that("multiplication works", {
   # Creation of basis matrix: ----
   Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
   #----------------------
+  Z
   
-  EstimateBSpline(Z, y)
+  expect_error(EstimateBSpline(Z))
+  expect_error(EstimateBSpline(y))
+  expect_s3_class(EstimateBSpline(Z,y),"SplineEstimation")
   
-  expect_equal(2 * 2, 4)
+  expect_equal(class(Z),c("matrix","array"))
+  expect_error(EstimateBSpline(attributes(Z)$z))
+  expect_error(EstimateBSpline(Z,y[1:300]))
+  
 })
