@@ -5,7 +5,7 @@
 ################################
 
 
-test_that("multiplication works", {
+test_that("EstimatePSpline() works", {
   
   n = sample(100:600,1)
   #--------Data preprocessing--------------
@@ -107,11 +107,86 @@ test_that("multiplication works", {
       maxit_outer = maxit_outer,
       maxit_inner_mu = maxit_inner_mu,
       maxit_inner_sigma = maxit_inner_sigma,
-      lambda_criterion = lambda_criterion,
+      lambda_criterion = "GAIC",
       init_lambda_mu = 1,
       init_lambda_sigma = init_lambda_sigma,
       trace = trace,
       order_penalty_matrix = order_penalty_matrix
     )
+  expect_s3_class(res,"SplineEstimation")
+  
+  res <- EstimatePSpline(
+    Z = Z,
+    y = y,
+    init_method = init_method[2],
+    estimation_result = estimation_result,
+    outer_tol = outer_tol,
+    mu_tol = mu_tol,
+    sigma_tol = 2,
+    maxit_outer = maxit_outer,
+    maxit_inner_mu = 2,
+    maxit_inner_sigma = maxit_inner_sigma,
+    lambda_criterion = "GCV",
+    init_lambda_mu = 1,
+    init_lambda_sigma = init_lambda_sigma,
+    trace = trace,
+    order_penalty_matrix = order_penalty_matrix
+  )
+  expect_s3_class(res,"SplineEstimation")
     
+  res <- EstimatePSpline(
+    Z = Z,
+    y = y,
+    init_method = init_method[2],
+    estimation_result = estimation_result,
+    outer_tol = outer_tol,
+    mu_tol = mu_tol,
+    sigma_tol = 2,
+    maxit_outer = maxit_outer,
+    maxit_inner_mu = 200,
+    maxit_inner_sigma = maxit_inner_sigma,
+    lambda_criterion = "GCV",
+    init_lambda_mu = 1,
+    init_lambda_sigma = init_lambda_sigma,
+    trace = trace,
+    order_penalty_matrix = order_penalty_matrix
+  )
+  expect_s3_class(res,"SplineEstimation")
+  
+  expect_error(EstimatePSpline(
+    Z = Z,
+    y = y,
+    init_method = init_method[2],
+    estimation_result = estimation_result,
+    outer_tol = outer_tol,
+    mu_tol = mu_tol,
+    sigma_tol = 2,
+    maxit_outer = maxit_outer,
+    maxit_inner_mu = 200,
+    maxit_inner_sigma = maxit_inner_sigma,
+    lambda_criterion = "GCV",
+    init_lambda_mu = 1,
+    init_lambda_sigma = init_lambda_sigma,
+    trace = trace,
+    order_penalty_matrix = 0
+  ))
+  
+  expect_error(EstimatePSpline(
+    Z = Z,
+    y = y[1:100],
+    init_method = init_method[4],
+    estimation_result = estimation_result,
+    outer_tol = outer_tol,
+    mu_tol = mu_tol,
+    sigma_tol = 2,
+    maxit_outer = maxit_outer,
+    maxit_inner_mu = 200,
+    maxit_inner_sigma = maxit_inner_sigma,
+    lambda_criterion = "GCV",
+    init_lambda_mu = 1,
+    init_lambda_sigma = init_lambda_sigma,
+    trace = trace,
+    order_penalty_matrix = order_penalty_matrix
+  ))
+  
 })

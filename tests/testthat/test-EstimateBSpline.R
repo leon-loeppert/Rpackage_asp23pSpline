@@ -26,7 +26,7 @@ test_that("EstimateBSpline() works", {
   # Creation of basis matrix: ----
   Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
   #----------------------
-  Z
+  
   
   expect_error(EstimateBSpline(Z))
   expect_error(EstimateBSpline(y))
