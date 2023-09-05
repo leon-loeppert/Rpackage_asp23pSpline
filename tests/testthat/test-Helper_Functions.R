@@ -34,6 +34,7 @@ test_that("CreateKnots() works", {
   #equal distance
   dist <- equaldistant_knots[2] - equaldistant_knots[1]
   for (i in (m):(2)) {
+    
   }
   expect_equal(dist, equaldistant_knots[i] - equaldistant_knots[i - 1])
   
@@ -92,7 +93,7 @@ test_that("CreateKnots() works", {
       quantile_based = FALSE,
       z = z
     ),
-    "The lower boundary `a` should be smaller than the upper boundary `b`. The boundaries were changed."
+    "The lower boundary \"a\" should be smaller than the upper boundary \"b\". Boundaries were swapped automatically."
   )
   
 })
