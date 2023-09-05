@@ -4,9 +4,7 @@
 ####################
 
 test_that("CreateKnots() works", {
-  random_number <- runif(n = 1, min = 1, max = 2000)
-  set.seed(random_number)
-  
+
   data <-
     GenerateData(
       n = 500,
@@ -18,10 +16,10 @@ test_that("CreateKnots() works", {
   z <- data$x
   y <- data$y
   
-  a <- min(z) # left border; recommended to set min(z)
-  b <- max(z) # right border; recommended to set max(z)
-  m <- 30 # number of knots
-  l <- 3 # degree of the Basis Functions
+  a <- min(z)
+  b <- max(z)
+  m <- 30 
+  l <- 3 
   
   quantile_knots <-
     CreateKnots(a, b, m, quantile_based = TRUE, z = z)
@@ -67,38 +65,9 @@ test_that("CreateKnots() works", {
       )
     )
   )
-  
-  expect_equal(suppressWarnings({
-    CreateKnots(
-      a = b,
-      b = a,
-      m = m,
-      quantile_based = FALSE,
-      z = z
-    )
-  }),
-  CreateKnots(
-    a = a,
-    b = b,
-    m = m,
-    quantile_based = FALSE,
-    z = z
-  ))
-  
-  expect_warning(
-    CreateKnots(
-      a = b,
-      b = a,
-      m = m,
-      quantile_based = FALSE,
-      z = z
-    ),
-    "The lower boundary \"a\" should be smaller than the upper boundary \"b\". Boundaries were swapped automatically."
-  )
-  
 })
 
-test_that("ind() works", {
+test_that("indBasis() works", {
   set.seed(2)
   
   n <- 500

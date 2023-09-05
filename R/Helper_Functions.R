@@ -22,12 +22,6 @@ CreateKnots <- function(a, b, m, quantile_based = FALSE, z = NULL) {
   
   # Input validation
   if (!quantile_based) {
-    if(a > b) {
-      x <- a
-      a <- b
-      b <- x
-      warning("The lower boundary 'a' should be smaller than the upper boundary 'b'. The boundaries were swapped.")
-    } 
     
     # Calculate the equidistant step size (distance between knots)
     h <- (b - a) / (m - 1)

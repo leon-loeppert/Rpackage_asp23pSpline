@@ -287,7 +287,7 @@ PlotSplines <- function(model1 = NULL,
     plot_input_data <- data.frame(x = z, f = f)
   }
   if(show_data == FALSE & show_B == FALSE & show_P == FALSE & show_DGP == FALSE) {
-    stop("Nothing to display. Plotting is therefore stopped.")
+    stop("Nothing to display. Plotting stopped.")
   }
   
   n <- length(z)

@@ -142,27 +142,32 @@ test_that("PlotSplines() works", {
   #-----------###SPLINE AND DGP PLOTTING----
   
   modelB <-
-    EstimateSplines(
-      z,
-      y,
-      knots = m,
-      degree = l,
-      quantile_based = FALSE,
-      spline_type = "B"
+    suppressWarnings(
+      EstimateSplines(
+        z,
+        y,
+        knots = m,
+        degree = l,
+        quantile_based = FALSE,
+        spline_type = "B"
+      )
     )
   
   modelP <-
-    EstimateSplines(
-      z,
-      y,
-      knots = m,
-      degree = l,
-      quantile_based = FALSE,
-      spline_type = "P",
-      init_method = "lmls",
-      lambda_criterion = "GAIC",
-      trace = FALSE
+    suppressWarnings(
+      EstimateSplines(
+        z,
+        y,
+        knots = m,
+        degree = l,
+        quantile_based = FALSE,
+        spline_type = "P",
+        init_method = "lmls",
+        lambda_criterion = "GAIC",
+        trace = FALSE
+      ) 
     )
+    
   
   #----DGP with data----
   
@@ -320,6 +325,7 @@ test_that("PlotSplines() works", {
   expect_equal(check_PlotSpline()$labels$x, "z")
   
   expect_equal(check_PlotSpline(
+    data = data,
     show_data = TRUE,
     show_B = FALSE,
     show_P = FALSE

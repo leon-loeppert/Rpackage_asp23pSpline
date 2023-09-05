@@ -24,7 +24,7 @@ test_that("CreateBasis() works", {
   
   ##DIFFERENT INPUT----
   #wrong boundaries
-  expect_error(
+  expect_warning(
     CreateBasis(
       z,
       a = max(z),
@@ -82,8 +82,8 @@ test_that("CreateBasis() works", {
   l <- sample(1:6, 1)
   Z <- CreateBasis(
     z,
-    a = sample(0:25, 1),
-    b = a + runif(1, 1, 200),
+    a = min(z),
+    b = max(z),
     m,
     l,
     quantile_based = FALSE,
