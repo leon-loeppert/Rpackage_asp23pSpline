@@ -75,7 +75,7 @@ modelP <-
     trace = FALSE
   )
 # Plot location and scale from P-Spline estimation
- PlotSplines(
+PlotSplines(
   model1 = modelP,
   CI = TRUE
  )
@@ -84,6 +84,15 @@ PlotSplines(
   model1 = modelB,
   model2 = modelP,
   CI = TRUE
+)
+# Show data generating process + tolerance interval (= TI)
+PlotSplines(
+  data = data,
+  CI = TRUE,
+  show_DGP = TRUE,
+  show_data = FALSE,
+  show_B = FALSE,
+  show_P = FALSE
 )
 # Compare location and scale of estimated B-Spline with DGP + TI
 PlotSplines(

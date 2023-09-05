@@ -166,7 +166,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #'     trace = FALSE
 #'   )
 #' # Plot location and scale from P-Spline estimation
-#'  PlotSplines(
+#' PlotSplines(
 #'   model1 = modelP,
 #'   CI = TRUE
 #'  )
@@ -175,6 +175,15 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
 #'   model1 = modelB,
 #'   model2 = modelP,
 #'   CI = TRUE
+#' )
+#' # Show data generating process + tolerance interval (= TI)
+#' PlotSplines(
+#'   data = data,
+#'   CI = TRUE,
+#'   show_DGP = TRUE,
+#'   show_data = FALSE,
+#'   show_B = FALSE,
+#'   show_P = FALSE
 #' )
 #' # Compare location and scale of estimated B-Spline with DGP + TI
 #' PlotSplines(
@@ -272,7 +281,7 @@ PlotSplines <- function(model1 = NULL,
     lambda_mu <- modelP$penalization_parameters$location
     lambda_sigma <- modelP$penalization_parameters$scale
   }
-  if (show_data == TRUE & show_B == FALSE & show_P == FALSE) {
+  if (!is.null(data) & show_B == FALSE & show_P == FALSE) {
     z <- data$x
     f <- data$y
     plot_input_data <- data.frame(x = z, f = f)
@@ -382,7 +391,8 @@ PlotSplines <- function(model1 = NULL,
         linewidth = 1.2,
         aes(color  = "DGP")
       ) +
-      ggtitle("Data generating process")
+      ggtitle("Data generating process") +
+      ylab(expression(mu))
     
     if (CI == TRUE) {
       plt <- plt +
