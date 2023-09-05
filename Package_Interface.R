@@ -99,7 +99,7 @@ PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 B_mu_hat <- fitted(modelB)$location
 
 # Visualization of B-splines: ----
-B_plot <- PlotSplines(model1 = modelB,
+B_plot <- PlotSplines(modelB,
                      CI = TRUE, level = 0.95, 
                      legend = TRUE)
 B_plot
@@ -118,7 +118,7 @@ modelP <-
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",
-   trace = TRUE
+   trace = F
    ) 
 summary(modelP)
 
@@ -142,7 +142,7 @@ plotP
 # Comparison of B- and P-spline: -----
 library(ggpubr)
 ggarrange(B_plot, 
-         P_plot, 
+          plotP, 
          ncol = 2, nrow = 1)
 
 PlotSplines(model1 = modelB,
