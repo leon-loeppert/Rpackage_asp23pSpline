@@ -121,10 +121,12 @@ test_that("CreateBasis() works", {
 
 test_that("CreateWeightedBasis() works", {
   
+  n = sample(100:600,1)
+  
   # Data simulation: ----
   data <-
     GenerateData(
-      n = 500,
+      n = n,
       randomness = TRUE,
       min = 0,
       max = 25,
@@ -137,11 +139,60 @@ test_that("CreateWeightedBasis() works", {
   b <- max(z)
   m <- sample(5:40,1)
   l <- sample(1:5,1)
+  quantile_based <- ifelse(sample(0:1,1) == 0, F, T)
+  Z <- CreateBasis(z,a,b,m,l, quantile_based)
   
-  z <- CreateBasis(z,a,b,m,l)
+  #----------------------
+  ##NOT PENALIZED
+  ##B-Spline
+  
+  regdata <- data.frame(y = y, Z = Z)
+  scale_formula <-
+    as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
+  
+  modelB <- EstimateBSpline(Z,y)
+  
+  # Calculate weighted basis matrices for location and scale
+  weights <- modelB$coefficients
+  params <- c("location","scale")
   
   #----------------------
   
-  CreateWeightedBasis(Z, weights, parameter, penalized = FALSE)
+  ###
+  ###
+  # Hier habe ich einen Denkfehler gemacht
+  ###
+  ###
+  
+  ##OUTPUT
+  #Location
+  res <- CreateWeightedBasis(Z, weights = weights$location, params[1], penalized = FALSE)
+  expect_equal(class(res),c("matrix", "array"))
+  expect_equal(attributes(res)$transformations, "weighted")
+  expect_equal(attributes(res)$parameter, "location")
+  expect_equal(attributes(res)$n, n)
+  expect_equal(attributes(res)$degree, l)
+  expect_equal(attributes(res)$knots, m)
+  expect_equal(attributes(res)$z, z)
+  expect_equal(attributes(res)$dim, c(n,m+l-1))
+  expect_equal(attributes(res)$knots_arrangement, ifelse(quantile_based,"quantile-based", "equidistant"))
+  
+  
+  #Scale
+  res <- CreateWeightedBasis(Z, weights = weights$scale, params[2], penalized = FALSE)
+  expect_equal(class(res),c("matrix", "array"))
+  expect_equal(attributes(res)$transformations, "weighted")
+  expect_equal(attributes(res)$parameter, "scale")
+  expect_equal(attributes(res)$n, n)
+  expect_equal(attributes(res)$degree, l)
+  expect_equal(attributes(res)$knots, m)
+  expect_equal(attributes(res)$z, z)
+  expect_equal(attributes(res)$dim, c(n,m+l-1))
+  expect_equal(attributes(res)$knots_arrangement, ifelse(quantile_based,"quantile-based", "equidistant"))
+  
+  #----------------------
+  ##PENALIZED
+  ##P-Spline
+  
   
 })
