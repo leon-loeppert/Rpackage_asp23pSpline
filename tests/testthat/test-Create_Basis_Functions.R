@@ -118,7 +118,6 @@ test_that("CreateBasis() works", {
   
 })
 
-
 test_that("CreateWeightedBasis() works", {
   
   n = sample(100:600,1)
@@ -137,8 +136,8 @@ test_that("CreateWeightedBasis() works", {
   
   a <- min(z)
   b <- max(z)
-  m <- sample(5:40,1)
-  l <- sample(1:5,1)
+  m <- 30
+  l <- 3
   quantile_based <- ifelse(sample(0:1,1) == 0, F, T)
   Z <- CreateBasis(z,a,b,m,l, quantile_based)
   

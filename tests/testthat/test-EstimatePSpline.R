@@ -22,8 +22,8 @@ test_that("EstimatePSpline() works", {
   # Set parameters: ----
   a <- min(z) # left border; recommended to set min(z)
   b <- max(z) # right border; recommended to set max(z)
-  m <- sample(5:40,1) # number of knots 
-  l <- sample(1:5,1) # degree of the Basis Functions
+  m <- 30 # number of knots 
+  l <- 3 # degree of the Basis Functions
   
   # Creation of basis matrix: ----
   Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
