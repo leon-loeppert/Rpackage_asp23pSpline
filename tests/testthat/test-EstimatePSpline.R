@@ -74,7 +74,7 @@ test_that("EstimatePSpline() works", {
     ))
   }
     else {
-      EstimatePSpline(
+      res <- EstimatePSpline(
         Z = Z,
         y = y,
         init_method = init_method[i],
