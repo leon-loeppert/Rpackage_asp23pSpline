@@ -145,7 +145,7 @@ test_that("PlotSplines() works",{
   expect_equal(plt_B_DGP$labels$title, "B-Spline and underlying DGP")
   
   #data, DGP
-  plt_DGP <- PlotSplines(model1 = modelB,model2 = modelP,CI = TRUE,
+  plt_DGP <- PlotSplines(model1 = modelB,model2 = modelP,CI = FALSE,
                            level = 0.95,legend = TRUE,show_B = FALSE,show_P = FALSE,
                            show_DGP = TRUE,show_data = TRUE,data = data)
   
@@ -162,4 +162,26 @@ test_that("PlotSplines() works",{
   
   
   
+  #----axis description----
+  
+  check_PlotSpline <- function(model1 = modelB,model2 = modelP,CI = TRUE,
+           level = 0.95,legend = TRUE,show_B = TRUE,show_P = TRUE,
+           show_DGP = FALSE, show_data = FALSE,data = NULL) {
+    return(PlotSplines(model1,model2,CI,
+                 level,legend,show_B,show_P,
+                 show_DGP, show_data,data))
+  }
+  
+  expect_equal(check_PlotSpline()$labels$x, "z")
+  
+  expect_equal(check_PlotSpline(show_data = TRUE, show_B = FALSE, show_P = FALSE)$labels$x, "x")
+  
+  check_PlotSpline(level = 0.1)
+  
+  #---CI description----
+  
+  expect_equal(check_PlotSpline(level = 0.4)$scales$scales[[2]]$labels, c("40% CI", "40% CI", "40% TI"))
+  expect_equal(check_PlotSpline(level = 0.1)$scales$scales[[2]]$labels, c("10% CI", "10% CI", "10% TI"))
+  expect_equal(check_PlotSpline(level = 0.343)$scales$scales[[2]]$labels, c("34.3% CI", "34.3% CI", "34.3% TI"))
+  expect_equal(check_PlotSpline()$scales$scales[[2]]$labels, c("95% CI", "95% CI", "95% TI"))
 })
