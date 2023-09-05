@@ -1,5 +1,5 @@
 ####################
-# Test
+# Testing
 # Helper Functions
 ####################
 
@@ -92,7 +92,7 @@ test_that("CreateKnots() works", {
       quantile_based = FALSE,
       z = z
     ),
-    "The lower boundary 'a' should be smaller than the upper boundary 'b'. The boundaries were swapped."
+    "The lower boundary `a` should be smaller than the upper boundary `b`. The boundaries were changed."
   )
   
 })

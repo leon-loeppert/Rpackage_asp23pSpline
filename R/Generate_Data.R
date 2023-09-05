@@ -89,10 +89,15 @@ GenerateData <- function(n = NULL,
   }
 }
 
+  
   # Generate Parameters (if not provided)
   if(is.null(param_list)) {
     param_list <- GenerateParameter()
   }
+  if(length(param_list) != 8) {
+    stop("The provided vector for the parameters to generate data should contain 8 (a-h) values.")
+  }
+  
   
   list2env(param_list, environment())
   

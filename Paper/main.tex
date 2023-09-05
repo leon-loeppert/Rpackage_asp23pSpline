@@ -294,125 +294,15 @@ When looking at weighted basis matrix the function \mintinline{latex}{CreateWeig
 %B-Splines über lmls package schätzen 
 
 \newpage
-\section{Simulation Study}
 
-Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals.
+\input{SimulationStudy}
 
-
-Therefore we generate random data based on the ADEMP approach \cite{ADEMP_Morris}. This approached from Morris et al. considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
-
-\textbf{Aim: } \\ 
-The aim of our simulation study is to verify the correctness of our algorithm while testing different scenarios. We look at different sample sizes and different data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements.
-
-\textbf{Data-generating mechanism: } \\
-A function underlying the generation of the data for the simulation study is as follows:
-
-\begin{equation}
-    \textbf{a}  x * \sin(\textbf{b}x) + \textbf{c}x + \textbf{d} 
-\end{equation}
-where 
-\begin{equation}
- \epsilon \sim N(0,\text{ }\exp(s(x))^2)
- \label{formula_datageneration}
-\end{equation}
-and
- \begin{equation}
-     s(x) = e * sin(f * x))^2 + g + h * (x - i) ^ 2
- \end{equation}
-
-where the different variables are random but fixed numbers from defined intervals:
-%intervalle angeben
-
-\begin{table} [H]
-    \begin{tabular}{lllll}
-    a $\in$ [0.5,3] &  b $\in$  [0.1,3] & c $\in$  [-1,1] & d $\in$  [-10,30] & e $\in$  [0,3]  \\
-    f $\in$  [0,0.2] & g $\in$  [5,20] &  h $\in$  [0.01, 0.05] & i $\in$  [0,30] \\
-    \end{tabular}
-    \label{tab:parameters_simStudy}
-\end{table}
-With defining these intervals we ensure the generated data covers different interesting edge cases as well as data, which could be found in real life scenarios.
-The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
-Furthermore, we look at different data sample sizes $n = \{50, 200, 500, 800, 1000\}$.
-
-\textbf{Estimands and other targets: }\\
-The estimands we are looking at are $\mathbf{\hat{\mu}} = (\hat{\mu_{1}}, \dots, \hat{\mu_n})$ and $\mathbf{\hat{\sigma}} = (\hat{\sigma_{1}}, \dots, \hat{\sigma_n})$
-
-\textbf{Methods: }\\
-We calculated the $\mu$ and $\sigma$ with
-
-\mintinline{latex}{EstimateSplines()}
-\mintinline{latex}{CreateBasis()}
-\mintinline{latex}{EstimateBSpline()}
-\mintinline{latex}{EstimatePSpline()}
-
-
-\textbf{Performance measurements: } \\
-To evaluate the performance we calculate the measurements for bias, empirical standard deviation and mean squared error for mu $\mu$, while looking at different number of observations. Furthermore, we want to compare the behavior of B- and P-Spline in forms of the named measurements.  
-We look at the quality of performance using the following measurements:
-
-\begin{table}[H]
-    \centering
-    \begin{tabular}{|l|l|l|}
-         Measurements & Estimation for $\mu$ & Estimation for $\sigma$ \\
-         \hline 
-         \hline
-         Bias &  $\frac{1}{n} \sum_{i = 1}^n \hat{\mu}_i - \mu_i$ & $\frac{1}{n} \sum_{i = 1}^n \hat{\sigma}_i - \sigma_i$ \\
-         Empirical Std. Deviation & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2}$ & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\sigma}_i - \sigma_i)^2}$ \\
-         MSE & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ \\
-    \end{tabular}
-    \caption{Performance measurements in our Simulation Study}
-    \label{tab:my_label}
-\end{table}
-
-
-\subsection{Results}
-
-With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs and number of different random generated functions as in (\ref{formula_datageneration}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions.
-
-\textbf{Bias:}\\
-Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration. 
-
-\textbf{Empirical standard deviation (ESD):} \\
-Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the ESD for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the ESD of the splines cross in the end and therefore indicates that the ESD of the B-Spline is closer to zero whereas the ESD of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small ESD is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here.
-
-\textbf{Mean Squared Error (MSE):} \\
-In the case of MSE the B-Spline starts at a higher level and increases at the beginning. When looking at the MSE from P-Spline, there are also cases where the function is alternating but still running towards zero. Both splines approaching zero with increasing amount of observations. 
-
-\newpage
-
-\begin{tabular}{| *{10}{c|} } 
-    \hline
-    \multirow{2}{*}{functions} & \multicolumn{3}{c|}{Bias} & \multicolumn{3}{c|}{ESD} & \multicolumn{3}{c|}{MSE} \\
-    
-     & \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500 & 
-    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500 & 
-    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{300} & 500\\ 
-    \hline
-    1 & &  & &&&&&&\\ 
-    2 &  &  & &&&&&&\\ 
-    3 &  &  & &&&&&&\\
-    4 &  &  & &&&&&&\\
-    5 & cell8 & cell9 & &&&&&&\\
-    6 & cell8 & cell9 & &&&&&&\\
-    7 & cell8 & cell9 & &&&&&&\\
-    8 & cell8 & cell9 & &&&&&&\\
-    9 & cell8 & cell9 & &&&&&&\\
-    10& cell8 & cell9 & &&&&&&\\
-    \hline
-\end{tabular}
 
 \newpage
 \clearpage
 \pagenumbering{Roman}
 \setcounter{page}{\theSeitenzahlSpeicher}
 %\blindtext[3]
-
-
-%mit Bibtex gearbeitet:
-%Falls die Referenzen nicht funktionieren, mehrmals kompilieren mit F6 - F11 - F6 - F6 und dann F1 (Reihenfolge beachten) versuchen
-%google scolar dann auf zitieren Bixtex klicken und copy paste
-%thebibliography=Datei auf die Zugegriffen wird
-%\large If you want to learn about linear and semiparametric regression, you should try \cite{Regression}, whereas \cite{Hobbit} will be disappointing in this context.
 
 
 \section{Literaturverzeichnis}
