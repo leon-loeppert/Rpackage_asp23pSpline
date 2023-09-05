@@ -35,23 +35,6 @@ y <- data$y
 # Plot data: ----
 PlotSplines(data = data)
 
-# Estimation of location, scale and its components: ----
-modelP <-
-  EstimateSplines(
-    z, y, 
-    knots = m, degree = l,
-    quantile_based = FALSE,
-    spline_type = "P",
-    init_method = "lmls",
-    lambda_criterion = "GAIC",
-    trace = TRUE
-  ) 
-PlotSplines(modelP)
-
-
-
-
-
 
 ###################
 # Basis functions
@@ -148,7 +131,7 @@ ggarrange(B_plot,
 PlotSplines(model1 = modelB,
             model2 = modelP, 
             CI = TRUE, level = 0.95, legend = TRUE,
-            show_B = TRUE, show_P = TRUE,
+            show_B = F, show_P = F,
             show_DGP = TRUE, data = data,
-            show_data = TRUE) 
+            show_data = F) 
 

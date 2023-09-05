@@ -60,14 +60,16 @@ CreateBasis <-
       
       # Input validation:
       if (l < 0) {
-        stop("l of the basis function needs to be positve.")
+        stop("Degree of the basis function needs to be positve.")
       }
-      
       if (m < 2) {
         stop("There must be m > 1 knots.")
       }
       if (a > b) {
-        stop("The left border must be smaller than the right border: a < b")
+        warning("The left border must be smaller than the right border: a < b. Automatically swapping boders.")
+        x <- a
+        a <- b
+        b <- x
       }
       if (a > min(z)) {
         warning("The left border a is set to min(z).")
