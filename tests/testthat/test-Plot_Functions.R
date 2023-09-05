@@ -336,8 +336,8 @@ test_that("PlotSplines() works", {
   
   #---CI description----
   
-  level <- round(runif(1),3) * 100
-  check_labels <- c(paste(level,"% CI", sep=""), paste(level,"% CI", sep=""), paste(level,"% TI", sep=""))
+  level <- round(runif(1),3)
+  check_labels <- c(paste(level*100,"% CI", sep=""), paste(level*100,"% CI", sep=""), paste(level*100,"% TI", sep=""))
   
   expect_equal(check_PlotSpline(level = level)$scales$scales[[2]]$labels, check_labels)
   

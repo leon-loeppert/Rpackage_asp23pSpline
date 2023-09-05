@@ -120,5 +120,28 @@ test_that("CreateBasis() works", {
 
 
 test_that("CreateWeightedBasis() works", {
-  expect_equal(2 * 2, 4)
+  
+  # Data simulation: ----
+  data <-
+    GenerateData(
+      n = 500,
+      randomness = TRUE,
+      min = 0,
+      max = 25,
+      ordered = TRUE
+    )
+  z <- data$x
+  y <- data$y
+  
+  a <- min(z)
+  b <- max(z)
+  m <- sample(5:40,1)
+  l <- sample(1:5,1)
+  
+  z <- CreateBasis(z,a,b,m,l)
+  
+  #----------------------
+  
+  CreateWeightedBasis(Z, weights, parameter, penalized = FALSE)
+  
 })
