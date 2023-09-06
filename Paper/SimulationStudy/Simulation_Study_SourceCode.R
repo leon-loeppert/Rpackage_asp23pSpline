@@ -92,21 +92,21 @@ RunSimulationStudy <-
       metrics <- empty_metrics
       
       # Generate a set of random function parameters
-      param <- asp23pSpline:::GenerateParameter()
+      params <- asp23pSpline:::GenerateParameter()
       
       message(paste("Generated Parameters:"))
       message(paste("Location:"))
-      message(paste0("  a: ", round(params$a, 2),
-                     ", b: ", round(params$b, 2),
-                     ", c: ", round(params$c, 2),
-                     ", d: ", round(params$d, 2)
+      message(paste0("  a: ", round(params[1], 2),
+                     ", b: ", round(params[2], 2),
+                     ", c: ", round(params[3], 2),
+                     ", d: ", round(params[4], 2)
                      )
       )
       message(paste("Scale:"))
-      message(paste0("  e: ", round(params$e, 2),
-                     ", f: ", round(params$f, 2),
-                     ", g: ", round(params$g, 2),
-                     ", h: ", round(params$h, 2)
+      message(paste0("  e: ", round(params[5], 2),
+                     ", f: ", round(params[6], 2),
+                     ", g: ", round(params[7], 2),
+                     ", h: ", round(params[8], 2)
                     )
       )
               
@@ -145,9 +145,9 @@ RunSimulationStudy <-
         
         # Get DGP function values vector and mean
         real_mu <- 
-          RealMu(z, param_list)
+          RealMu(z, params)
         real_sigma <- 
-          RealSigma(z, param_list)
+          RealSigma(z, params)
         
         mean_real_mu <- mean(real_mu)
         mean_real_sigma <- mean(real_sigma)
@@ -166,20 +166,21 @@ RunSimulationStudy <-
           
           # Estimate B-Spline ----
           if(study_B) {
-            B_estimation <- 
+            modelB <- 
               try({EstimateSplines(x = z, y = y, 
                                    knots = m, degree = l,
                                    quantile_based = FALSE,
-                                   spline_type = "B")},
+                                   spline_type = "B", trace = FALSE)},
                   silent = TRUE)
             
             # Rerun current simulation run on numerical computation error 
-            if(inherits(B_estimation, "try-error")) { 
-              message("  Computational error (singularity) in simulation run ", sim_run, ".", " Simulating new data.")
+            if(inherits(modelB, "try-error")) { 
+              message("B")
+              message("  Computational error in simulation run ", sim_run, ".", " Simulating new data.")
               next 
             }
           }
-            
+          browser()
           # Estimate P-Spline ----
           if(study_P) {
               
@@ -187,14 +188,14 @@ RunSimulationStudy <-
             # If already estimated B-Spline these results can be taken to avoid unnecessary recalculations.
             if(study_B) {
               init_method <- "estimation_result" # Such that it will take the same B-Spline data
-              estimation_result <- B_estimation
+              estimation_result <- modelB
               m <- estimation_result$basis_matrix$knots$m
             } else {
               init_metod <- "lmls"
               estimation_result <- NULL
             }
             
-            P_estimation <-
+            modelP <-
               try({
                 EstimateSplines(
                   z, y, 
@@ -209,8 +210,9 @@ RunSimulationStudy <-
               }, silent = TRUE)
             
             # Rerun current simulation run on numerical computation error 
-            if(inherits(P_estimation, "try-error")) { 
-              message("  Computational error (singularity) in simulation run ", sim_run, ".", " Simulating new data.")
+            if(inherits(modelP, "try-error")) { 
+              message("P")
+              message("  Computational error in simulation run ", sim_run, ".", " Simulating new data.")
               next
             }
           }
@@ -219,16 +221,16 @@ RunSimulationStudy <-
           # Save estimates for mu and sigma and append them to matrices
           if(study_B) {
             # Mu
-            matrix_B_mu_hat[, sim_run] <- B_estimation$fitted$location
+            matrix_B_mu_hat[, sim_run] <- modelB$fitted$location
             # Sigma
-            matrix_B_sigma_hat[, sim_run] <- B_estimation$fitted$scale
+            matrix_B_sigma_hat[, sim_run] <- modelB$fitted$scale
           }
             
           if(study_P) {
             # Mu
-            matrix_P_mu_hat[, sim_run] <- P_estimation$fitted$location
+            matrix_P_mu_hat[, sim_run] <- modelP$fitted$location
             # Sigma
-            matrix_P_sigma_hat[, sim_run] <- P_estimation$fitted$scale
+            matrix_P_sigma_hat[, sim_run] <- modelP$fitted$scale
           }  
           
           # Next simulation run (per function and n)
