@@ -336,14 +336,10 @@ test_that("PlotSplines() works", {
   
   #---CI description----
   
-  expect_equal(check_PlotSpline(level = 0.4)$scales$scales[[2]]$labels,
-               c("40% CI", "40% CI", "40% TI"))
-  expect_equal(check_PlotSpline(level = 0.1)$scales$scales[[2]]$labels,
-               c("10% CI", "10% CI", "10% TI"))
-  expect_equal(
-    check_PlotSpline(level = 0.343)$scales$scales[[2]]$labels,
-    c("34.3% CI", "34.3% CI", "34.3% TI")
-  )
-  expect_equal(check_PlotSpline()$scales$scales[[2]]$labels,
-               c("95% CI", "95% CI", "95% TI"))
+  level <- round(runif(1),3)
+  check_labels <- c(paste(level*100,"% CI", sep=""), paste(level*100,"% CI", sep=""), paste(level*100,"% TI", sep=""))
+  
+  expect_equal(check_PlotSpline(level = level)$scales$scales[[2]]$labels, check_labels)
+  
+
 })

@@ -26,8 +26,7 @@ data <-
     n = 500,
     randomness = TRUE,
     min = 0,
-    max = 25,
-    ordered = TRUE
+    max = 25
   )
 z <- data$x 
 y <- data$y
@@ -83,7 +82,8 @@ PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 B_mu_hat <- fitted(modelB)$location
 
 # Visualization of B-splines: ----
-plotB <- PlotSplines(model1 = modelB,
+
+plotB <- PlotSplines(modelB,
                      CI = TRUE, level = 0.95, 
                      legend = TRUE)
 plotB
@@ -102,7 +102,7 @@ modelP <-
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",
-   trace = T,
+   trace = TRUE
    ) 
 summary(modelP)
 
@@ -116,7 +116,7 @@ PlotBasisCurves(P_penweighted_Z_loc)
 # Visualization of P-spline: -----
 plotP <- PlotSplines(model1 = modelP, 
                      CI = TRUE, level = 0.95, 
-                     legend = T)
+                     legend = TRUE)
 plotP
 
 #####################################
@@ -133,6 +133,6 @@ PlotSplines(model1 = modelB,
             model2 = modelP, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = TRUE, show_P = TRUE,
-            show_DGP = TRUE, data = data,
+            show_DGP = TRUE,
             show_data = TRUE) 
 
