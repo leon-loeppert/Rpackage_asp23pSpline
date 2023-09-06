@@ -142,16 +142,14 @@ test_that("PlotSplines() works", {
   #-----------###SPLINE AND DGP PLOTTING----
   
   modelB <-
-    suppressWarnings(
-      EstimateSplines(
-        z,
-        y,
-        knots = m,
-        degree = l,
-        quantile_based = FALSE,
-        spline_type = "B"
-      )
-    )
+    suppressWarnings(EstimateSplines(
+      z,
+      y,
+      knots = m,
+      degree = l,
+      quantile_based = FALSE,
+      spline_type = "B"
+    ))
   
   modelP <-
     suppressWarnings(
@@ -165,9 +163,9 @@ test_that("PlotSplines() works", {
         init_method = "lmls",
         lambda_criterion = "GAIC",
         trace = FALSE
-      ) 
+      )
     )
-    
+  
   
   #----DGP with data----
   
@@ -324,22 +322,30 @@ test_that("PlotSplines() works", {
   
   expect_equal(check_PlotSpline()$labels$x, "z")
   
-  expect_equal(check_PlotSpline(
-    data = data,
-    show_data = TRUE,
-    show_B = FALSE,
-    show_P = FALSE
-  )$labels$x,
-  "x")
+  expect_equal(
+    check_PlotSpline(
+      data = data,
+      show_data = TRUE,
+      show_B = FALSE,
+      show_P = FALSE
+    )$labels$x,
+    "x"
+  )
   
   check_PlotSpline(level = 0.1)
   
   #---CI description----
   
-  level <- round(runif(1),3)
-  check_labels <- c(paste(level*100,"% CI", sep=""), paste(level*100,"% CI", sep=""), paste(level*100,"% TI", sep=""))
+  level <- round(runif(1), 3)
+  check_labels <-
+    c(
+      paste(level * 100, "% CI", sep = ""),
+      paste(level * 100, "% CI", sep = ""),
+      paste(level * 100, "% TI", sep = "")
+    )
   
-  expect_equal(check_PlotSpline(level = level)$scales$scales[[2]]$labels, check_labels)
+  expect_equal(check_PlotSpline(level = level)$scales$scales[[2]]$labels,
+               check_labels)
   
-
+  
 })
