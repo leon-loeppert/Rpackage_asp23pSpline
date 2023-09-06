@@ -92,13 +92,14 @@
 #' library(asp23pSpline)
 #' # Generating data
 #' set.seed(9)
-#' data <- GenerateData(n = 500)
+#' data <- GenerateData(n = 500, min = 0, max = 25)
 #' # Estimation of B-Spline
 #' modelB <- 
 #'  EstimateSplines(
 #'    x = data$x, y = data$y, 
 #'    knots = 30, degree = 3,
-#'    spline_type = "B"
+#'    spline_type = "B",
+#'    trace = FALSE
 #'    )
 #' summary(modelB)
 #' plotB <- 
@@ -143,12 +144,12 @@ EstimateSplines <-
            outer_tol = 1e-5,
            mu_tol = 1e-5,
            sigma_tol = 1e-5,
-           maxit_outer = 30,
-           maxit_inner_mu = 80,
-           maxit_inner_sigma = 80,
+           maxit_outer = 20,
+           maxit_inner_mu = 1000,
+           maxit_inner_sigma = 1000,
            lambda_criterion = "GAIC",
-           init_lambda_mu = 0,
-           init_lambda_sigma = 0,
+           init_lambda_mu = 0.5,
+           init_lambda_sigma = 100,
            trace = TRUE,
            order_penalty_matrix = 2) {
     
@@ -189,8 +190,14 @@ EstimateSplines <-
           "Since initialization method is not \"estimation_result\", the \"estimation_result\" input will be ignored."
         )
       }
+      
       Z <- CreateBasis(z, a, b, m, l,
                        quantile_based = quantile_based)
+    }
+    
+    # If traced, calculate time taken for algorithm
+    if(trace) {
+      start_time <- Sys.time()
     }
     
     # Calculation of B-Spline: ----
@@ -198,7 +205,10 @@ EstimateSplines <-
       estimation <-
         tryCatch(
           EstimateBSpline(Z, y),
-          error = function(e) {
+          error = function(e) { 
+            if (trace) {
+              cat("Numerical problems occured. Automatically reducing number of knots and restarting optimization...\n\n")
+            }
             # When facing error or warning (especially no convergence) => reduce number of knots by 1
             while (m > 1) {
               m <- m - 1
@@ -208,17 +218,17 @@ EstimateSplines <-
                 estimation <- EstimateBSpline(Z, y)
                 break # if no error or warning, loop will break here and return estimation output
               },
-              error = function(e) {
-              }, # also catch error and warning in while loop re-estimation
-              warning = function(w) {
-              })
+              # also catch error and warning in while-loop re-estimation
+              error = function(e) {}, 
+              warning = function(w) {}
+              )
               # end here if no break is reached => next 'while' iteration => m will be further reduced
             }
             return(estimation) # end here is break in the above while loop is reached => estimation will be returned
           },
           # same procedure for warnings:
           warning = function(w) {
-            while (m > 1) {
+            while (m > 2) {
               m <- m - 1
               Z <- CreateBasis(z, a, b, m, l,
                                quantile_based = quantile_based)
@@ -226,13 +236,14 @@ EstimateSplines <-
                 estimation <- EstimateBSpline(Z, y)
                 break # if no error or warning, loop will break here and return estimation output
               },
-              error = function(e) {
-              }, # also catch error and warning in while loop re-estimation
-              warning = function(w) {
-              })
+              # also catch error and warning in while loop re-estimation
+              error = function(e) {}, 
+              warning = function(w) {}
+              )
               # end here if no break is reached => next 'while' iteration => m will be further reduced
+              if(m == 2) {stop("Something went wrong. Automatic knot reduction reduced knots to 1 but there need to be at least 2.")}
             }
-            return(estimation) # end here is break in the above while loop is reached => estimation will be returned
+            return(estimation) # end here if break in the above while loop is reached => estimation will be returned
           }
         )
     
@@ -258,12 +269,12 @@ EstimateSplines <-
             order_penalty_matrix = order_penalty_matrix
           )
         },
-        error = function(e) {
+        error = function(e) { 
           # When facing numerical computation error: reduce number of knots by 1, recalculate Z and re-estimate P-Spline
           # Only catch error, not warnings, since many warnings are implemented our functions (see input validation!)
           
           if (trace) {
-            cat("Numerical problems occured (singularity). Automatically reducing number of knots and restarting computation...\n")
+            cat("Numerical problems occured. Automatically reducing number of knots and restarting optimization...\n\n")
           }
           
           while (m > 2) {
@@ -296,6 +307,7 @@ EstimateSplines <-
             warning = function(w) {}
             )
             # end here if no break is reached => next 'while' iteration => m will be further reduced
+            if(m == 2) {stop("Something went wrong. Automatic knot reduction reduced knots to 1 but there need to be at least 2.")}
           }
           
           return(estimation) # if break is reached, i.e. estimation successful, return estimation result
@@ -324,5 +336,25 @@ EstimateSplines <-
         estimation$algorithm$init_knots <- m_init
       }
     }
+    
+    # If traced, print out time elapsed
+    if (trace) {
+      time_elapsed <- Sys.time() - start_time
+      
+      if (units(time_elapsed) == "secs") {
+        cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", 
+            sep = ""
+        )
+      } else if (units(time_elapsed) == "mins") {
+        time_elapsed_secs <- 
+          sprintf("%.f", (as.numeric((time_elapsed)) %% 1) * 100)
+        cat(
+          "Time elapsed: [", sprintf("%.f", time_elapsed), "m ", 
+          time_elapsed_secs, "s]\n",
+          sep = ""
+        )
+      }
+    }
+    
     return(estimation)
   }

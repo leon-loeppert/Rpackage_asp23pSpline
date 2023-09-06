@@ -19,7 +19,9 @@ FindLambda <-
            parameter,
            init_lambda = 0,
            GAIC_kappa = 2,
-           trace) {
+           trace,
+           ...
+           ) {
     if (trace) {
       cat("\n")
       cat("---------------------------------------------------------------------------\n")
@@ -29,17 +31,9 @@ FindLambda <-
       )
       cat("---------------------------------------------------------------------------\n")
     }
+    # Unpack additional arguments
+    list2env(list(...), envir = environment())
 
-    # Set up variables needed for optimization depending on which parameter the lambda is for
-    if (parameter == "mu") {
-      w <- w_mu
-      W <- W_mu
-      e <- z_mu
-    } else if (parameter == "sigma") {
-      w <- w_sigma
-      W <- W_sigma
-      e <- z_sigma
-    }
     # To speed up optimization calculate fixed terms beforehand
     tZW <- tZ %*% W
     tZWZ <- tZW %*% Z
@@ -63,11 +57,14 @@ FindLambda <-
         optim(init_lambda, target, method = "BFGS")
       
       lambda <- optimization_result$par # Optimal lambda
-      
-      
-      # If optimal lambda gets to large through out error:
+  
+      # If optimal lambda gets too large or small throw out error:
       if(is.infinite(lambda)) {
-        stop("Optimal lambda tends to converge against infinity. Optimal value could not be found.")
+        if(trace) {
+          cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
+          cat("---------------------------------------------------------------------------\n")
+        }
+        stop("Optimal lambda is not finite. Invalid results.")
       }
       
     # Store corresponding "GAIC" or "GCV" value 

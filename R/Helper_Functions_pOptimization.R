@@ -23,7 +23,6 @@ LogLikelihood <- function(y, mu, sigma) {
 #' @noRd
 #' @keywords internal
 MuScore <- function(y, mu, sigma) {
-  
   result <- (y - mu)/(sigma^2)
   return(result)
 }

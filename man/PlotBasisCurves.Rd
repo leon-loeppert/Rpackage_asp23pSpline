@@ -24,7 +24,7 @@ untransformed, weighted, or weighted and penalized basis matrix.
 library(asp23pSpline)
 # Generate Data
 set.seed(9)
-data <- GenerateData(n = 500)
+data <- GenerateData(n = 500, min = 0, max = 25)
 # Calculate basis matrix
 Z <- 
   CreateBasis(

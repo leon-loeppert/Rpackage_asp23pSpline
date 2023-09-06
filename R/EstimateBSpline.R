@@ -21,10 +21,8 @@ EstimateBSpline <- function(Z, y) {
     lmls(location = y ~ . - 1,
          scale = scale_formula,
          data = regdata)
-  
   # Calculate weighted basis matrices for location and scale
   weights <- modelB$coefficients
-  
   weighted_Z_loc <-
     CreateWeightedBasis(Z, weights$location, parameter = "location")
   weighted_Z_scale <-
@@ -32,8 +30,11 @@ EstimateBSpline <- function(Z, y) {
   
   # Calculate mu and sigma
   fit <- modelB$fitted.values
+  attributes(fit$location)$DGP_parameters <- NULL
+  attributes(fit$scale)$DGP_parameters <- NULL
   mu <- fit$location
   sigma <- fit$scale # equals exp(Z %*% gamma) - Log Link
+  
   
   # Degrees of freedom
   df <- modelB$df
@@ -49,13 +50,19 @@ EstimateBSpline <- function(Z, y) {
   # Calculate residuals
   residuals <- y - mu
   
+  # Save data
+  data_output <- 
+    list(
+      x = attributes(Z)$z,
+      y = y
+    )
+  attr(data_output, "DGP_parameters") <- attributes(y)$DGP_parameters
+
   # Compose estimation output ----
   attrZ <- attributes(Z)
   output <-
     list(
-      data =
-        list(z = attrZ$z,
-             y = y),
+      data = data_output,
       N = n,
       basis_matrix =
         list(

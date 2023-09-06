@@ -198,7 +198,8 @@ modelB <-
     knots = m, 
     degree = l,
     quantile_based = FALSE,
-    spline_type = "B"
+    spline_type = "B",
+    trace = FALSE
     )
 
 summary(modelB)
@@ -365,7 +366,7 @@ Just in case the initial number of knots `m` was set to high and a
 warning due to a numerical computation error gets printed to the
 console, our algorithm automatically reduces the number of knots `m`
 used for the creation of basis functions and re-runs the optimization
-procedure until there it is mathematically solveable. You can get the
+procedure until there it is mathematically solvable. You can get the
 adjusted `Z` matrix and its number of knots `m` in the output list of
 your `SplineEstimation` object.
 
@@ -423,47 +424,50 @@ modelP <-
     lambda_criterion = "GAIC",       
     trace = TRUE)
 #> 
+#> Optimization algorithm initialized with lmls results using 32 basis functions of degree 3 based on 30 knots.
+#> 
 #> ==============================================================
 #>           Starting outer optimization - Iteration 1 
 #> ==============================================================
-#> 
-#>  Optimization algorithm initialized with lmls results using 32 basis functions of degree 3 based on 30 knots.
 #>  Starting global deviance = 4481.82 
 #> 
 #> ---------------------------------------------------------------------------
 #> Starting inner optimization of mu while keeping sigma constant
 #> ---------------------------------------------------------------------------
-#>  It. 1: Global deviance: 4481.82 | Deviance change: 0.00
+#>  It. 1: Global deviance: 4501.40 | Deviance change: 19.58
+#>  It. 2: Global deviance: 4501.25 | Deviance change: -0.15
+#>  It. 3: Global deviance: 4501.22 | Deviance change: -0.03
 #>  Mu converged!
 #> 
 #> ---------------------------------------------------------------------------
 #> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
 #> ---------------------------------------------------------------------------
-#>  Initializing optimizer with lambda = 0.00...
-#>  => Optimal lambda: 0.26 | GAIC = 532.72 
+#>  Initializing optimizer with lambda = 0.50...
+#>  => Optimal lambda: 0.28 | GAIC = 512.22 
 #>  Updating beta and mu...
-#>  Global deviance: 4498.79 
+#>  Global deviance: 4499.03 
 #> 
 #> ---------------------------------------------------------------------------
 #> Starting inner optimization of sigma while keeping mu constant
 #> ---------------------------------------------------------------------------
-#>  It. 1: Global deviance: 4497.85 | Deviance change: -0.95
-#>  It. 2: Global deviance: 4497.55 | Deviance change: -0.30
-#>  It. 3: Global deviance: 4497.27 | Deviance change: -0.28
-#>  It. 4: Global deviance: 4497.25 | Deviance change: -0.02
+#>  It. 1: Global deviance: 4526.11 | Deviance change: 27.08
+#>  It. 2: Global deviance: 4524.54 | Deviance change: -1.56
+#>  It. 3: Global deviance: 4524.31 | Deviance change: -0.23
+#>  It. 4: Global deviance: 4524.23 | Deviance change: -0.08
+#>  It. 5: Global deviance: 4524.20 | Deviance change: -0.03
 #>  Sigma converged!
 #> 
 #> ---------------------------------------------------------------------------
 #> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
 #> ---------------------------------------------------------------------------
-#>  Initializing optimizer with lambda = 0.00...
-#>  => Optimal lambda: 940.27 | GAIC = 534.99 
+#>  Initializing optimizer with lambda = 100.00...
+#>  => Optimal lambda: 444.55 | GAIC = 515.39 
 #>  Updating gamma and sigma...
-#>  Global deviance: 4529.82 
+#>  Global deviance: 4527.33 
 #> 
 #> ---------------------------------------------------------------------------
 #> Finished outer it. 1 
-#> Global deviance = 4529.82 | Deviance change: 48.00 | Model not converged!
+#> Global deviance = 4527.33 | Deviance change: 45.51 | Model not converged!
 #> ---------------------------------------------------------------------------
 #> 
 #> 
@@ -471,42 +475,39 @@ modelP <-
 #>           Starting outer optimization - Iteration 2 
 #> ==============================================================
 #> 
-#>  Starting global deviance = 4529.82 
-#> 
 #> ---------------------------------------------------------------------------
 #> Starting inner optimization of mu while keeping sigma constant
 #> ---------------------------------------------------------------------------
-#>  It. 1: Global deviance: 4529.26 | Deviance change: -0.56
-#>  It. 2: Global deviance: 4529.23 | Deviance change: -0.02
+#>  It. 1: Global deviance: 4526.94 | Deviance change: -0.39
+#>  It. 2: Global deviance: 4526.94 | Deviance change: -0.00
 #>  Mu converged!
 #> 
 #> ---------------------------------------------------------------------------
 #> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
 #> ---------------------------------------------------------------------------
-#>  Initializing optimizer with lambda = 0.26...
-#>  => Optimal lambda: 0.26 | GAIC = 514.50 
+#>  Initializing optimizer with lambda = 0.28...
+#>  => Optimal lambda: 0.26 | GAIC = 513.86 
 #>  Updating beta and mu...
-#>  Global deviance: 4529.30 
+#>  Global deviance: 4526.61 
 #> 
 #> ---------------------------------------------------------------------------
 #> Starting inner optimization of sigma while keeping mu constant
 #> ---------------------------------------------------------------------------
-#>  It. 1: Global deviance: 4527.59 | Deviance change: -1.71
-#>  It. 2: Global deviance: 4527.54 | Deviance change: -0.05
-#>  It. 3: Global deviance: 4527.54 | Deviance change: -0.00
+#>  It. 1: Global deviance: 4526.50 | Deviance change: -0.11
+#>  It. 2: Global deviance: 4526.50 | Deviance change: 0.01
 #>  Sigma converged!
 #> 
 #> ---------------------------------------------------------------------------
 #> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
 #> ---------------------------------------------------------------------------
-#>  Initializing optimizer with lambda = 940.27...
-#>  => Optimal lambda: 940.27 | GAIC = 510.56 
+#>  Initializing optimizer with lambda = 444.55...
+#>  => Optimal lambda: 444.55 | GAIC = 512.26 
 #>  Updating gamma and sigma...
-#>  Global deviance: 4527.55 
+#>  Global deviance: 4526.52 
 #> 
 #> ---------------------------------------------------------------------------
 #> Finished outer it. 2 
-#> Global deviance = 4527.55 | Deviance change: -2.27 | Model not converged!
+#> Global deviance = 4526.52 | Deviance change: -0.80 | Model not converged!
 #> ---------------------------------------------------------------------------
 #> 
 #> 
@@ -514,44 +515,79 @@ modelP <-
 #>           Starting outer optimization - Iteration 3 
 #> ==============================================================
 #> 
-#>  Starting global deviance = 4527.55 
-#> 
 #> ---------------------------------------------------------------------------
 #> Starting inner optimization of mu while keeping sigma constant
 #> ---------------------------------------------------------------------------
-#>  It. 1: Global deviance: 4527.66 | Deviance change: 0.12
-#>  It. 2: Global deviance: 4527.66 | Deviance change: -0.00
+#>  It. 1: Global deviance: 4526.51 | Deviance change: -0.01
 #>  Mu converged!
 #> 
 #> ---------------------------------------------------------------------------
 #> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
 #> ---------------------------------------------------------------------------
 #>  Initializing optimizer with lambda = 0.26...
-#>  => Optimal lambda: 0.25 | GAIC = 514.09 
+#>  => Optimal lambda: 0.25 | GAIC = 514.20 
 #>  Updating beta and mu...
-#>  Global deviance: 4527.54 
+#>  Global deviance: 4526.50 
 #> 
 #> ---------------------------------------------------------------------------
 #> Starting inner optimization of sigma while keeping mu constant
 #> ---------------------------------------------------------------------------
-#>  It. 1: Global deviance: 4527.54 | Deviance change: -0.00
+#>  It. 1: Global deviance: 4526.48 | Deviance change: -0.02
 #>  Sigma converged!
 #> 
 #> ---------------------------------------------------------------------------
 #> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
 #> ---------------------------------------------------------------------------
-#>  Initializing optimizer with lambda = 940.27...
-#>  => Optimal lambda: 940.28 | GAIC = 510.54 
+#>  Initializing optimizer with lambda = 444.55...
+#>  => Optimal lambda: 444.56 | GAIC = 512.20 
 #>  Updating gamma and sigma...
-#>  Global deviance: 4527.54 
+#>  Global deviance: 4526.48 
 #> 
 #> ---------------------------------------------------------------------------
 #> Finished outer it. 3 
-#> Global deviance = 4527.54 | Deviance change: -0.01
+#> Global deviance = 4526.48 | Deviance change: -0.05 | Model not converged!
+#> ---------------------------------------------------------------------------
+#> 
+#> 
+#> ==============================================================
+#>           Starting outer optimization - Iteration 4 
+#> ==============================================================
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of mu while keeping sigma constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4526.45 | Deviance change: -0.02
+#>  Mu converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for mu by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Initializing optimizer with lambda = 0.25...
+#>  => Optimal lambda: 0.26 | GAIC = 514.22 
+#>  Updating beta and mu...
+#>  Global deviance: 4526.47 
+#> 
+#> ---------------------------------------------------------------------------
+#> Starting inner optimization of sigma while keeping mu constant
+#> ---------------------------------------------------------------------------
+#>  It. 1: Global deviance: 4526.48 | Deviance change: 0.01
+#>  Sigma converged!
+#> 
+#> ---------------------------------------------------------------------------
+#> Finding optimal penalization parameter lambda for sigma by minimizing GAIC 
+#> ---------------------------------------------------------------------------
+#>  Initializing optimizer with lambda = 444.56...
+#>  => Optimal lambda: 444.56 | GAIC = 512.25 
+#>  Updating gamma and sigma...
+#>  Global deviance: 4526.48 
+#> 
+#> ---------------------------------------------------------------------------
+#> Finished outer it. 4 
+#> Global deviance = 4526.48 | Deviance change: 0.00
 #> Model converged!
-#> Optimization algorithm finished after 3 outer iterations.
+#> Optimization algorithm finished after 4 outer iterations.
 #> ------------------------------------------------------------------------
-#> Time elapsed: [1.18s]
+#> Time elapsed: [0.93s]
 
 summary(modelP)
 #> ==================================================================
@@ -566,90 +602,90 @@ summary(modelP)
 #> == Algorithm:
 #> Type: 'Adjusted RS-Algorithm' | Initialization: 'lmls'
 #> Lambda optimization criterion: 'GAIC'
-#> Algorithm converged after 3 outer iterations.
+#> Algorithm converged after 4 outer iterations.
 #> 
 #> == Deviance residuals:
 #>       Min.    1st Qu.     Median    3rd Qu.        Max 
-#> -87.712384 -13.645824   0.521991  14.125245  74.368154 
+#> -87.717704 -13.645489   0.535549  14.074655  74.379206 
 #> 
 #> == Location coefficients for basis (identity link):
 #>      Estimate Std. Error t-value Pr(>|t|)  
-#> B1     -3.949    239.347  -0.016   0.9868     
-#> B2      0.373     47.710   0.008   0.9938     
-#> B3      4.739     27.567   0.172   0.8636     
-#> B4      9.386     20.877   0.450   0.6532     
-#> B5     14.340     23.300   0.615   0.5385     
-#> B6     19.307     19.342   0.998   0.3187     
-#> B7     23.934     18.427   1.299   0.1946     
-#> B8     27.920     16.836   1.658   0.0979 . 
-#> B9     31.210     16.980   1.838   0.0667 . 
-#> B10    33.834     17.811   1.900   0.0581 . 
-#> B11    35.830     19.495   1.838   0.0667 . 
-#> B12    36.805     18.682   1.970   0.0494 * 
-#> B13    36.067     14.264   2.529   0.0118 * 
-#> B14    33.195     15.042   2.207   0.0278 * 
-#> B15    28.209     15.988   1.764   0.0783 . 
-#> B16    21.609     14.050   1.538   0.1247     
-#> B17    13.887     12.574   1.104   0.2700     
-#> B18     5.561     11.504   0.483   0.6290     
-#> B19    -2.450     10.977  -0.223   0.8235     
-#> B20    -9.178     10.552  -0.870   0.3848     
-#> B21   -13.700     10.453  -1.311   0.1906     
-#> B22   -15.544      9.033  -1.721   0.0859 . 
-#> B23   -14.603      8.616  -1.695   0.0907 . 
-#> B24   -10.843      8.344  -1.299   0.1944     
-#> B25    -4.221      7.786  -0.542   0.5879     
-#> B26     5.202      8.736   0.596   0.5518     
-#> B27    16.857      7.311   2.306   0.0215 * 
-#> B28    29.991      6.618   4.532   0.0000 *** 
-#> B29    44.711      6.933   6.449   0.0000 *** 
-#> B30    60.925      8.675   7.023   0.0000 *** 
-#> B31    77.810     16.402   4.744   0.0000 *** 
-#> B32    94.752     91.162   1.039   0.2991     
+#> B1     -3.688    232.364  -0.016   0.9873     
+#> B2      0.558     46.609   0.012   0.9905     
+#> B3      4.850     27.138   0.179   0.8582     
+#> B4      9.439     20.791   0.454   0.6500     
+#> B5     14.353     23.427   0.613   0.5404     
+#> B6     19.296     19.482   0.990   0.3224     
+#> B7     23.916     18.542   1.290   0.1977     
+#> B8     27.908     16.922   1.649   0.0997 . 
+#> B9     31.209     17.069   1.828   0.0681 . 
+#> B10    33.842     17.924   1.888   0.0596 . 
+#> B11    35.838     19.613   1.827   0.0683 . 
+#> B12    36.804     18.769   1.961   0.0505 . 
+#> B13    36.057     14.291   2.523   0.0119 * 
+#> B14    33.180     15.044   2.206   0.0279 * 
+#> B15    28.193     15.978   1.765   0.0783 . 
+#> B16    21.595     14.043   1.538   0.1247     
+#> B17    13.877     12.574   1.104   0.2703     
+#> B18     5.556     11.508   0.483   0.6294     
+#> B19    -2.449     10.983  -0.223   0.8236     
+#> B20    -9.173     10.543  -0.870   0.3847     
+#> B21   -13.691     10.397  -1.317   0.1885     
+#> B22   -15.534      8.935  -1.739   0.0827 . 
+#> B23   -14.595      8.477  -1.722   0.0857 . 
+#> B24   -10.841      8.221  -1.319   0.1879     
+#> B25    -4.230      7.725  -0.547   0.5843     
+#> B26     5.184      8.740   0.593   0.5533     
+#> B27    16.835      7.360   2.287   0.0226 * 
+#> B28    29.981      6.683   4.486   0.0000 *** 
+#> B29    44.718      7.000   6.389   0.0000 *** 
+#> B30    60.955      8.744   6.971   0.0000 *** 
+#> B31    77.867     16.505   4.718   0.0000 *** 
+#> B32    94.836     91.641   1.035   0.3012     
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 #> 
 #> == Scale coefficients for basis (log link):
 #>      Estimate Std. Error t-value Pr(>|t|)  
-#> B1      3.387      5.344   0.634   0.5265     
-#> B2      3.430      1.052   3.261   0.0012 ** 
-#> B3      3.473      0.598   5.803   0.0000 *** 
-#> B4      3.511      0.442   7.943   0.0000 *** 
-#> B5      3.538      0.481   7.361   0.0000 *** 
-#> B6      3.552      0.395   8.997   0.0000 *** 
-#> B7      3.554      0.375   9.486   0.0000 *** 
-#> B8      3.549      0.344  10.324   0.0000 *** 
-#> B9      3.538      0.351  10.087   0.0000 *** 
-#> B10     3.518      0.378   9.306   0.0000 *** 
-#> B11     3.487      0.428   8.157   0.0000 *** 
-#> B12     3.444      0.422   8.168   0.0000 *** 
-#> B13     3.392      0.340   9.977   0.0000 *** 
-#> B14     3.335      0.377   8.836   0.0000 *** 
-#> B15     3.274      0.425   7.705   0.0000 *** 
-#> B16     3.210      0.398   8.074   0.0000 *** 
+#> B1      3.321      5.344   0.621   0.5346     
+#> B2      3.387      1.052   3.220   0.0014 ** 
+#> B3      3.453      0.598   5.770   0.0000 *** 
+#> B4      3.510      0.442   7.942   0.0000 *** 
+#> B5      3.546      0.481   7.379   0.0000 *** 
+#> B6      3.562      0.395   9.023   0.0000 *** 
+#> B7      3.561      0.375   9.503   0.0000 *** 
+#> B8      3.552      0.344  10.335   0.0000 *** 
+#> B9      3.543      0.351  10.101   0.0000 *** 
+#> B10     3.525      0.378   9.325   0.0000 *** 
+#> B11     3.495      0.428   8.175   0.0000 *** 
+#> B12     3.449      0.422   8.179   0.0000 *** 
+#> B13     3.393      0.340   9.980   0.0000 *** 
+#> B14     3.334      0.377   8.834   0.0000 *** 
+#> B15     3.272      0.425   7.702   0.0000 *** 
+#> B16     3.209      0.398   8.072   0.0000 *** 
 #> B17     3.144      0.384   8.186   0.0000 *** 
-#> B18     3.076      0.380   8.104   0.0000 *** 
-#> B19     3.009      0.382   7.877   0.0000 *** 
-#> B20     2.944      0.395   7.445   0.0000 *** 
-#> B21     2.876      0.417   6.897   0.0000 *** 
-#> B22     2.808      0.380   7.387   0.0000 *** 
-#> B23     2.749      0.390   7.043   0.0000 *** 
-#> B24     2.703      0.392   6.891   0.0000 *** 
-#> B25     2.669      0.380   7.019   0.0000 *** 
-#> B26     2.641      0.440   6.003   0.0000 *** 
-#> B27     2.612      0.379   6.884   0.0000 *** 
-#> B28     2.580      0.354   7.280   0.0000 *** 
-#> B29     2.544      0.384   6.616   0.0000 *** 
-#> B30     2.504      0.494   5.067   0.0000 *** 
-#> B31     2.465      0.956   2.579   0.0102 * 
-#> B32     2.426      5.385   0.450   0.6526     
+#> B18     3.076      0.380   8.105   0.0000 *** 
+#> B19     3.010      0.382   7.880   0.0000 *** 
+#> B20     2.946      0.395   7.451   0.0000 *** 
+#> B21     2.873      0.417   6.890   0.0000 *** 
+#> B22     2.795      0.380   7.352   0.0000 *** 
+#> B23     2.729      0.390   6.992   0.0000 *** 
+#> B24     2.685      0.392   6.845   0.0000 *** 
+#> B25     2.660      0.380   6.995   0.0000 *** 
+#> B26     2.643      0.440   6.008   0.0000 *** 
+#> B27     2.622      0.379   6.908   0.0000 *** 
+#> B28     2.592      0.354   7.314   0.0000 *** 
+#> B29     2.554      0.384   6.644   0.0000 *** 
+#> B30     2.511      0.494   5.081   0.0000 *** 
+#> B31     2.469      0.956   2.583   0.0101 * 
+#> B32     2.427      5.385   0.451   0.6525     
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 #> 
 #> ------------------------------------------------------------------
 #> == Penalization parameters:
-#> Location:      0.25 
-#> Scale   :    940.28 
+#> Location:      0.26 
+#> Scale   :    444.56 
 #> Order of penalty matrix: 2 
 #> 
 #> NOTE: With P-Splines additive smoothing terms are added.
@@ -661,10 +697,10 @@ summary(modelP)
 #> Effective degrees of freedom for fit :    7.14 
 #> Effective residual degrees of freedom:  492.86 
 #> 
-#> Log-likelihood :  -2263.77 
-#> Global deviance:   4527.54 
-#> AIC            :   4541.82 
-#> SBC            :   4571.92 
+#> Log-likelihood :  -2263.24 
+#> Global deviance:   4526.48 
+#> AIC            :   4540.75 
+#> SBC            :   4570.83 
 #> ==================================================================
 ```
 
@@ -686,23 +722,23 @@ P_mu_hat <- fitted(modelP)$location
 P_sigma_hat <- fitted(modelP)$scale
 
 print(betas[1: 10])
-#>  [1] -3.9489457  0.3726682  4.7385393  9.3861555 14.3401382 19.3066067
-#>  [7] 23.9344448 27.9204018 31.2095922 33.8337441
+#>  [1] -3.6879315  0.5576259  4.8501282  9.4390096 14.3526339 19.2960629
+#>  [7] 23.9163521 27.9078871 31.2085170 33.8419279
 print(P_penweighted_Z_loc[1:10, 1:10])
 #>                B1        B2        B3           B4 B5 B6 B7 B8 B9 B10
-#>  [1,] -0.65815761 0.2484454 0.7897565 0.0000000000  0  0  0  0  0   0
-#>  [2,] -0.58431640 0.2478928 0.8853435 0.0000920191  0  0  0  0  0   0
-#>  [3,] -0.52346265 0.2465069 0.9757193 0.0006208010  0  0  0  0  0   0
-#>  [4,] -0.46920094 0.2444309 1.0665826 0.0018989793  0  0  0  0  0   0
-#>  [5,] -0.39467192 0.2400089 1.2101579 0.0060222479  0  0  0  0  0   0
-#>  [6,] -0.28090524 0.2285038 1.4840881 0.0235993352  0  0  0  0  0   0
-#>  [7,] -0.23287356 0.2211884 1.6268471 0.0392332877  0  0  0  0  0   0
-#>  [8,] -0.22109161 0.2190917 1.6650783 0.0443179510  0  0  0  0  0   0
-#>  [9,] -0.10682669 0.1889543 2.1336126 0.1468856795  0  0  0  0  0   0
-#> [10,] -0.07536221 0.1751963 2.3129576 0.2129369272  0  0  0  0  0   0
+#>  [1,] -0.61465525 0.3717506 0.8083547 0.000000e+00  0  0  0  0  0   0
+#>  [2,] -0.54569473 0.3709236 0.9061927 9.253727e-05  0  0  0  0  0   0
+#>  [3,] -0.48886324 0.3688500 0.9986967 6.242968e-04  0  0  0  0  0   0
+#>  [4,] -0.43818808 0.3657436 1.0916998 1.909673e-03  0  0  0  0  0   0
+#>  [5,] -0.36858522 0.3591270 1.2386562 6.056160e-03  0  0  0  0  0   0
+#>  [6,] -0.26233819 0.3419118 1.5190372 2.373222e-02  0  0  0  0  0   0
+#>  [7,] -0.21748127 0.3309658 1.6651581 3.945421e-02  0  0  0  0  0   0
+#>  [8,] -0.20647807 0.3278284 1.7042896 4.456751e-02  0  0  0  0  0   0
+#>  [9,] -0.09976574 0.2827336 2.1838575 1.477128e-01  0  0  0  0  0   0
+#> [10,] -0.07038098 0.2621474 2.3674260 2.141360e-01  0  0  0  0  0   0
 print(P_mu_hat[1:10])
-#>  [1] 0.3800444 0.5490119 0.6993844 0.8437115 1.0615172 1.4552860 1.6543953
-#>  [8] 1.7073964 2.3626258 2.6257286
+#>  [1] 0.5654501 0.7315141 0.8793078 1.0211649 1.2352541 1.6223431 1.8180968
+#>  [8] 1.8702075 2.5145381 2.7733284
 ```
 
 #### 4.3. Visualizing Penalized Basis Functions
@@ -743,15 +779,15 @@ like `AIC`, `logLik`, `coef`, `deviance`, `residuals`, `predict`, and
 print(AIC(modelB))
 #> [1] 4609.818
 print(AIC(modelP))
-#> [1] 4541.821
+#> [1] 4540.752
 print(residuals(modelP)[1:10])
 #>          1          2          3          4          5          6          7 
-#>  21.655431  43.419812  14.027295  -3.624080  -9.385080 -51.660246  22.763879 
+#>  21.470026  43.237310  13.847372  -3.801533  -9.558816 -51.827303  22.600178 
 #>          8          9         10 
-#>  37.500044  -7.596047   1.820243
+#>  37.337233  -7.747959   1.672643
 print(predict(modelP)$scale[1:10])
-#>  [1] 30.87384 30.92565 30.97179 31.01611 31.08300 31.20394 31.26505 31.28131
-#>  [9] 31.48182 31.56197
+#>  [1] 29.57888 29.65525 29.72333 29.78875 29.88759 30.06653 30.15705 30.18114
+#>  [9] 30.47863 30.59770
 ```
 
 Due to overfitting, the AIC of the B-Spline estimation is slightly
@@ -784,7 +820,7 @@ PlotSplines(model1 = modelB,
             model2 = modelP, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = FALSE, show_P = TRUE,
-            show_DGP = TRUE, data = data,
+            show_DGP = TRUE,
             show_data = TRUE) 
 ```
 

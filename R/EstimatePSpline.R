@@ -29,7 +29,9 @@ EstimatePSpline <-
            trace = TRUE,
            order_penalty_matrix = 2) {
     
-    start_time <- Sys.time()
+    # Save copy of y and remove attributes from y
+    y_copy <- y
+    attributes(y) <- NULL
 
     # Initialize parameters and objects needed in optimization algorithm ( i.e., mu, sigma, K, ...) ----
     # based on different methods
@@ -59,27 +61,6 @@ EstimatePSpline <-
       )
     
     list2env(outer_results, envir = environment())
-    
-    # If desired, inform the user about finishing optimization
-    if (trace) {
-      time_elapsed <- Sys.time() - start_time
-      cat("Optimization algorithm finished after", outer_i, "outer iterations.\n")
-      cat("------------------------------------------------------------------------\n")
-      
-      if (units(time_elapsed) == "secs") {
-        cat("Time elapsed: [", sprintf("%.2f", time_elapsed), "s]\n", 
-            sep = ""
-            )
-      } else if (units(time_elapsed) == "mins") {
-        time_elapsed_secs <- 
-          sprintf("%.f", (as.numeric((time_elapsed)) %% 1) * 100)
-        cat(
-          "Time elapsed: [", sprintf("%.f", time_elapsed), "m ", 
-          time_elapsed_secs, "s]\n",
-          sep = ""
-        )
-      }
-    }
     
     # Creating objects for output list (estimation output) ----
     
@@ -115,13 +96,19 @@ EstimatePSpline <-
     vcov_scale <-
       solve(2 * crossprod(Z))
     
-    # Composing output object ----
+    # Save output data
     attrZ <- attributes(Z)
+    data_output <- 
+      list(
+        x = attrZ$z,
+        y = y_copy
+      )
+    attr(data_output, "DGP_parameters") <- attributes(y_copy)$DGP_parameters
+    
+    # Composing output object ----
     output <-
       list(
-        data =
-          list(z = attrZ$z,
-               y = y),
+        data = data_output,
         N = n,
         basis_matrix = list(
           Z = Z,

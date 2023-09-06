@@ -34,7 +34,7 @@
 #' library(asp23pSpline)
 #' # Generate Data
 #' set.seed(9)
-#' data <- GenerateData(n = 1000)
+#' data <- GenerateData(n = 1000, min = 0, max = 25)
 #' # Calculate and print basis matrix Z
 #' z <- data$x
 #' Z <- CreateBasis(z, m = 30, l = 3)
@@ -57,7 +57,6 @@ CreateBasis <-
     # Knots are by default equidistant;
     if (original_run) {
       knots_vec <- CreateKnots(a, b, m, quantile_based = quantile_based, z = z)
-      
       # Input validation:
       if (l < 0) {
         stop("Degree of the basis function needs to be positve.")
@@ -79,7 +78,6 @@ CreateBasis <-
         warning("The right border b is set to max(z).")
         b <- max(z)
       }
-      
     }
     
     # Calculate number of basis functions (d)
@@ -92,7 +90,7 @@ CreateBasis <-
     if (l > 0) {
       h <- (b - a) / (m - 1)
       ext_left <- knots_vec[1] - seq(1, l) * h
-      ext_left <- ext_left[order(ext_left)]
+      ext_left <- sort(ext_left)
       ext_right <- knots_vec[length(knots_vec)] + seq(1, l) * h
       knots_vec_ext <- c(ext_left, knots_vec, ext_right)
       
@@ -137,10 +135,12 @@ CreateBasis <-
         }
         return(bmatrix)
       }
-      bmatrix0 <- b0(d, z, knots_vec)
-      return(bmatrix0)
+      bmatrix <- b0(d, z, knots_vec)
+      if(!original_run) {
+        return(bmatrix)
+      }
     }
-    
+
     # Return final basis matrix ----
     # This point is only reached in the original run
     if (original_run) {
@@ -178,6 +178,7 @@ CreateBasis <-
 #' @keywords internal
 CreateWeightedBasis <-
   function(Z, weights, parameter, penalized = FALSE) {
+    
     # Calculate weighted basis matrix
     weighted_Z <- Z %*% diag(c(weights))
     # Rename columns and assign attributes from original basis matrix

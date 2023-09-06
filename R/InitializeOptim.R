@@ -16,7 +16,7 @@ InitializeOptim <-
            trace = trace,
            estimation_result = NULL,
            order_penalty_matrix = 2) {
-    
+
     # Calculating penalty matrix and other constant input values
     # For avoiding unnecessary double calculations
     attrZ <- attributes(Z)

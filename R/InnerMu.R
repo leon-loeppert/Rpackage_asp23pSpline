@@ -10,20 +10,22 @@
 #' Inner mu optimization (keeping sigma constant). Input for outer iteration.
 #' @noRd
 #' @keywords internal
-
 InnerMu <-
-  function(mu, sigma, lambda_mu, maxit_inner_mu) {
+  function(mu, sigma, lambda_mu, maxit_inner_mu, mu_tol, trace, ...) {
     if (trace) {
       cat("\n")
       cat("---------------------------------------------------------------------------\n")
       cat("Starting inner optimization of mu while keeping sigma constant\n")
       cat("---------------------------------------------------------------------------\n")
     }
+
+    # Unpack additional arguments
+    list2env(list(...), envir = environment())
     
     # Initialize iterator value i and step size phi
     i <- 1
     phi <- 1
-    
+
     # Calculate LLH and global deviance before updating mu
     global_deviance_old <- -2 * LogLikelihood(y, mu, sigma)
     
@@ -34,7 +36,7 @@ InnerMu <-
     while (TRUE) {
       # Calculating score for mu
       u_mu <- MuScore(y, mu, sigma)
-      
+
       # Calculate iterative weights and weight matrix for mu
       w_mu <- u_mu ^ 2
       W_mu <- diag(c(w_mu))
@@ -51,13 +53,22 @@ InnerMu <-
         # To avoid overshooting of max. LLH, the new mu is a weighted average of old and new
       mu <- phi * (Z %*% beta) + (1 - phi) * mu
       
-      # Check for convergence ----
+      # Check for plausibility of global deviance ----
+        # When global deviance shoots up, there might be a numerical error.
+        # Although, the algorithm might converge back to normal values of global deviance,
+        # this would take many outer iterations. Due to 'maxit_outer' the estimation would be erroneous.
+        # Algorithm stops such that EstimateSplines() reduces number of knots automatically.
       global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
-      if(is.nan(global_deviance_new)) {
-        stop("Mu had problems to converge.")
-      }
+      if(is.nan(global_deviance_new) | abs(global_deviance_new) > abs(global_deviance_old * 2)) {
+        if(trace) {
+          cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
+          cat("---------------------------------------------------------------------------\n")
+        }
+        stop("Having problems to converge. Please reduce number of knots.") 
+      }  
       
-      if (trace) {
+      # Check for convergence ----
+      if (trace & (i < 6 | i %% 10 == 0)) {
         global_deviance_chg <- global_deviance_new - global_deviance_old
         formatted_gd <- sprintf("%.2f", global_deviance_new)
         formatted_chg <- sprintf("%.2f", global_deviance_chg)
@@ -70,8 +81,21 @@ InnerMu <-
         )
       }
       
+      
       if (all.equal(global_deviance_new, global_deviance_old, tol = mu_tol) == TRUE) {
         if (trace) {
+          if(i %% 10 != 0 & (i > 5)) {
+            global_deviance_chg <- global_deviance_new - global_deviance_old
+            formatted_gd <- sprintf("%.2f", global_deviance_new)
+            formatted_chg <- sprintf("%.2f", global_deviance_chg)
+            
+            cat(
+              " It. ", i,
+              ": Global deviance: ", formatted_gd,
+              " | Deviance change: ", formatted_chg, "\n", 
+              sep = ""
+            )
+          }
           cat(" Mu converged!\n", sep = "")
         }
         # Break loop when global deviance converges
@@ -80,7 +104,7 @@ InnerMu <-
       
       if (i == maxit_inner_mu) {
         if (trace) {
-          cat(" Maximum number of inner iterations reached for mu.")
+          cat(" Maximum number of inner iterations reached for mu.\n")
         }
         # Break loop when maximum number of inner mu iterations was reached
         break

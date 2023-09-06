@@ -32,7 +32,7 @@ PlotSplines(
 
 \item{show_P}{logical. Should the P-Spline be shown?}
 
-\item{show_DGP}{logical. Should the underlying DGP be shown? Only works with data from the \code{GenerateData()} function since the DGP is known here.}
+\item{show_DGP}{logical. Should the underlying DGP be shown? Only works when object of class \code{SplineEstimation} or data from the \code{GenerateData()} function is provided since the DGP is known here.}
 
 \item{show_data}{logical. Should the data points be visualized?}
 
@@ -51,7 +51,7 @@ Can also be used for a graphical assessment of the P-Spline optimization algorit
 library(asp23pSpline)
 # Generate Data
 set.seed(9)
-data <- GenerateData(n = 500)
+data <- GenerateData(n = 500, min = 0, max = 25)
 # Plot data only
 PlotSplines(data = data)
 # Estimate B-Spline
@@ -59,7 +59,8 @@ modelB <-
  EstimateSplines(
   x = data$x,
   y = data$y,
-  spline_type = "B"
+  spline_type = "B",
+  trace = F
   )
 # Plot location and scale from B-Spline estimation
 PlotSplines(
@@ -98,15 +99,13 @@ PlotSplines(
 PlotSplines(
   model1 = modelB,
   CI = TRUE,
-  show_DGP = TRUE,
-  data = data
+  show_DGP = TRUE
 )
 # Compare location and scale of estimated P-Spline with DGP + TI
 PlotSplines(
   model1 = modelP,
   CI = TRUE,
-  show_DGP = TRUE,
-  data = data
+  show_DGP = TRUE
 )
 
 }

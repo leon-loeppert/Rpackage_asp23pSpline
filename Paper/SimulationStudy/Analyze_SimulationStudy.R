@@ -8,6 +8,12 @@ metrics_func2 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func2.rds"
 metrics_func3 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func3.rds")
 metrics_func4 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func4.rds")
 metrics_func5 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func5.rds")
+metrics_func6 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func6.rds")
+metrics_func7 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func7.rds")
+metrics_func8 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func8.rds")
+metrics_func9 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func9.rds")
+metrics_func10 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func10.rds")
+
 
 # Combine data for plotting
 metrics_names <- ls(pattern = "^metrics_f")
@@ -15,18 +21,23 @@ combined_data <- do.call(rbind, lapply(metrics_names, get))
 source_names <- rep(paste0("Func", 1:length(metrics_names)), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
 
+# nur bis n  = 500:
+combined_data <-
+  combined_data %>% 
+  filter(n != 800)
+
 #----------------------
 # Bias for mu
 
 
 # Create a ggplot
-ggplot(combined_data, aes(x = n, y = bias_B, color = factor(Source))) +
+what <- "avg_mse_P_mu"
+ggplot(combined_data, aes(x = n, y = get(what), color = factor(Source))) +
   geom_line() +
   geom_hline(yintercept = 0, linetype = "dashed") + 
   labs(
-    title = "Bias_B vs. n",
     x = "n",
-    y = "Bias_B"
+    y = what
   )
 
 ggplot(combined_data, aes(x = n, y = bias_P, color = factor(Source))) +

@@ -33,15 +33,13 @@ RunSimulationStudy <-
     
     # Functions for calculating real values of mu and sigma:
     RealMu <-
-      function(x, param_list) {
-        list2env(param_list, envir = environment())
-        mu <- a * x * sin(b * x) + c * x + d
+      function(x, params) {
+        mu <- params[1] * x * sin(params[2] * x) + params[3] * x + params[4]
         return(mu)
       }
     RealSigma <- 
-      function(x, param_list) {
-        list2env(param_list, envir = environment())
-        sigma <- exp(e * cos(f * (x - g)) + h)
+      function(x, params) {
+        sigma <- exp(params[5] * cos(params[6] * (x - params[7])) + params[8])
         return(sigma)
       }
     
@@ -94,21 +92,21 @@ RunSimulationStudy <-
       metrics <- empty_metrics
       
       # Generate a set of random function parameters
-      param_list <- asp23pSpline:::GenerateParameter()
+      param <- asp23pSpline:::GenerateParameter()
       
       message(paste("Generated Parameters:"))
       message(paste("Location:"))
-      message(paste0("  a: ", round(param_list$a, 2),
-                     ", b: ", round(param_list$b, 2),
-                     ", c: ", round(param_list$c, 2),
-                     ", d: ", round(param_list$d, 2)
+      message(paste0("  a: ", round(params$a, 2),
+                     ", b: ", round(params$b, 2),
+                     ", c: ", round(params$c, 2),
+                     ", d: ", round(params$d, 2)
                      )
       )
       message(paste("Scale:"))
-      message(paste0("  e: ", round(param_list$e, 2),
-                     ", f: ", round(param_list$f, 2),
-                     ", g: ", round(param_list$g, 2),
-                     ", h: ", round(param_list$h, 2)
+      message(paste0("  e: ", round(params$e, 2),
+                     ", f: ", round(params$f, 2),
+                     ", g: ", round(params$g, 2),
+                     ", h: ", round(params$h, 2)
                     )
       )
               
@@ -160,7 +158,7 @@ RunSimulationStudy <-
           message(paste("  Simulation run", sim_run, "of", n_sim))
           
           # Generate data
-          data <- GenerateData(x = z, param_list = param_list)
+          data <- GenerateData(x = z, params = params)
           y <- data$y
           
           # Every run initialize m with the choosen number of knots from the user
@@ -336,7 +334,7 @@ RunSimulationStudy <-
       }
       
       # Store simulation parameters and results in attributes of metrics data frame
-      attr(metrics, "DGP_parameters") <- param_list
+      attr(metrics, "DGP_parameters") <- params
       attr(metrics, "sim_runs") <- n_sim
       attr(metrics, "n_vec") <- n_vec
       

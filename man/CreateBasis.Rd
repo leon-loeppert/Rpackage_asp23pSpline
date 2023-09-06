@@ -54,7 +54,7 @@ The vector of knots is either quantile-based or equidistant and consists of \cod
 library(asp23pSpline)
 # Generate Data
 set.seed(9)
-data <- GenerateData(n = 1000)
+data <- GenerateData(n = 1000, min = 0, max = 25)
 # Calculate and print basis matrix Z
 z <- data$x
 Z <- CreateBasis(z, m = 30, l = 3)

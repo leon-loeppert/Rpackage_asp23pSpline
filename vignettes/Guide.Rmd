@@ -120,7 +120,8 @@ modelB <-
     knots = m, 
     degree = l,
     quantile_based = FALSE,
-    spline_type = "B"
+    spline_type = "B",
+    trace = FALSE
     )
 
 summary(modelB)
@@ -157,7 +158,7 @@ You can not only visualize normal basis functions, but also the weighted basis f
 PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 ```
 
-Just in case the initial number of knots `m` was set to high and a warning due to a numerical computation error gets printed to the console, our algorithm automatically reduces the number of knots `m` used for the creation of basis functions and re-runs the optimization procedure until there it is mathematically solveable. You can get the adjusted `Z` matrix and its number of knots `m` in the output list of your `SplineEstimation` object.
+Just in case the initial number of knots `m` was set to high and a warning due to a numerical computation error gets printed to the console, our algorithm automatically reduces the number of knots `m` used for the creation of basis functions and re-runs the optimization procedure until there it is mathematically solvable. You can get the adjusted `Z` matrix and its number of knots `m` in the output list of your `SplineEstimation` object.
 
 ```{r B_new_m_Z}
  Z <- modelB$basis_matrix$Z
@@ -288,7 +289,7 @@ PlotSplines(model1 = modelB,
             model2 = modelP, 
             CI = TRUE, level = 0.95, legend = TRUE,
             show_B = FALSE, show_P = TRUE,
-            show_DGP = TRUE, data = data,
+            show_DGP = TRUE,
             show_data = TRUE) 
 ```
 

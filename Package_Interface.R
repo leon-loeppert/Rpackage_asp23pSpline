@@ -62,7 +62,8 @@ PlotBasisCurves(Z, legend = FALSE)
 modelB <- EstimateSplines(z, y, 
                           knots = m, degree = l,
                           quantile_based = FALSE,
-                          spline_type = "B"
+                          spline_type = "B",
+                          trace = F
                           )
  # In case number of knots was to large and basis matrix was recalculated with lower m:
    # Z <- modelB$basis_matrix$Z
@@ -82,10 +83,10 @@ PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 B_mu_hat <- fitted(modelB)$location
 
 # Visualization of B-splines: ----
-B_plot <- PlotSplines(model1 = modelB,
+plotB <- PlotSplines(model1 = modelB,
                      CI = TRUE, level = 0.95, 
                      legend = TRUE)
-B_plot
+plotB
 
 
 #############
@@ -96,12 +97,12 @@ B_plot
 modelP <-
  EstimateSplines(
    z, y, 
-   knots = m, degree = l,
+   knots = 30, degree = 3,
    quantile_based = FALSE,
    spline_type = "P",
    init_method = "lmls",
    lambda_criterion = "GAIC",
-   trace = TRUE
+   trace = T,
    ) 
 summary(modelP)
 
@@ -124,14 +125,14 @@ plotP
 
 # Comparison of B- and P-spline: -----
 library(ggpubr)
-ggarrange(B_plot, 
-         P_plot, 
-         ncol = 2, nrow = 1)
+ggarrange(plotB, 
+          plotP, 
+          ncol = 2, nrow = 1)
 
 PlotSplines(model1 = modelB,
             model2 = modelP, 
             CI = TRUE, level = 0.95, legend = TRUE,
-            show_B = F, show_P = F,
+            show_B = TRUE, show_P = TRUE,
             show_DGP = TRUE, data = data,
-            show_data = F) 
+            show_data = TRUE) 
 
