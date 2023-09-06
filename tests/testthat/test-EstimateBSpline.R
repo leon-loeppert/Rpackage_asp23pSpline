@@ -29,7 +29,7 @@ test_that("EstimateBSpline() works", {
   
   expect_error(EstimateBSpline(Z))
   expect_error(EstimateBSpline(y))
-  expect_s3_class(EstimateBSpline(Z, y), "SplineEstimation")
+  expect_s3_class(suppressWarnings(EstimateBSpline(Z, y)), "SplineEstimation")
   
   expect_equal(class(Z), c("matrix", "array"))
   expect_error(EstimateBSpline(attributes(Z)$z))

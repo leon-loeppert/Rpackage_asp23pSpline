@@ -16,6 +16,7 @@ globalVariables(
     "type",
     "algorithm",
     "basis_matrix", "effective_df", "goodness_of_fit", "penalization_parameters",
-    "vcov", "fitted", "weights", "df", "sigma"
+    "vcov", "fitted", "weights", "df", "sigma",
+    "global_deviance_mu", "W", "w"
   )
 )

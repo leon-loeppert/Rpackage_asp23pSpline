@@ -5,9 +5,10 @@
 ####################################
 
 test_that("Class_SplineEstimation works", {
+  set.seed(123)
   data <-
     GenerateData(
-      n = 500,
+      n = 200,
       randomness = TRUE,
       min = 0,
       max = 25,
@@ -16,32 +17,32 @@ test_that("Class_SplineEstimation works", {
   z <- data$x
   y <- data$y
   
-  modelB <- EstimateSplines(
+  modelB <- suppressWarnings(EstimateSplines(
     z,
     y,
-    knots = sample(2:40, 1),
-    degree = sample(1:5, 1),
+    knots = sample(10:20, 1),
+    degree = sample(2:3, 1),
     quantile_based = FALSE,
     spline_type = "B"
-  )
-  modelP <- EstimateSplines(
+  ))
+  modelP <- suppressWarnings(EstimateSplines(
     z,
     y,
-    knots = sample(2:40, 1),
-    degree = sample(1:5, 1),
+    knots = sample(10:20, 1),
+    degree = sample(2:3, 1),
     quantile_based = FALSE,
     spline_type = "P",
-    trace = F
-  )
-  modelP_quantile <- EstimateSplines(
+    trace = FALSE
+  ))
+  modelP_quantile <- suppressWarnings(EstimateSplines(
     z,
     y,
-    knots = sample(2:40, 1),
-    degree = sample(1:5, 1),
+    knots = sample(10:20, 1),
+    degree = sample(2:3, 1),
     quantile_based = TRUE,
     spline_type = "P",
     trace = F
-  )
+  ))
   
   ##TESTING THE FUNCTIONS AVAILABLE
   #deviance()

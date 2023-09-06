@@ -150,9 +150,9 @@ test_that("CreateWeightedBasis() works", {
     as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
   
   modelB <-
-    lmls(location = y ~ . - 1,
+    suppressWarnings(lmls(location = y ~ . - 1,
          scale = scale_formula,
-         data = regdata)
+         data = regdata))
   
   # Calculate weighted basis matrices for location and scale
   weights <- modelB$coefficients

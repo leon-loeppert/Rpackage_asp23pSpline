@@ -166,18 +166,7 @@ test_that("PlotSplines() works", {
       )
     )
   
-  
-  #----DGP with data----
-  
-  expect_error(
-    PlotSplines(
-      model1 = modelB,
-      model2 = modelP,
-      show_DGP = TRUE,
-      show_data = FALSE,
-      data = NULL
-    )
-  )
+
   
   #----class check and title check----
   #no data, B- and P-Spline

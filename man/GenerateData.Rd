@@ -47,7 +47,7 @@ where
 and 
 \deqn{s(x) = e * cos(f * (x - g)) + h}
 
-This represents a very complex mathematical function and thus is very suitable 
+This represents a complex mathematical function and thus is very suitable 
 to show the capacities of our package in estimating non-linear covariate effects on location and scale. 
 In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable \code{x}.
 Its function parameters \code{a} to \code{h} can either be specified by a list or are randomly drawn from prespcified intervals of the uniform distribution (default).

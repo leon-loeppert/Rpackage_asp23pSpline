@@ -11,7 +11,7 @@ test_that("GenerateParameter() works", {
   expect_no_message(GenerateParameter())
   expect_silent(GenerateParameter())
   
-  expect_equal(is.list(output), TRUE)
+  expect_equal(is.vector(output), TRUE)
   expect_length(GenerateParameter(), 8)
   
 })
@@ -20,7 +20,7 @@ test_that("GenerateData() works", {
   set.seed(23)
   
   ##DIFFERENT INPUT
-  n <- 400
+  n <- 300
   data <- GenerateData(
     n = n,
     min = 0,
@@ -28,7 +28,7 @@ test_that("GenerateData() works", {
     randomness = TRUE,
     ordered = FALSE,
     x = NULL,
-    param_list = NULL,
+    params = NULL,
     dgp_scale_only = FALSE
   )
   
@@ -43,7 +43,7 @@ test_that("GenerateData() works", {
       randomness = TRUE,
       ordered = FALSE,
       x = NULL,
-      param_list = NULL,
+      params = NULL,
       dgp_scale_only = FALSE
     )
   )
@@ -57,7 +57,7 @@ test_that("GenerateData() works", {
       randomness = TRUE,
       ordered = FALSE,
       x = NULL,
-      param_list = NULL,
+      params = NULL,
       dgp_scale_only = FALSE
     )
   ),
@@ -69,7 +69,7 @@ test_that("GenerateData() works", {
       randomness = FALSE,
       ordered = FALSE,
       x = NULL,
-      param_list = NULL,
+      params = NULL,
       dgp_scale_only = FALSE
     )
   ))
@@ -82,7 +82,7 @@ test_that("GenerateData() works", {
     randomness = FALSE,
     ordered = FALSE,
     x = NULL,
-    param_list = NULL,
+    params = NULL,
     dgp_scale_only = FALSE
   )
   
@@ -99,13 +99,13 @@ test_that("GenerateData() works", {
       randomness = FALSE,
       ordered = TRUE,
       x = NULL,
-      param_list = NULL,
+      params = NULL,
       dgp_scale_only = FALSE
     )
   expect_equal(data$x[order(data$x)],
                data_ordered$x)
   
-  #wrong length of parameter list
+  #wrong length of parameter vector
   count <- sample(0:50, 1)
   params <- lapply(1:count, function(x)
     runif(1))

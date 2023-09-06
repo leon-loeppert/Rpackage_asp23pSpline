@@ -60,7 +60,7 @@ modelB <-
   x = data$x,
   y = data$y,
   spline_type = "B",
-  trace = F
+  trace = FALSE
   )
 # Plot location and scale from B-Spline estimation
 PlotSplines(
