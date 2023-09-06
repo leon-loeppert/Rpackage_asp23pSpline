@@ -6,9 +6,8 @@
 ###############################
 
 test_that("Outer() works", {
-  
   #--------Data preprocessing--------------
-  n <- sample(100:600,1)
+  n <- sample(100:600, 1)
   data <-
     GenerateData(
       n ,
@@ -17,19 +16,20 @@ test_that("Outer() works", {
       max = 25,
       ordered = TRUE
     )
-  z <- data$x 
+  z <- data$x
   y <- data$y
   # Set parameters: ----
   a <- min(z) # left border; recommended to set min(z)
   b <- max(z) # right border; recommended to set max(z)
-  m <- sample(5:40,1) # number of knots 
-  l <- sample(1:5,1) # degree of the Basis Functions
+  m <- sample(5:40, 1) # number of knots
+  l <- sample(1:5, 1) # degree of the Basis Functions
   
   
   #----------------------
   lower = min(z) # Lower bound of basis functions
   upper = max(z) # Upper bound of basis functions
-  init_method <- c("lmls", "ols", "sample_statistics","estimation_result")
+  init_method <-
+    c("lmls", "ols", "sample_statistics", "estimation_result")
   # Controls that do not have to be changed and are working well on default:
   outer_tol = 1e-5
   mu_tol = 1e-5

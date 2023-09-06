@@ -1,11 +1,10 @@
 ####################################
 # Testing
-# Setting up methods for our own 
+# Setting up methods for our own
 # 'SplineEstimation' output class:
 ####################################
 
 test_that("Class_SplineEstimation works", {
-  
   data <-
     GenerateData(
       n = 500,
@@ -14,21 +13,35 @@ test_that("Class_SplineEstimation works", {
       max = 25,
       ordered = TRUE
     )
-  z <- data$x 
+  z <- data$x
   y <- data$y
   
-  modelB <- EstimateSplines(z, y, 
-                            knots = sample(2:40,1), degree = sample(1:5,1),
-                            quantile_based = FALSE,
-                            spline_type = "B")
-  modelP <- EstimateSplines(z, y, 
-                            knots = sample(2:40,1), degree = sample(1:5,1),
-                            quantile_based = FALSE,
-                            spline_type = "P", trace = F)
-  modelP_quantile <- EstimateSplines(z, y, 
-                            knots = sample(2:40,1), degree = sample(1:5,1),
-                            quantile_based = TRUE,
-                            spline_type = "P", trace = F)
+  modelB <- EstimateSplines(
+    z,
+    y,
+    knots = sample(2:40, 1),
+    degree = sample(1:5, 1),
+    quantile_based = FALSE,
+    spline_type = "B"
+  )
+  modelP <- EstimateSplines(
+    z,
+    y,
+    knots = sample(2:40, 1),
+    degree = sample(1:5, 1),
+    quantile_based = FALSE,
+    spline_type = "P",
+    trace = F
+  )
+  modelP_quantile <- EstimateSplines(
+    z,
+    y,
+    knots = sample(2:40, 1),
+    degree = sample(1:5, 1),
+    quantile_based = TRUE,
+    spline_type = "P",
+    trace = F
+  )
   
   ##TESTING THE FUNCTIONS AVAILABLE
   #deviance()
@@ -37,7 +50,8 @@ test_that("Class_SplineEstimation works", {
   expect_silent(deviance(modelP_quantile))
   expect_equal(deviance(modelB), modelB$goodness_of_fit$global_deviance)
   expect_equal(deviance(modelP), modelP$goodness_of_fit$global_deviance)
-  expect_equal(deviance(modelP_quantile), modelP_quantile$goodness_of_fit$global_deviance)
+  expect_equal(deviance(modelP_quantile),
+               modelP_quantile$goodness_of_fit$global_deviance)
   
   #AIC()
   expect_silent(AIC(modelB))
@@ -53,7 +67,8 @@ test_that("Class_SplineEstimation works", {
   expect_silent(logLik(modelP_quantile))
   expect_equal(logLik(modelB), modelB$goodness_of_fit$logLik)
   expect_equal(logLik(modelP), modelP$goodness_of_fit$logLik)
-  expect_equal(logLik(modelP_quantile), modelP_quantile$goodness_of_fit$logLik)
+  expect_equal(logLik(modelP_quantile),
+               modelP_quantile$goodness_of_fit$logLik)
   
   #coef()
   expect_silent(coef(modelB))

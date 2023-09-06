@@ -4,7 +4,6 @@
 ####################
 
 test_that("CreateKnots() works", {
-
   data <-
     GenerateData(
       n = 500,
@@ -18,8 +17,8 @@ test_that("CreateKnots() works", {
   
   a <- min(z)
   b <- max(z)
-  m <- 30 
-  l <- 3 
+  m <- 30
+  l <- 3
   
   quantile_knots <-
     CreateKnots(a, b, m, quantile_based = TRUE, z = z)
