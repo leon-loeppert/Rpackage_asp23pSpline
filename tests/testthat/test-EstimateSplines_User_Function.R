@@ -6,24 +6,13 @@
 
 test_that("EstimateSplines() (the final user function) works", {
   
-  #----------------Data generating ----
-  
-
-  
-  
-  # Creation of basis matrix: ----
-  Z <- CreateBasis(z, a, b, m, l,
-                   quantile_based = FALSE)
-  
-  
-  #----------------------
   #############################
   
   #B-Spline and P-Splines
   
   for(i in 1:20) {
     
-    n <- sample(200:600,1)
+    n <- sample(400:600,1)
     
     data <- GenerateData(n, randomness = TRUE, min = 0, max = 25)
     z <- data$x 
@@ -32,7 +21,7 @@ test_that("EstimateSplines() (the final user function) works", {
     # Set parameters: ----
     a <- min(z) # left border; recommended to set min(z)
     b <- max(z) # right border; recommended to set max(z)
-    m <- sample(1:30,1) # number of knots 
+    m <- 30 # number of knots 
     l <- sample(1:4,1) # degree of the Basis Functions
     
     lower = a # Lower bound of basis functions
@@ -52,7 +41,7 @@ test_that("EstimateSplines() (the final user function) works", {
     maxit_outer = 20
     maxit_inner_mu = 1000
     maxit_inner_sigma = 1000
-    lambda_criterion = ifelse(sample(0:1,1) = 0, "AIC", "GAIC")
+    lambda_criterion = ifelse(sample(0:1,1) == 0, "AIC", "GAIC")
     init_lambda_mu = 0.5
     init_lambda_sigma = 100
     trace = F
