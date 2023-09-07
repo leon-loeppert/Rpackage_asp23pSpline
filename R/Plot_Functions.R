@@ -81,7 +81,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
     labs(color = "Basis Function") +
     ggtitle(ifelse(
       basis_type == "none",
-      paste("Basis functions"),
+      paste("Basis functions of degree",l),
       ifelse(
         basis_type == "weighted",
         paste("Weighted basis functions"),

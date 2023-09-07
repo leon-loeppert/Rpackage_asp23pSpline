@@ -125,16 +125,17 @@ CreateBasis <-
       
       # When arriving at degree == 0 in recursive calculation, ---- 
       # calculate basis function with the help of indicator function and not the formula above ----
-    } else if (l == 0) {
-      b0 <- function(d, z, knots_vec) {
-        d <- m + l - 1
-        bmatrix <- matrix(0, ncol = d, nrow = length(z))
-        for (j in 1:d) {
-          bmatrix[, j] <-
-            indBasis(z, m, knots_vec, j)
+    } 
+    else if (l == 0) {
+        b0 <- function(d, z, knots_vec) {
+          d <- m + l - 1
+          bmatrix <- matrix(0, ncol = d, nrow = length(z))
+          for (j in 1:d) {
+            bmatrix[, j] <-
+              indBasis(z, m, knots_vec, j)
+          }
+          return(bmatrix)
         }
-        return(bmatrix)
-      }
       bmatrix <- b0(d, z, knots_vec)
       if(!original_run) {
         return(bmatrix)
