@@ -5,7 +5,7 @@
 #loading our package
 library(asp23pSpline)
 
-
+set.seed(111232)
 
 #----Data simulation----
 data <- GenerateData(n = 500,randomness = TRUE,min = 0, max = 25)
@@ -22,7 +22,7 @@ PlotSplines(data = data)
 #----Initializing----
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
-m <- 12 # number of knots 
+m <- 6 # number of knots 
 
 #----Creation of basis matrix and plots----
 
@@ -52,6 +52,27 @@ grid_plot <- plot_grid(plot_basis0, plot_basis1,
           ncol = 2, nrow = 2)
 grid_plot
 
+#----------------------
+
+modelB <- EstimateSplines(z, y,
+                          knots = 10, degree = 0,quantile_based = T,
+                          spline_type = "B",
+                          trace = T)
+# In case number of knots was to large and basis matrix was recalculated with lower m:
+# Z <- modelB$basis_matrix$Z
+# m <- modelB$basis_matrix$knots$m
+summary(modelB)
+
+# Extraction of beta (basis matrix weights for location): ----
+betas <- modelB$weights$location
+
+# Extraction of weighted basis matrix for location: ----
+B_weighted_Z_loc <- modelB$weighted_basis$location
+
+# Visualization of weighted basis functions: ----
+PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
+
+#----------------------
 
 
 
