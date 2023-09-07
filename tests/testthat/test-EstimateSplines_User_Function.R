@@ -12,7 +12,7 @@ test_that("EstimateSplines() (the final user function) works", {
   
   for(i in 1:20) {
     
-    n <- sample(400:600,1)
+    n <- sample(200:600,1)
     
     data <- GenerateData(n, randomness = TRUE, min = 0, max = 25)
     z <- data$x 
@@ -21,7 +21,7 @@ test_that("EstimateSplines() (the final user function) works", {
     # Set parameters: ----
     a <- min(z) # left border; recommended to set min(z)
     b <- max(z) # right border; recommended to set max(z)
-    m <- 30 # number of knots 
+    m <- sample(8:30,1) # number of knots 
     l <- sample(1:4,1) # degree of the Basis Functions
     
     lower = a # Lower bound of basis functions
