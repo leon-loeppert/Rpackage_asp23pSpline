@@ -1,11 +1,14 @@
 
 %@nach funktionalität sortieren, sodass benutzte helpfer functions an der stelle erwähnt werden, wo sie gebraucht werden
 
-Based on the function \mintinline{latex}{GenerateData()} we generate data using randomly created parameters. (More about that in the SimulationStudy (\ref{formula_datageneration_1}) - (\ref{formula_datageneration_3})). \\
+Using the function \mintinline{latex}{GenerateData()}, we create with randomly generated parameters (detailed in the Simulation Study from formulas (\ref{formula_datageneration_1}) - (\ref{formula_datageneration_3})). \\
 With the function \mintinline{latex}{CreateBasis()} we implemented the calculation of a basis matrix~(\ref{eq_basis_matrix}) for a given setting. The function takes several parameters: \mintinline{latex}{z} (data values), \mintinline{latex}{a} (start of the interval), \mintinline{latex}{b} (end of the interval), \mintinline{latex}{m} (number of knots), \mintinline{latex}{l} (degree of basis functions) and \mintinline{latex}{knots_vec} (the vector of the knots), which can be either quantile-based or equidistant and are estimated via \mintinline{latex}{CreateKnots()}.
-The computation of the basis matrix is based on the recursive formula~(\ref{eq_recursive_formula}) and indicator function \mintinline{latex}{indBasis()} (\ref{eq_indicator_function}).
+The computation of the basis matrix is based on the recursive formula~(\ref{eq_recursive_formula}) and indicator function  (\ref{eq_indicator_function}).
+
+The basis matrix computation relies on the recursive formula (\ref{eq_recursive_formula}) and the indicator function \mintinline{latex}{indBasis()} (\ref{eq_indicator_function}). The resulting basis matrix Z is provided with several attributes, including information about the interval, degree, knots, number of basis functions, and more.
+
 The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
-This can be visualised via our implemented function \mintinline{latex}{PlotBasisCurves()}.
+To visualize these properties, you can use our implemented function \mintinline{latex}{PlotBasisCurves()}.
 
 \begin{figure}[H]
 	\centering
@@ -14,10 +17,14 @@ This can be visualised via our implemented function \mintinline{latex}{PlotBasis
  \caption{Calculated basis function of degree 0 to 3 with quantile-based knots via our implemented function \mintinline{latex}{PlotBasisCurves()}}
 \end{figure}
 
-With the given matrix we use \mintinline{latex}{EstimateSplines()} to calculate the Splines. Both, B- and P-Splines, can be estimated through this function because the underlying functions are \mintinline{latex}{EstimateBSpline()} and \mintinline{latex}{EstimatePSpline()}. The computation of the B-Spline is done with the lmls package. \\
-Our P-splines are calculated by the implemented RS algorithm in the \mintinline{latex}{EstimatePSpline} function. We firstly estimate the $\mu$ until a global convergence and after we calculated the $\lambda$ via one of our criteria and updated our $\mu$ again, we estimate the $\sigma$ again until a global convergence. Lastly, we update the optimal lambda again via one of our criteria and we recalculate the parameter again and if a global deviance was achieved, the calculated estimates define our spline.
+With the given matrix we use \mintinline{latex}{EstimateSplines()} to calculate the Splines. 
+This function accommodates both B-splines and P-splines, as it relies on the underlying functions \mintinline{latex}{EstimateBSpline()} and \mintinline{latex}{EstimatePSpline()}. \\
+B-spline computation leverages the lmls-~package.
 
-Our \mintinline{latex}{summary()} function returns an overview of the calculated model of the spline.
-The implementation of \mintinline{latex}{PlotSplines()} gives us a variety of plotting options. We can plot the splines, the penalized splines and a comparison of both.
+For P-splines, we utilize the RS algorithm implemented within our \mintinline{latex}{EstimatePSpline()} function. Our process involves successive estimation of $\mu$ until global convergence. Subsequently, we calculate $\lambda$ using one of our criteria and update $\mu$. The $\sigma$ is re-estimated until global convergence. Lastly, we update the optimal lambda again via one of our criteria and we recalculate the parameter again and if a global deviance was achieved, the calculated estimates define our spline.
+
+Our \mintinline{latex}{summary()} function provides an overview of the calculated spline model.
+We have also implemented the \mintinline{latex}{PlotSplines()} function, offering a variety of plotting options, including plots the splines, penalized splines and comparison between the two.
+
 
 %%Enter pictures of the plots here
