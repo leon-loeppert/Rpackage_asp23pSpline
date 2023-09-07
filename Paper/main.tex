@@ -9,6 +9,7 @@
 }
 
 \lstset{language=R}
+
 \lstset{basicstyle=\ttfamily,
 basicstyle=\small}
 \lstset{literate=%
@@ -106,14 +107,26 @@ Purely linear models are not always sufficient to accurately model the effects o
 Compared to linear models, splines tend to introduce less bias. By being flexible, they are better able to capture the complexity of non-linear relationships. However, they tend to have a higher variance, which brings the danger of over-fitting accidental patterns. Thus, there is a bias-variance trade off in determining ideal fit, in other words the number of knots and the degree of the polynomial.
 
 One way around this issue is to use P-Splines. These introduce an additional penalty parameter which punishes flexibility. The smaller the penalty the more flexible the function; the larger the penalty, the more smooth the function. 
-The optimal penalty parameter lambda $\lambda$ is then determined with cross-validation \textit{or another optimization algorithm}.
+The optimal penalty parameter lambda $\lambda$ is then determined with one of the following criteria: \textsc{Gaic} (= Generalized Akaike Information Criterion) or \textsc{Gcv} (= Generalized Cross Validation).
 
-In the following we will introduce our R-Package \emph{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
-To do so we firstly,...
+%\subsection{Our package} %Das bleibt hier nicht so..
 
-\textbf{missing}: what does the location scale stuff have to do with this - used to estimate the B-Spline
+In the following we will introduce our R-Package \mintinline{latex}{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
+To do so we firstly calculate the basis matrix based on the degree, knots (equidistant or quantile-based) and the interval of the data. Based on that we create the weighted basis matrix. The lmls-package helps here to calculate the this matrix and therefore the location (= $\mu$) and scale(= $\sigma$) parameters of the B-Spline.
+The goal of our package is to calculate the P-Spline based on the generated B-Spline before. This happens through the calculation of $\mu$ and $\sigma$ via the \textsc{Rs}-Algorithm and of the penalisation term $\lambda$ via \textsc{Gaic} or \textsc{Gcv}.
 
-%\subsection{Motivation und Forschungsfragen}
+\subsection{Motivation and research question}
+P-Splines (Penalties on Splines) are a very powerful and multifaceted tool in statistical modelling and the analysis of data. P-Splines base on B-Splines. Therefore, P-Splines combine the flexibility of the basis splines with the technique of penalization.
+
+The motivation to estimate P-Spline arises from the need to model complex scenarios, which do not base on linear relationships within the data. Furthermore, P-Splines in contrast to B-Splines control for overfitting.
+
+This tool is well-established and used throughout various fields. More and more researchers gained interest in the P-Splines to evaluate complex data. \\
+
+Our research question is :  \\
+"In which ways can P-Splines be used tó address the challenges due to complex,
+not linear data in large datasets, and how can the concrete choice of the input values (spline basis, penalty term,..) effect the model performance as well as computational and efficients?"
+
+
 %-Problemorientierter Bezug
 %Problemstellung:
 %-Zentrales Ziel der Untersuchung bzw. Forschungsfrage
@@ -156,6 +169,7 @@ To calculate the basis function of degree 0, the following indicator formula is 
 Based on equation (\ref{eq_recursive_formula}) and (\ref{eq_indicator_function}) the Z matrix is derived with the dimensions $n\times d$. Where $n$ is the number of observations and $d$ is the number of basis functions. 
 
 \begin{equation}
+\label{eq_basis_matrix}
 Z=\left( \begin{array}{rrr}
 B^{l}_{1}(z_1) & \cdots & B^{l}_{d}(z_1) \\
 \vdots &  \ddots & \vdots \\
@@ -277,19 +291,7 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 \newpage
 \section{Implementation}
 
-%@nach funktionalität sortieren, sodass benutzte helpfer functions an der stelle erwähnt werden, wo sie gebraucht werden
-
-The \mintinline{latex}{CreateBasis()} function takes several parameters: z (data values), a (start of the interval), b (end of the interval), m (number of knots), l (degree of basis functions) and knots\_vec (the vector of the knots).
-This function calculates a basis matrix for a given set of data values using basis functions. Basis functions are often used in techniques like splines for approximating curves or surfaces.The basis matrix is constructed based on the calculated knot positions and other parameters using a series of calculations.
-The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more. \\
-When calculating a basis matrix the \mintinline{latex}{ind()} function is used to calculate the values of the basis function of degree $0$.\\
-Furthermore, knots are estimated via \mintinline{latex}{CreateKnots()}.
-
-When looking at weighted basis matrix the function \mintinline{latex}{CreateWeightedBasis()} is used which is based on \mintinline{latex}{CreateBasis()})
-
-\mintinline{latex}{EstimateSpline()} \\
-\mintinline{latex}{EstimatePSpline()} \\
-\mintinline{latex}{EstimateBSpline()}
+\input{Implementation.tex}
 
 %B-Splines über lmls package schätzen 
 
@@ -330,16 +332,20 @@ When looking at weighted basis matrix the function \mintinline{latex}{CreateWeig
 \newpage
 \subsection{R-Code}
 
+
+
+
 Anbei, der R-Code auf der diese Arbeit aufbaut:
 \begin{tiny}
 \begin{lstlisting}
-#Daten einlesen:
-install.packages("haven")
-install.packages("Hmisc") 
 
-dat <- rio::import(file = 
-"/Users/maxmustermann/Desktop/Bachelorarbeit/Daten/fdhps.sav",
-na.strings = "NA")
+#Load the library
+library("asp23Splines")
+
+#Calculating the B-Spline model via the lmls 
+modelB <- lmls(location = y ~ . - 1, 
+               scale = scale_formula, 
+               data = regdata)
 
 [...]
 \end{lstlisting}
