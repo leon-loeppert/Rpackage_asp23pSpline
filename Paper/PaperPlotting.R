@@ -9,6 +9,12 @@ library(asp23pSpline)
 
 #----Data simulation----
 data <- GenerateData(n = 500,randomness = TRUE,min = 0, max = 25)
+
+#----Different data set----
+#data("iris")
+#data <- iris[,2:3]
+#colnames(data) <- c("x","y")
+
 z <- data$x 
 y <- data$y
 PlotSplines(data = data)
@@ -16,25 +22,25 @@ PlotSplines(data = data)
 #----Initializing----
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
-m <- 30 # number of knots 
+m <- 12 # number of knots 
 
 #----Creation of basis matrix and plots----
 
 #--degree 0
 l <- 0
-Z <- CreateBasis(z, a, b, m, l,quantile_based = FALSE)
+Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
 plot_basis0 <- PlotBasisCurves(Z, legend = FALSE)
 #--degree 1
 l <- 1 
-Z <- CreateBasis(z, a, b, m, l,quantile_based = FALSE)
+Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
 plot_basis1 <- PlotBasisCurves(Z, legend = FALSE)
 #--degree 2
 l <- 2 
-Z <- CreateBasis(z, a, b, m, l,quantile_based = FALSE)
+Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
 plot_basis2 <- PlotBasisCurves(Z, legend = FALSE)
 #--degree 3
 l <- 3 
-Z <- CreateBasis(z, a, b, m, l,quantile_based = FALSE)
+Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
 plot_basis3 <- PlotBasisCurves(Z, legend = FALSE)
 
 #----Visualization----
@@ -45,8 +51,6 @@ grid_plot <- plot_grid(plot_basis0, plot_basis1,
           labels=c("A", "B","C","D"), 
           ncol = 2, nrow = 2)
 grid_plot
-
-
 
 
 
