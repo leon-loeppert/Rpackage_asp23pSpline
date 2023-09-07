@@ -44,10 +44,7 @@ grid_plot <- plot_grid(plot_basis0, plot_basis1,
           plot_basis2, plot_basis3, 
           labels=c("A", "B","C","D"), 
           ncol = 2, nrow = 2)
-
-save_plot("./Paper/Graphics/basis_function_plot.pdf", grid_plot,
-          base_aspect_ratio = 1.3 # make room for figure legend
-)
+grid_plot
 
 
 
