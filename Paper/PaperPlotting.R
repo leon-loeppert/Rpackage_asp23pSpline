@@ -22,7 +22,7 @@ PlotSplines(data = data)
 #----Initializing----
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
-m <- 6 # number of knots 
+m <- 20 # number of knots 
 
 #----Creation of basis matrix and plots----
 
@@ -58,14 +58,6 @@ modelB <- EstimateSplines(z, y,
                           knots = 10, degree = 0,quantile_based = T,
                           spline_type = "B",
                           trace = T)
-# In case number of knots was to large and basis matrix was recalculated with lower m:
-# Z <- modelB$basis_matrix$Z
-# m <- modelB$basis_matrix$knots$m
-summary(modelB)
-
-# Extraction of beta (basis matrix weights for location): ----
-betas <- modelB$weights$location
-
 # Extraction of weighted basis matrix for location: ----
 B_weighted_Z_loc <- modelB$weighted_basis$location
 
