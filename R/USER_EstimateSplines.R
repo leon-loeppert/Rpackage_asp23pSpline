@@ -214,10 +214,10 @@ EstimateSplines <-
             n = n
             ),
           error = function(e) { 
-            if (trace) cat("\f")
             if(!knot_reduction) {
               warning("Error occured. It is recommended to use less knots or to activate automatic knot reduction.")
               stop(e)}
+            if (trace) cat("\f")
             # When facing error and knot reduction is activated (especially no convergence) 
               # => reduce number of knots by 1
             while (m > 2) {
@@ -275,11 +275,11 @@ EstimateSplines <-
           )
         },
         error = function(e) {
-          if (trace) cat("\f")
           if(!knot_reduction) {
             warning("Error occured. It is recommended to use less knots or to activate automatic knot reduction.")
             stop(e)
-            }
+          }
+          if (trace) cat("\f")
           # When facing numerical computation error and knot reduction is activated:
             # => reduce number of knots by 1, recalculate Z and re-estimate P-Spline
           # Only catch error, not warnings, since many warnings are implemented our functions (see input validation!)

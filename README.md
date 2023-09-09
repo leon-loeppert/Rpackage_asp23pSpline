@@ -257,7 +257,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.26s]
+#> Time elapsed: [0.22s]
 
 summary(modelB)
 #> ==================================================================
@@ -601,7 +601,7 @@ modelP <-
 #> Model converged!
 #> Optimization algorithm finished after 3 outer iterations.
 #> ------------------------------------------------------------------------
-#> Time elapsed: [0.99s]
+#> Time elapsed: [1.06s]
 
 summary(modelP)
 #> ==================================================================
