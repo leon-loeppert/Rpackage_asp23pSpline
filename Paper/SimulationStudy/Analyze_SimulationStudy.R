@@ -84,8 +84,8 @@ compare_metrics <-
     
     ggplot(data, aes(x = n, linetype = factor(Source))) +
       geom_hline(yintercept = 0, linetype = "dashed") +
-      geom_line(aes(y = get(metrics_B), colour = "B")) +
-      geom_line(aes(y = get(metrics_P), colour = "P")) +
+      geom_line(aes(y = get(metrics_B), colour = "B-Spline")) +
+      geom_line(aes(y = get(metrics_P), colour = "P-Spline")) +
       labs(
         linetype = "Function",
         title = title,
@@ -93,9 +93,8 @@ compare_metrics <-
         y = ylab
       ) +
       scale_color_manual(
-        breaks = c("B", "P"),
-        values = c("blue", "red"),
-        guide = "none"
+        breaks = c("B-Spline", "P-Spline"),
+        values = c("blue", "red")
       )
   }
 
@@ -103,8 +102,6 @@ compare_metrics <-
 ####################
 ### B-Spline Mu
 ####################
-spline_type <- "B"
-parameter <- "mu"
 # MSE
 plot_metric("mse", "B", "mu")
 # Bias
