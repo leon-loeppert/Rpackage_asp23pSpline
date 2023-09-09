@@ -47,7 +47,7 @@ test_that("EstimateSplines() (the final user function) works", {
   
   # Perform 20 random estimations
   for (i in 1:20) {
-    n <- sample(200:600, 1)
+    n <- sample(50:500, 1)
     
     data <-
       GenerateData(n,
