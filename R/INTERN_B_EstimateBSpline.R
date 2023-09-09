@@ -135,7 +135,7 @@ EstimateBSpline <-
         if(is.nan(global_deviance_new) | abs(global_deviance_new) > abs(global_deviance_outer_old * 1.5)) {
           if(trace) {
             cat("Convergence problems.\n")
-            cat("---------------------------------------------------------------------------\n")
+            cat("--------------------------------------------------------------\n")
           }
           stop("Having problems to converge. Global deviance or sigma shooting up after updating sigma. Please reduce number of knots.") 
         }
@@ -174,7 +174,7 @@ EstimateBSpline <-
         ) {
           if(trace) {
             cat("Convergence problems.\n")
-            cat("---------------------------------------------------------------------------\n")
+            cat("--------------------------------------------------------------\n")
           }
           stop("Having problems to converge. Global deviance shooting up after updating mu. Please reduce number of knots.") 
         }
@@ -221,7 +221,7 @@ EstimateBSpline <-
       if (any(lowerCI < 10 * miny) | any(upperCI > 10 * maxy)) {
         if(trace) {
           cat("Convergence problems. Unreliable values for sigma.\n",
-              "---------------------------------------------------------------------------\n")
+              "--------------------------------------------------------------\n")
         }
         stop("Having problems to converge. Estimated sigma values are too high. Please reduce number of knots.")
       } else if (trace) {

@@ -32,14 +32,16 @@ outerP <-
     # Unpack additional arguments
     list2env(list(...), envir = environment())
     
-    # Initialize iteration counts
+    # Initialize iteration counts, lambda values and other constants
     outer_i <- 1
     inner_mu_iterations_sum <- 0
     inner_sigma_iterations_sum <- 0
-    
-    # Initialize lambda values
+
     lambda_mu <- init_lambda_mu
     lambda_sigma <- init_lambda_sigma
+    
+    miny <- min(y)
+    maxy <- max(y)
   
   if (trace) {
     cat("\n")
@@ -252,18 +254,33 @@ outerP <-
       }
       
       if (trace) {
-        cat("------------------------------------------------------------------------\n")
+        cat("---------------------------------------------------------------------------\n")
         cat("\n")
       }
       global_deviance_outer_old <- global_deviance_outer_new
       outer_i <- outer_i + 1
     }
     
-    # If desired, inform the user about finishing optimization
-    if (trace) {
-      cat("Optimization algorithm finished after", outer_i, "outer iterations.\n")
-      cat("------------------------------------------------------------------------\n") 
+    # Check for plausiblity if sigma:
+      # Sometimes sigma values shoot up without a significant change in global deviance
+      # this happens especially with few observations
+      # and leads to wrong estimation; it is recommended to reduce knots then
+    upperCI <- mu + 1.96 * sigma
+    lowerCI <- mu - 1.96 * sigma
+    
+    if (any(lowerCI < 10 * miny) | any(upperCI > 10 * maxy)) {
+      if(trace) {
+        cat("Convergence problems. Unreliable values for sigma.\n",
+            "---------------------------------------------------------------------------\n")
       }
+      stop("Having problems to converge. Estimated sigma values are too high. Please reduce number of knots.")
+    } else if (trace) {
+      cat(
+        "Optimization algorithm finished after", outer_i, "outer iterations.",
+        "\nFinal global deviance:", sprintf("%.4f", global_deviance_outer_new),
+        "\n========================================================================\n"
+      )
+    }    
     
     # Composing output list ----
     result <-

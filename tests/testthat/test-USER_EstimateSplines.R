@@ -8,16 +8,16 @@ test_that("EstimateSplines() (the final user function) works", {
   #############################
   
   #B-Spline and P-Splines
-  trace = F
-  order_penalty_matrix = 2
-  outer_tol = 1e-5
-  mu_tol = 1e-5
-  sigma_tol = 1e-5
-  maxit_outer = 200
-  maxit_inner_mu = 50
-  maxit_inner_sigma = 50
-  init_lambda_mu = 0.1
-  init_lambda_sigma = 500
+  trace <- F
+  order_penalty_matrix <- 2
+  outer_tol <- 1e-5
+  mu_tol <- 1e-5
+  sigma_tol <- 1e-5
+  maxit_outer <- 200
+  maxit_inner_mu <- 50
+  maxit_inner_sigma <- 50
+  init_lambda_mu <- 0.1
+  init_lambda_sigma <- 500
   knot_reduction <- TRUE
   trace <- FALSE
   
@@ -64,12 +64,12 @@ test_that("EstimateSplines() (the final user function) works", {
     m <- sample(8:30, 1)
     l <- sample(1:4, 1)
     
-    knots = m
-    degree = l
-    quantile_based = sample(c(FALSE, TRUE), 1)
-    penalized = sample(c(FALSE, TRUE), 1)
+    knots <- m
+    degree <- l
+    quantile_based <- sample(c(FALSE, TRUE), 1)
+    penalized <- sample(c(FALSE, TRUE), 1)
     init_method <- sample(c("PWLS", "WLS", "OLS", "samplestats"), 1)
-    lambda_criterion = sample(c("GCV", "GAIC"), 1)
+    lambda_criterion <- sample(c("GCV", "GAIC"), 1)
     
     
     model <- 
