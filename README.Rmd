@@ -323,4 +323,3 @@ What a fantastic fit!
 We hope you can solve some of your statistical problems and programming tasks with the help of our package. Have fun playing around with its functionalities!
 
 Laura Böhme, Leon Löppert
-
