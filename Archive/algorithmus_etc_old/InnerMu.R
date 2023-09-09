@@ -1,57 +1,56 @@
-##############################
+###############################
 # P-Spline Optimization:
-#   Inner Sigma Optimization
-#   (Keeping Mu constant)
+#   Inner Mu Optimization
+#   (Keeping Sigma constant)
 #   Input for outer iteration
-##############################
+###############################
 
-#' InnerSigma
+#' InnerMu
 #' 
-#' Inner sigma optimization (keeping mu constant). Input for outer iteration.
+#' Inner mu optimization (keeping sigma constant). Input for outer iteration.
 #' @noRd
 #' @keywords internal
-InnerSigma <-
-  function(mu, sigma, lambda_sigma, maxit_inner_sigma, sigma_tol, trace, ...) {
+InnerMu <-
+  function(mu, sigma, lambda_mu, maxit_inner_mu, mu_tol, trace, ...) {
     if (trace) {
       cat("\n")
       cat("---------------------------------------------------------------------------\n")
-      cat("Starting inner optimization of sigma while keeping mu constant\n")
+      cat("Starting inner optimization of mu while keeping sigma constant\n")
       cat("---------------------------------------------------------------------------\n")
     }
-
     # Unpack additional arguments
     list2env(list(...), envir = environment())
     
     # Initialize iterator value i and step size phi
     i <- 1
     phi <- 1
-    
-    # Calculate LLH and global deviance before updating sigma
+
+    # Calculate LLH and global deviance before updating mu
     global_deviance_old <- -2 * LogLikelihood(y, mu, sigma)
     
     # Calculate constants
-    lambda_sigma_K <- lambda_sigma * K
+    lambda_mu_K <- lambda_mu * K
     
     # Starting optimization loop ----
     while (TRUE) {
-      # Calculate score for sigma
-      u_sigma <- SigmaScore(y, mu, sigma)
-      
-      # Calculate sigma iterative weights and weight matrix for sigma
-      w_sigma <- u_sigma ^ 2
-      W_sigma <- diag(c(w_sigma))
+      # Calculating score for mu
+      u_mu <- MuScore(y, mu, sigma)
+
+      # Calculate iterative weights and weight matrix for mu
+      w_mu <- u_mu ^ 2
+      W_mu <- diag(c(w_mu))
       
       # Calculate iterative working variable
-      z_sigma <- log(sigma) + 1 / u_sigma
+      z_mu <- mu + 1 / u_mu
       
-      # Update gamma via PWLS estimation
-      tZW_sigma <- tZ %*% W_sigma
-      gamma <-
-        solve(tZW_sigma %*% Z + lambda_sigma_K) %*% tZW_sigma %*% z_sigma
+      # Update beta via PWLS estimation
+      tZW_mu <- tZ %*% W_mu
+      beta <-
+        solve(tZW_mu %*% Z + lambda_mu_K) %*% tZW_mu %*% z_mu
       
-      # Recalculate sigma
-        # To avoid overshooting of max. LLH, the new sigma is a weighted average of old and new
-      sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
+      # Recalculate mu
+        # To avoid overshooting of max. LLH, the new mu is a weighted average of old and new
+      mu <- phi * (Z %*% beta) + (1 - phi) * mu
       
       # Check for plausibility of global deviance ----
         # When global deviance shoots up, there might be a numerical error.
@@ -59,29 +58,30 @@ InnerSigma <-
         # this would take many outer iterations. Due to 'maxit_outer' the estimation would be erroneous.
         # Algorithm stops such that EstimateSplines() reduces number of knots automatically.
       global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
-      if(is.nan(global_deviance_new) | abs(global_deviance_new) > abs(global_deviance_old * 2)) {
+      if(is.nan(global_deviance_new) | abs(global_deviance_new) > abs(global_deviance_old * 10)) {
         if(trace) {
           cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
           cat("---------------------------------------------------------------------------\n")
         }
-        stop("Having problems to converge. Please reduce number of knots.") 
+        stop("Having problems to converge. Global deviance shooting up in inner mu iteration. Please reduce number of knots.") 
       }  
-
+      
       # Check for convergence ----
       if (trace & (i < 6 | i %% 10 == 0)) {
         global_deviance_chg <- global_deviance_new - global_deviance_old
         formatted_gd <- sprintf("%.2f", global_deviance_new)
         formatted_chg <- sprintf("%.2f", global_deviance_chg)
-        
+
         cat(
-          " It. ", i,
-          ": Global deviance: ", formatted_gd,
+          sprintf("%-11s", paste0(" It. ", i, ":")),
+          "Global deviance: ", formatted_gd,
           " | Deviance change: ", formatted_chg, "\n", 
           sep = ""
         )
       }
       
-      if (all.equal(global_deviance_new, global_deviance_old, tol = sigma_tol) == TRUE) {
+      
+      if (all.equal(global_deviance_new, global_deviance_old, tol = mu_tol) == TRUE) {
         if (trace) {
           if(i %% 10 != 0 & (i > 5)) {
             global_deviance_chg <- global_deviance_new - global_deviance_old
@@ -89,22 +89,21 @@ InnerSigma <-
             formatted_chg <- sprintf("%.2f", global_deviance_chg)
             
             cat(
-              " It. ", i,
-              ": Global deviance: ", formatted_gd,
+              sprintf("%-11s", paste0(" It. ", i, ":")),
+              "Global deviance: ", formatted_gd,
               " | Deviance change: ", formatted_chg, "\n", 
               sep = ""
             )
           }
-          cat(" Sigma converged!\n", sep = ""
-          )
-          # Break loop when global deviance converges
+          cat(" Mu converged!\n", sep = "")
         }
-        break
+        # Break loop when global deviance converges
+        break 
       }
       
-      if (i == maxit_inner_sigma) {
+      if (i == maxit_inner_mu) {
         if (trace) {
-          cat(" Maximum number of inner iterations reached for sigma.\n")
+          cat("Maximum number of inner iterations reached for mu.")
         }
         # Break loop when maximum number of inner mu iterations was reached
         break
@@ -114,9 +113,9 @@ InnerSigma <-
       global_deviance_old <- global_deviance_new
       i <- i + 1
       
-      # To avoid overshooting, the Sigma is a weighted avg. of old and new value ----
-      # Phi halves every iteration (up to 5 times)
-      # i.e., the new recalculated Sigma gets a lower weight
+      # To avoid overshooting, the Mu is a weighted avg. of old and new value ----
+        # Phi halves every iteration (up to 5 times)
+        # i.e., the new recalculated Sigma gets a lower weight
       if (i < 6) {
         phi <- phi / 2
       }
@@ -125,12 +124,12 @@ InnerSigma <-
     # Composing output list ----
     result <-
       list(
-        sigma = sigma,
-        global_deviance_sigma = global_deviance_new,
-        z_sigma = z_sigma,
-        w_sigma = w_sigma,
-        W_sigma = W_sigma,
-        inner_sigma_iterations = i
+        mu = mu,
+        global_deviance_mu = global_deviance_new,
+        z_mu = z_mu,
+        w_mu = w_mu,
+        W_mu = W_mu,
+        inner_mu_iterations = i
       )
     return(result)
   }

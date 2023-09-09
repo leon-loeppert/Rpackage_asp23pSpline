@@ -21,18 +21,67 @@ test_that("EstimateBSpline() works", {
   b <- max(z) # right border; recommended to set max(z)
   m <- 30 # number of knots
   l <- 3 # degree of the Basis Functions
-  
+  n <- length(z)
   # Creation of basis matrix: ----
   Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
   #----------------------
   
   
-  expect_error(EstimateBSpline(Z))
-  expect_error(EstimateBSpline(y))
-  expect_s3_class(suppressWarnings(EstimateBSpline(Z, y)), "SplineEstimation")
+  expect_error(
+    EstimateBSpline(
+      z,
+      penalized = FALSE,
+      knots = m,
+      degree = l,
+      init_method = "WLS",
+      quantile_based = FALSE,
+      trace = FALSE,
+      outer_tol = 1e-5,
+      maxit_outer = 200
+    )
+  )
+  expect_error(
+    EstimateBSpline(
+      y,
+      knots = m,
+      degree = l,
+      init_method = "WLS",
+      quantile_based = FALSE,
+      trace = FALSE,
+      outer_tol = 1e-5,
+      maxit_outer = 200,
+      n = length(z)
+    )
+  )
   
-  expect_equal(class(Z), c("matrix", "array"))
-  expect_error(EstimateBSpline(attributes(Z)$z))
-  expect_error(EstimateBSpline(Z, y[1:300]))
+  expect_s3_class(suppressWarnings(
+    EstimateBSpline(
+      z,
+      y,
+      knots = m,
+      degree = l,
+      quantile_based = FALSE,
+      init_method = "WLS",
+      outer_tol = 1e-5,
+      maxit_outer = 200,
+      trace = FALSE,
+      n = length(z)
+    )
+  ), "SplineEstimation")
+  
+  expect_error(
+    EstimateBSpline(
+      z,
+      y[1:300],
+      knots = m,
+      degree = l,
+      init_method = "WLS",
+      quantile_based = FALSE,
+      trace = FALSE,
+      outer_tol = 1e-5,
+      maxit_outer = 200,
+      n = n
+    )
+  )
   
 })

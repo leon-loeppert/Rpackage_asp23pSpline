@@ -46,8 +46,7 @@ m <- 30 # number of knots
 l <- 3 # degree of the Basis Functions
 
 # Creation of basis matrix: ----
-Z <- CreateBasis(z, a, b, m, l,
-                 quantile_based = FALSE)
+Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
 
 # Visualization of basis functions: ----
 PlotBasisCurves(Z, legend = FALSE)
@@ -58,12 +57,16 @@ PlotBasisCurves(Z, legend = FALSE)
 #############
 
 # Estimation of location, scale and its components: ----
-modelB <- EstimateSplines(z, y, 
-                          knots = m, degree = l,
-                          quantile_based = FALSE,
-                          spline_type = "B",
-                          trace = F
-                          )
+modelB <- 
+  EstimateSplines(
+    data$x, data$y, 
+    penalized = FALSE,
+    knots = m, degree = l,
+    init_method = "WLS",
+    quantile_based = FALSE,
+    trace = TRUE,
+    knot_reduction = TRUE
+    )
  # In case number of knots was to large and basis matrix was recalculated with lower m:
    # Z <- modelB$basis_matrix$Z
    # m <- modelB$basis_matrix$knots$m
@@ -79,13 +82,17 @@ B_weighted_Z_loc <- modelB$weighted_basis$location
 PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
 
 # Extraction of prediction mu: ----
-B_mu_hat <- fitted(modelB)$location
+B_mu_hat <- fitted(modelB, "location")
 
 # Visualization of B-splines: ----
 
-plotB <- PlotSplines(modelB,
-                     CI = TRUE, level = 0.95, 
-                     legend = TRUE)
+plotB <-
+  PlotSplines(
+    modelB,
+    CI = TRUE,
+    level = 0.95,
+    legend = TRUE
+    )
 plotB
 
 
@@ -95,28 +102,33 @@ plotB
 
 # Estimation of location, scale and its components: ----
 modelP <-
- EstimateSplines(
-   z, y, 
-   knots = 30, degree = 3,
-   quantile_based = FALSE,
-   spline_type = "P",
-   init_method = "lmls",
-   lambda_criterion = "GAIC",
-   trace = TRUE
-   ) 
+  EstimateSplines(
+    data$x, data$y, 
+    penalized = TRUE,
+    knots = m, degree = l,
+    quantile_based = FALSE,
+    init_method = "PWLS",
+    lambda_criterion = "GAIC",
+    trace = TRUE,
+    knot_reduction = TRUE
+    ) 
 summary(modelP)
 
 P_penweighted_Z_loc <- modelP$weighted_basis$location # Weighted Penalized Basis Matrix for mu
-P_mu_hat <- fitted(modelP)$location # P-Spline mu (predictions)
-P_sigma_hat <- fitted(modelP)$scale
+P_mu_hat <- fitted(modelP, "location") # P-Spline mu (predictions)
+P_sigma_hat <- fitted(modelP, "scale")
 
 # Visualization of penalized weighted basis functions for mu: ----
 PlotBasisCurves(P_penweighted_Z_loc)
 
 # Visualization of P-spline: -----
-plotP <- PlotSplines(model1 = modelP, 
-                     CI = TRUE, level = 0.95, 
-                     legend = TRUE)
+plotP <-
+  PlotSplines(
+    model1 = modelP,
+    CI = TRUE,
+    level = 0.95,
+    legend = TRUE
+  )
 plotP
 
 #####################################
@@ -125,14 +137,19 @@ plotP
 
 # Comparison of B- and P-spline: -----
 library(ggpubr)
-ggarrange(plotB, 
-          plotP, 
-          ncol = 2, nrow = 1)
+ggarrange(plotB,
+          plotP,
+          ncol = 2, nrow = 1
+          )
 
-PlotSplines(model1 = modelB,
-            model2 = modelP, 
-            CI = TRUE, level = 0.95, legend = TRUE,
-            show_B = TRUE, show_P = TRUE,
-            show_DGP = TRUE,
-            show_data = TRUE) 
+PlotSplines(
+  model1 = modelB,
+  model2 = modelP,
+  CI = TRUE,
+  level = 0.95,
+  legend = TRUE,
+  show_DGP = TRUE,
+  show_fit = TRUE,
+  show_data = TRUE
+) 
 

@@ -43,7 +43,7 @@ test_that("CreateBasis() works", {
       a ,
       b ,
       m = 30,
-      l = sample(1,-100:-1),
+      l = sample(1, -100:-1),
       quantile_based = FALSE,
       original_run = TRUE,
       knots_vec = NULL
@@ -55,7 +55,7 @@ test_that("CreateBasis() works", {
       z,
       a,
       b,
-      m = sample(1,-100:1),
+      m = sample(1, -100:1),
       l = sample(1, 0:5),
       quantile_based = FALSE,
       original_run = TRUE,
@@ -68,7 +68,7 @@ test_that("CreateBasis() works", {
       z,
       a - runif(1, 1, 10),
       b + sample(1, 1, 10),
-      m = sample(1,-100:1),
+      m = sample(1, -100:1),
       l = sample(1, 0:5),
       quantile_based = FALSE,
       original_run = TRUE,
@@ -150,9 +150,11 @@ test_that("CreateWeightedBasis() works", {
     as.formula(paste("~", paste(colnames(regdata)[-1], collapse = "+"), "-1"))
   
   modelB <-
-    suppressWarnings(lmls(location = y ~ . - 1,
-         scale = scale_formula,
-         data = regdata))
+    suppressWarnings(lmls(
+      location = y ~ . - 1,
+      scale = scale_formula,
+      data = regdata
+    ))
   
   # Calculate weighted basis matrices for location and scale
   weights <- modelB$coefficients

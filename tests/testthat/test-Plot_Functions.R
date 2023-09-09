@@ -45,9 +45,10 @@ test_that("PlotBasisCurves() works", {
 
 test_that("PlotSplines() works", {
   #preparation
+  set.seed(123)
   data <-
     GenerateData(
-      n = sample(0:800, 1),
+      n = 400,
       randomness = TRUE,
       min = 0,
       max = 25,
@@ -74,8 +75,7 @@ test_that("PlotSplines() works", {
       CI = TRUE,
       level = 0.95,
       legend = TRUE,
-      show_B = TRUE,
-      show_P = TRUE,
+      show_fit = TRUE,
       show_DGP = FALSE,
       show_data = TRUE,
       data = NULL
@@ -91,52 +91,7 @@ test_that("PlotSplines() works", {
   
   #show_data = FALSE
   expect_error(PlotSplines(data = data, show_data = FALSE))
-  expect_silent(PlotSplines(
-    data = data,
-    show_B = FALSE,
-    show_P = FALSE
-  ))
-  expect_silent(PlotSplines(
-    data = data,
-    show_B = TRUE,
-    show_P = FALSE
-  ))
-  expect_silent(PlotSplines(
-    data = data,
-    show_B = FALSE,
-    show_P = TRUE
-  ))
-  expect_silent(PlotSplines(
-    data = data,
-    show_B = TRUE,
-    show_P = TRUE
-  ))
-  expect_equal(
-    PlotSplines(
-      data = data,
-      show_B = FALSE,
-      show_P = FALSE
-    ),
-    expect_equal(
-      PlotSplines(
-        data = data,
-        show_B = FALSE,
-        show_P = TRUE
-      ),
-      expect_equal(
-        PlotSplines(
-          data = data,
-          show_B = TRUE,
-          show_P = TRUE
-        ),
-        PlotSplines(
-          data = data,
-          show_B = TRUE,
-          show_P = FALSE
-        )
-      )
-    )
-  )
+  expect_silent(PlotSplines(data = data))
   
   
   #-----------###SPLINE AND DGP PLOTTING----
@@ -145,10 +100,10 @@ test_that("PlotSplines() works", {
     suppressWarnings(EstimateSplines(
       z,
       y,
+      penalized = FALSE,
       knots = m,
       degree = l,
       quantile_based = FALSE,
-      spline_type = "B"
     ))
   
   modelP <-
@@ -156,17 +111,17 @@ test_that("PlotSplines() works", {
       EstimateSplines(
         z,
         y,
+        penalized = TRUE,
         knots = m,
         degree = l,
         quantile_based = FALSE,
-        spline_type = "P",
-        init_method = "lmls",
+        init_method = "PWLS",
         lambda_criterion = "GAIC",
         trace = FALSE
       )
     )
   
-
+  
   
   #----class check and title check----
   #no data, B- and P-Spline
@@ -175,9 +130,8 @@ test_that("PlotSplines() works", {
     model2 = modelP,
     CI = TRUE,
     level = 0.95,
-    legend = TRUE,
-    show_B = TRUE,
-    show_P = TRUE,
+    legend = FALSE,
+    show_fit = TRUE,
     show_DGP = FALSE,
     show_data = FALSE,
     data = NULL
@@ -193,12 +147,10 @@ test_that("PlotSplines() works", {
       model2 = modelP,
       CI = TRUE,
       level = 0.95,
-      legend = TRUE,
-      show_B = TRUE,
-      show_P = TRUE,
+      legend = FALSE,
+      show_fit = TRUE,
       show_DGP = TRUE,
-      show_data = TRUE,
-      data = data
+      show_data = TRUE
     )
   
   expect_s3_class(plt_B_P_DGP, "ggplot")
@@ -208,13 +160,11 @@ test_that("PlotSplines() works", {
   #data, P-Spline, DGP
   plt_P_DGP <-
     PlotSplines(
-      model1 = modelB,
       model2 = modelP,
       CI = TRUE,
       level = 0.95,
-      legend = TRUE,
-      show_B = FALSE,
-      show_P = TRUE,
+      legend = FALSE,
+      show_fit = TRUE,
       show_DGP = TRUE,
       show_data = TRUE,
       data = data
@@ -227,16 +177,14 @@ test_that("PlotSplines() works", {
   plt_B_DGP <-
     PlotSplines(
       model1 = modelB,
-      model2 = modelP,
       CI = TRUE,
       level = 0.95,
-      legend = TRUE,
-      show_B = TRUE,
-      show_P = FALSE,
+      legend = FALSE,
+      show_fit = TRUE,
       show_DGP = TRUE,
-      show_data = TRUE,
-      data = data
+      show_data = TRUE
     )
+  
   
   expect_s3_class(plt_B_DGP, "ggplot")
   expect_equal(plt_B_DGP$labels$title, "B-Spline and underlying DGP")
@@ -247,9 +195,8 @@ test_that("PlotSplines() works", {
     model2 = modelP,
     CI = FALSE,
     level = 0.95,
-    legend = TRUE,
-    show_B = FALSE,
-    show_P = FALSE,
+    legend = FALSE,
+    show_fit = FALSE,
     show_DGP = TRUE,
     show_data = TRUE,
     data = data
@@ -266,9 +213,8 @@ test_that("PlotSplines() works", {
       model2 = modelP,
       CI = TRUE,
       level = 0.95,
-      legend = TRUE,
-      show_B = TRUE,
-      show_P = TRUE,
+      legend = FALSE,
+      show_fit = TRUE,
       show_DGP = TRUE,
       show_data = FALSE,
       data = data
@@ -287,11 +233,10 @@ test_that("PlotSplines() works", {
              model2 = modelP,
              CI = TRUE,
              level = 0.95,
-             legend = TRUE,
-             show_B = TRUE,
-             show_P = TRUE,
+             legend = FALSE,
+             show_fit = TRUE,
              show_DGP = FALSE,
-             show_data = FALSE,
+             show_data = TRUE,
              data = NULL) {
       return(
         PlotSplines(
@@ -300,8 +245,7 @@ test_that("PlotSplines() works", {
           CI,
           level,
           legend,
-          show_B,
-          show_P,
+          show_fit,
           show_DGP,
           show_data,
           data
@@ -313,10 +257,10 @@ test_that("PlotSplines() works", {
   
   expect_equal(
     check_PlotSpline(
+      model1 = NULL,
+      model2 = NULL,
       data = data,
       show_data = TRUE,
-      show_B = FALSE,
-      show_P = FALSE
     )$labels$x,
     "x"
   )

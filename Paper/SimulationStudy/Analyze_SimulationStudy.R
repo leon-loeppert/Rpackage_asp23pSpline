@@ -1,7 +1,7 @@
 #############################
 # Visualize the performance measurements:
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
-
+library(dplyr)
 # Load metrics
 metrics_func1 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func1.rds")
 metrics_func2 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func2.rds")
@@ -21,118 +21,148 @@ combined_data <- do.call(rbind, lapply(metrics_names, get))
 source_names <- rep(paste0("Func", 1:length(metrics_names)), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
 
-# nur bis n  = 500:
-combined_data <-
-  combined_data %>% 
-  filter(n != 800)
+# Plot Function for plotting metrics vs. n:
+plot_metric <-
+  function(what, type, param, data = combined_data) {
+    metric <- paste0("avg_", what, "_", type, "_", param)
+    ylab <-
+      if (param == "mu") {
+        substitute(what ~ "for" ~ hat(mu))
+      } else if (param == "sigma") {
+        substitute(what ~ "for" ~ hat(sigma))
+      }
 
-#----------------------
-# Bias for mu
+    ggplot(data, aes(
+      x = n,
+      y = get(metric),
+      color = factor(Source)
+    )) +
+      geom_hline(yintercept = 0, linetype = "dashed") +
+      geom_line() +
+      labs(
+        colour = "Function",
+        title = paste0(
+          "Change in ",
+          what,
+          " over n (",
+          type,
+          "-Spline estimation for ",
+          param,
+          ")"
+        ),
+        x = "n",
+        y = ylab
+      )
+  }
 
-
-# Create a ggplot
-what <- "avg_mse_P_mu"
-ggplot(combined_data, aes(x = n, y = get(what), color = factor(Source))) +
-  geom_line() +
-  geom_hline(yintercept = 0, linetype = "dashed") + 
-  labs(
-    x = "n",
-    y = what
-  )
-
-ggplot(combined_data, aes(x = n, y = bias_P, color = factor(Source))) +
-  geom_line() +
-  geom_hline(yintercept = 0, linetype = "dashed") + 
-  labs(
-    title = "Bias_P vs. n",
-    x = "n",
-    y = "Bias_P"
-  )
-
-# Remove ugly functions:
-#library(dplyr)
-#combined_data <- combined_data %>% filter(Source != c("Func6", "Func7", "Func8"))
-
-ggplot(combined_data, aes(x = n, y = bias_P, color = factor(Source))) +
-  geom_line() +
-  geom_hline(yintercept = 0, linetype = "dashed") + 
-  labs(
-    title = "Bias_P vs. n",
-    x = "n",
-    y = "Bias_P"
-  )
-
-# ----------------------
-
-# Empirical standard deviation for mu
-
-plot(metrics_func3$n, metrics_func3$esd_P, type = "line", col = "blue")
-plot(metrics_func2$n, metrics_func2$esd_P, type = "line", col = "red")
-plot(metrics_func4$n, metrics_func4$esd_P, type = "line", col = "yellow")
-lines(metrics_func5$n, metrics_func5$esd_P, type = "line", col = "purple")
-lines(metrics_func1$n, metrics_func1$esd_P, type = "line", col = "green")
-
-ggplot(combined_data, aes(x = n, y = esd_P, color = factor(Source))) +
-  geom_line() +
-  geom_hline(yintercept = 1, linetype = "dashed") + 
-  labs(
-    title = "SD of P vs. n",
-    x = "n",
-    y = "SD P"
-  )
-
-
-# ----------------------
-
-# Mean squared error for mu
-
-plot(metrics_func2$n, metrics_func2$mse_P, type = "line", col = "red")
-plot(metrics_func3$n, metrics_func3$mse_P, type = "line", col = "blue")
-plot(metrics_func4$n, metrics_func4$mse_P, type = "line", col = "yellow")
-plot(metrics_func5$n, metrics_func5$mse_P, type = "line", col = "purple")
-plot(metrics_func1$n, metrics_func1$mse_P, type = "line", col = "green")
-abline(h=0)
-
-plot(metrics_func2$n, metrics_func2$mse_B, type = "line", col = "red")
-plot(metrics_func3$n, metrics_func3$mse_B, type = "line", col = "blue")
-plot(metrics_func4$n, metrics_func4$mse_B, type = "line", col = "yellow")
-plot(metrics_func5$n, metrics_func5$mse_B, type = "line", col = "purple")
-plot(metrics_func1$n, metrics_func1$mse_B, type = "line", col = "green")
-abline(h=0)
-
-ggplot(combined_data, aes(x = n, y = mse_B, color = factor(Source))) +
-  geom_line() +
-  geom_hline(yintercept = 0, linetype = "dashed") + 
-  labs(
-    title = "MSE_P vs. n",
-    x = "n",
-    y = "MSE_P"
-  )
-
-ggplot() +
-  #geom_line(aes(x = n, y = mse_P), metrics_func1) +
-  geom_line(aes(x = n, y = mse_P), metrics_func2) +
-  geom_line(aes(x = n, y = mse_P), metrics_func3) +
-  geom_line(aes(x = n, y = mse_P), metrics_func4) +
-  geom_line(aes(x = n, y = mse_P), metrics_func5) 
-  
+# Plot Function for comparing B- with P-Spline:
+compare_metrics <-
+  function(what, param, data = combined_data) {
+    
+    ylab <-
+      if (param == "mu") {
+        substitute(what ~ "for" ~ hat(mu))
+      } else if (param == "sigma") {
+        substitute(what ~ "for" ~ hat(sigma))
+      }
+    
+    title <- 
+      if (param == "mu") {
+        substitute(
+          "Performance of B-Spline vs. P-Spline in terms of" ~
+          what ~ "for" ~ hat(mu)
+        )
+      } else if (param == "sigma") {
+        substitute(
+          "Performance of B-Spline vs. P-Spline in terms of" ~
+            what ~ "for" ~ hat(sigma)
+        )
+      }
+    
+    metrics_B <- paste0("avg_", what, "_B_", parameter)
+    metrics_P <- paste0("avg_", what, "_P_", parameter)
+    
+    ggplot(data, aes(x = n, linetype = factor(Source))) +
+      geom_hline(yintercept = 0, linetype = "dashed") +
+      geom_line(aes(y = get(metrics_B), colour = "B")) +
+      geom_line(aes(y = get(metrics_P), colour = "P")) +
+      labs(
+        linetype = "Function",
+        title = title,
+        x = "n",
+        y = ylab
+      ) +
+      scale_color_manual(
+        breaks = c("B", "P"),
+        values = c("blue", "red"),
+        guide = "none"
+      )
+  }
 
 
-#----------------------
-#----------------------
-# Compare P-Spline with B-Spline 
+####################
+### B-Spline Mu
+####################
+spline_type <- "B"
+parameter <- "mu"
+# MSE
+plot_metric("mse", "B", "mu")
+# Bias
+plot_metric("bias", "B", "mu")
+# ESD
+plot_metric("esd", "B", "mu")
 
-#MSE
-plot(metrics_func1$n, metrics_func1$mse_B, type = "line", col = "blue")
-lines(metrics_func1$n, metrics_func1$mse_P, col = "red")
-
-#Bias
-plot(metrics_func1$n, abs(metrics_func1$bias_B), type = "line", col = "blue")
-lines(metrics_func1$n, abs(metrics_func1$bias_P), col = "red")
-
-#ESD
-plot(metrics_func1$n, metrics_func1$esd_B, type = "line", col = "blue")
-lines(metrics_func1$n, metrics_func1$esd_P, col = "red")
+####################
+### P-Spline Mu
+####################
+# MSE
+plot_metric("mse", "P", "mu")
+# Bias
+plot_metric("bias", "P", "mu")
+# ESD
+plot_metric("esd", "P", "mu")
 
 
+####################
+### B-Spline Sigma
+####################
+# MSE
+plot_metric("mse", "B", "sigma")
+# Bias
+plot_metric("bias", "B", "sigma")
+# ESD
+plot_metric("esd", "B", "sigma")
 
+####################
+### P-Spline Sigma
+####################
+# MSE
+plot_metric("mse", "P", "sigma")
+# Bias
+plot_metric("bias", "P", "sigma")
+# ESD
+plot_metric("esd", "P", "sigma")
+
+
+
+############################
+### Compare B- and P-Spline
+### Estimation of Mu
+############################
+# MSE
+compare_metrics("mse", "mu")
+# Bias
+compare_metrics("bias", "mu")
+# ESD
+compare_metrics("esd", "mu")
+
+############################
+### Compare B- and P-Spline
+### Estimation of Sigma
+############################
+# MSE
+compare_metrics("mse", "sigma")
+# Bias
+compare_metrics("bias", "sigma")
+# ESD
+compare_metrics("esd", "sigma")

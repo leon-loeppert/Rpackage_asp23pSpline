@@ -168,9 +168,10 @@ RunSimulationStudy <-
           if(study_B) {
             modelB <- 
               try({EstimateSplines(x = z, y = y, 
+                                   penalized = FALSE,
+                                   init_method = "WLS",
                                    knots = m, degree = l,
-                                   quantile_based = FALSE,
-                                   spline_type = "B", trace = FALSE)},
+                                   trace = FALSE)},
                   silent = TRUE)
             
             # Rerun current simulation run on numerical computation error 
@@ -180,30 +181,17 @@ RunSimulationStudy <-
               next 
             }
           }
-          browser()
           # Estimate P-Spline ----
           if(study_P) {
-              
-            # Decide which initialization to choose. 
-            # If already estimated B-Spline these results can be taken to avoid unnecessary recalculations.
-            if(study_B) {
-              init_method <- "estimation_result" # Such that it will take the same B-Spline data
-              estimation_result <- modelB
-              m <- estimation_result$basis_matrix$knots$m
-            } else {
-              init_metod <- "lmls"
-              estimation_result <- NULL
-            }
             
             modelP <-
               try({
                 EstimateSplines(
                   z, y, 
                   knots = m, degree = l,
+                  penalized = TRUE,
                   quantile_based = FALSE,
-                  spline_type = "P", 
-                  init_method = init_method,
-                  estimation_result = estimation_result,
+                  init_method = "PWLS",
                   lambda_criterion = "GAIC",
                   trace = FALSE
                 )
@@ -244,6 +232,8 @@ RunSimulationStudy <-
           bias_B_sigma <- rowMeans(matrix_B_sigma_hat) - real_sigma
           
           # Calculate mean bias over all components of mu and sigma as well as Monte Carlo SE
+            # One component of mu or sigma is one mu_i or sigma_i
+            # Since we estimate vectors of parameters it makes sense to aggregate an overall bias over all estimates
           avg_bias_B_mu <- mean(bias_B_mu)
           avg_bias_B_sigma <- mean(bias_B_sigma)
           

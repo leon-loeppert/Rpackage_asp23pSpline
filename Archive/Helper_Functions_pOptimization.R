@@ -1,12 +1,12 @@
 #############################
 # Helper Functions 
-# for P-Spline optimization
+# for Spline optimization
 #############################
 
 # Definition of Log-Likelihood function:
 #' LogLikelihood
 #' 
-#' Returns the Log-Likelihood (normal distribution) dependend on y, mu, and sigma
+#' Returns the Log-Likelihood (normal distribution) dependent on y, mu, and sigma
 #' @noRd
 #' @keywords internal
 LogLikelihood <- function(y, mu, sigma) {
@@ -19,7 +19,7 @@ LogLikelihood <- function(y, mu, sigma) {
 # Definition of score function for mu:
 #' MuScore
 #' 
-#' Returns the Score function values for mu (normal distribution) dependend on y, mu, and sigma
+#' Returns the Score function values for mu (normal distribution) dependent on y, mu, and sigma
 #' @noRd
 #' @keywords internal
 MuScore <- function(y, mu, sigma) {
@@ -29,12 +29,12 @@ MuScore <- function(y, mu, sigma) {
 
 # Definition of score function for sigma
 #' 
-#' Returns the Score function values for Sigma (normal distribution) dependend on y, mu, and sigma
+#' Returns the Score function values for Sigma (normal distribution) dependent on y, mu, and sigma
 #' @noRd
 #' @keywords internal
 SigmaScore <- function(y, mu, sigma) {
   
-  result <- (y - mu)^2/sigma^2 - 1
+  result <- ((y - mu)/sigma)^2 - 1
   return(result)
 }
 

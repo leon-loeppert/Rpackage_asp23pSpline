@@ -27,41 +27,40 @@
 #' 
 #' The \code{EstimateSplines()} function is considered as the main function of this package.
 #'
-#' @param x vector of the explanatory variable 
-#' @param y vector of the response variable
-#' @param lower lower bound \code{a} of the estimation interval, respectively the interval of the basis functions (default = \code{min(x)}).
-#' @param upper upper bound \code{b} of the estimation interval, respectively the interval of the basis functions (default = \code{max(x)}).
+#' @param x vector of the explanatory variable. 
+#' @param y vector of the response variable.
 #' @param knots initial number of knots \code{m} for the basis functions (default = \code{30}).
-#' Most of the time, when inconveniences in the output occur, the initial number of knots was set too high. To fix it, reduce and try again.
-#' If they are set so high that even numerical errors occur (i.e., too few observations but too many knots), the algorithm lowers the value automatically and prints a warning.
+#' Most of the time, when inconveniences in the output occur, the initial number of knots was set too high compared to the number of observations. To fix it, reduce and try again.
+#' When numerical errors occur our algorithm implements an automatic knot reduction and prints a warning.
+#' @param penalized logical. Set \code{TRUE} to fit a P-Spline and \code{FALSE} to fit a B-Spline model.
 #' @param degree degree of the basis functions \code{l} (default = \code{3}).
 #' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).
-#' @param spline_type one of \code{"B"} or \code{"P"}. Specifies whether to fit a B- or P-Spline model.
-#' @param init_method one of \code{"lmls"} (default), \code{"ols"}, \code{"estimation_result"}, or \code{"sample_statistics"} (= mean and standard deviation). 
-#' Specifies the initialization method for the P-Spline optimization algorithm \emph{(P-Spline only)}. 
-#' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ.
-#' @param estimation_result object of class \code{SplineEstimation}. 
-#' When \code{"estimation_result"} is used as \code{init_method}, 
-#' the object from a previous estimation must be given, for example from a B-Spline fit \emph{(P-Spline only)}.
-#' @param outer_tol absolute convergence tolerance for the global deviance in the outer iterations \emph{(P-Spline only)}.
-#' @param mu_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} \emph{(P-Spline only)}.
-#' @param sigma_tol absolute convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} \emph{(P-Spline only)}.
-#' @param maxit_outer maximum number of iterations for the outer loop (P-Spline only).
+#' @param init_method one of \code{"PWLS"} (default) (=\emph{Penalized Weighted Least squares}), \code{"WLS"} (=\emph{Weighted Least squares}), \code{B} (=\emph{B-Spline}) or \code{"samplestats"} (=\emph{mean and standard deviation}). 
+#' Specifies the initialization method for the optimization algorithms for B- and P-Splines, respectively. 
+#' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ significantly depending on the initialization method.
+#' When input equals \code{"B"} the P-Spline estimation will be initialized with a previously fitted B-Spline model.
+#' If \code{"PWLS"} is selected but the desired output is a B-Spline, it automatically changes the method to \code{"WLS"}.
+#' @param outer_tol relative convergence tolerance for the global deviance in the outer iterations \emph{(P-Spline only)}.
+#' @param mu_tol relative convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} \emph{(P-Spline only)}.
+#' @param sigma_tol relative convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\sigma}} \emph{(P-Spline only)}.
+#' @param maxit_outer maximum number of iterations for the global outer loops.
 #' @param maxit_inner_mu maximum number of iterations for each of the inner \eqn{\bold{\mu}} optimization loops \emph{(P-Spline only)}.
 #' @param maxit_inner_sigma maximum number of iterations for each of the inner \eqn{\bold{\sigma}} optimization loops \emph{(P-Spline only)}.
 #' @param lambda_criterion one of \code{GAIC} (= Generalized Akaike Information Criterion) or \code{GCV} (= Generalized Cross Validation). 
 #' Selects the target function that will be minimized in order to find an optimal value of the penalty parameters \eqn{\lambda} in the predictors for location and scale \emph{(P-Spline only)}.
-#' @param init_lambda_mu initial value used to find optimal penalization parameter for \eqn{\bold{\mu}} in first outer iteration. 
-#' In subsequent iterations the last optimal value will be used. Recommended to set relatively low (close to zero). You can also play around with this value when you are afraid that only a local minimum was found.
-#' @param init_lambda_sigma initial value used to find optimal penalization parameter for \eqn{\bold{\sigma}} in first outer iteration. In subsequent iterations the last optimal value will be used \emph{(P-Spline only)}. 
+#' @param init_lambda_mu initial value used for initialization if \code{"PWLS"} is selected as initialization method. Further used to find optimal penalization parameter for \eqn{\bold{\mu}} in first outer iteration. 
+#' In subsequent iterations the last optimal value will be used. Recommended to set relatively low (close to zero). You can also play around with this value when you are afraid that only a local minimum was found \emph{(P-Spline only)}.
+#' @param init_lambda_sigma initial value used for initialization if \code{"PWLS"} is selected as initialization method. Further used to find optimal penalization parameter for \eqn{\bold{\sigma}} in first outer iteration. 
+#' In subsequent iterations the last optimal value will be used.
 #' Especially for scale it could speed up run time when starting with a higher value. You can also play around with this value when you are afraid that only a local minimum was found \emph{(P-Spline only)}.
-#' @param trace logical. Should detailed information on the state of the optimization algorithm be printed to the console? \emph{(P-Spline only)}
 #' @param order_penalty_matrix number that defines the order of the 
 #' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term \emph{(P-Spline only)}.
+#' @param trace logical. Should detailed information on the state of the optimization algorithm be printed to the console? \emph{(P-Spline only)}
 #' @return A fitted model estimation output for location and scale stored as a list object of class \code{SplineEstimation}.
 #' The object stores the following information:
 #'  \itemize{
-#'    \item \code{data}: contains the vectors of the explanatory variable and the response.
+#'    \item \code{data}: contains the vectors of the explanatory variable and the response. 
+#'    If generated by \code{GenerateData()} the DGP parameters are stored in the attributes of this object.
 #'    \item \code{N}: number of observations.
 #'    \item \code{basis_matrix}: list including the basis matrix \eqn{\bold{Z}}, its \code{degree},
 #'    information about the \code{knots}, and the \code{number_of_functions}.
@@ -72,17 +71,16 @@
 #'    \item \code{penalization_parameter}: estimated values of the smoothness 
 #'    penalty parameters \eqn{\lambda} for location and scale as well as the penalty matrix \eqn{\bold{K}} \emph{(P-Spline only)}.
 #'    \item \code{algorithm}: list with information about the optimization algorithm, 
-#'    i.e., the \code{type}, \code{init_method}, and \code{estimation_method}. 
-#'    For \emph{P-Splines only}: Information about the \code{lambda_criterion}, \code{iterations}, convergence such as the values of the P-Spline specific controls arguments.
-#'    \item \code{goodness_of_fit}: list of information criteria \code{global_deviance, logLik, AIC},
-#'    and \code{SBC} for the goodness of fit of the estimated model.
+#'    i.e., the \code{type}, \code{init_method}, \code{estimation_method}, \code{iterations}, \code{convergence}, \code{controls} and \code{lambda_criterion} for P-Splines. 
+#'    \item \code{goodness_of_fit}: list of information criteria \code{global_deviance}, \code{logLik}, \code{AIC},
+#'    and \code{SBC} for the goodness of fit of the model.
 #'    \item \code{df}, \code{effective_df}: 
 #'    list of the degrees of freedom for the fit and the residuals. 
-#'    For P-Splines the effective degrees of freedom for the residuals are calculated as the trace of the smoother matrix \eqn{\bold{S}}.
-#'    \item \code{vcov}: list of the variance-covariance matrices for the estimated weight parameters in the location and scale equation, respectively.
+#'    For P-Splines the effective degrees of freedom for the residuals are calculated as the sum of the traces of the smoother matrices for location and scale \eqn{\bold{S}}.
+#'    \item \code{vcov}: list of the variance-covariance matrices for the estimated weight parameters in the linear predictors.
 #'    \item \code{type}: character that tells if a B-Spline or P-Spline was estimated.
 #'    }
-#'  Most of the outputs are stored for both location and scale in this list.
+#'  Most of the outputs in this list are stored for both location and scale.
 #' @note 
 #' The \code{SplineEstimation} object works with the following generic functions: 
 #' \code{summary(), fitted(), coef(), residuals(), AIC(), logLik(), deviance()}
@@ -97,8 +95,8 @@
 #' modelB <- 
 #'  EstimateSplines(
 #'    x = data$x, y = data$y, 
+#'    penalized = FALSE,
 #'    knots = 30, degree = 3,
-#'    spline_type = "B",
 #'    trace = FALSE
 #'    )
 #' summary(modelB)
@@ -113,8 +111,8 @@
 #' modelP <-
 #'  EstimateSplines(
 #'    x = data$x, y = data$y, 
+#'    penalized = TRUE,
 #'    knots = 30, degree = 3,
-#'    spline_type = "P",
 #'    lambda_criterion = "GAIC",
 #'    trace = FALSE
 #'  ) 
@@ -132,130 +130,111 @@
 EstimateSplines <-
   function(x,
            y,
-           lower = min(x), # Lower bound of basis functions
-           upper = max(x), # Upper bound of basis functions
+           penalized = TRUE, # "B" or "P"-Spline
            knots = 30, # number of knots
            degree = 3, # degree of basis function
            quantile_based = FALSE, # If FALSE, equidistant knots are created
-           spline_type = "P", # "B" or "P"-Spline
-           init_method = "lmls", # Only for P-Spline: "lmls", "ols", "sample_statistics" (mean and sd), and "estimation_result" from previous estimations (e.g. B-Spline)
-           estimation_result = NULL, # does only have to be specified if init_method == "estimation_result"
+           init_method = "PWLS", # Penalized Weighted Least Squares
            # Controls that do not have to be changed and are working well on default:
            outer_tol = 1e-5,
            mu_tol = 1e-5,
            sigma_tol = 1e-5,
-           maxit_outer = 20,
-           maxit_inner_mu = 1000,
-           maxit_inner_sigma = 1000,
+           maxit_outer = 200,
+           maxit_inner_mu = 50,
+           maxit_inner_sigma = 50,
            lambda_criterion = "GAIC",
-           init_lambda_mu = 0.5,
-           init_lambda_sigma = 100,
-           trace = TRUE,
-           order_penalty_matrix = 2) {
-    
-    # Backup initial number of knots (in case it gets reduced)
-    m_init <- knots
-    # To be consistent with all other scripts, rename variables to shorter book notation
-    m <- knots
-    l <- degree
-    a <- lower
-    b <- upper
-    z <- x
+           init_lambda_mu = 0.1,
+           init_lambda_sigma = 500,
+           order_penalty_matrix = 2,
+           trace = TRUE) {
   
     # Input validation
-    if (length(x) != length(y)) {
+    n <- length(x)
+    if (n != length(y)) {
       stop("Lengths of x and y differ.")
     }
-    if (length(x) < 100) {
+    if (n < 100) {
       warning("It is recommended to use more than 100 observations.")
     }
-    if (!(init_method %in% c("lmls", "ols", "sample_statistics", "estimation_result"))) {
+    if (!(init_method %in% c("PWLS", "WLS", "B", "OLS", "samplestats"))) {
       stop(
-        "\"init_method\" must be one of \"lmls\", \"ols\",
-           \"sample_statistics\" or \"estimation_result\".."
+        "\"init_method\" must be one of \"PWLS\", \"WLS\", \"B\", \"OLS\", or
+           \"samplestats\"."
       )
     }
-
-    # Creation of basis matrix depending on init_method ----
-    if (init_method == "estimation_result") {
-      if (is.null(estimation_result)) {
-        stop(
-          "When \"estimation_result\" is choosen as initialization method, an estimation_result has to be provided."
-        )
-      }
-      Z <<- estimation_result$basis_matrix$Z
-    } else {
-      if (!is.null(estimation_result)) {
-        warning(
-          "Since initialization method is not \"estimation_result\", the \"estimation_result\" input will be ignored."
-        )
-      }
-      
-      Z <- CreateBasis(z, a, b, m, l,
-                       quantile_based = quantile_based)
+    if(!penalized & init_method == "B") {
+      stop("B-Spline can not be initialized B-Spline. Please change \"init_method\".")
     }
+    
+    # To be consistent with all other scripts and the teaching books, rename variables to shorter book notation
+    m <- knots
+    l <- degree
+    a <- min(z)
+    b <- max(z)
+    z <- x
     
     # If traced, calculate time taken for algorithm
     if(trace) {
       start_time <- Sys.time()
     }
     
-    # Calculation of B-Spline: ----
-    if (spline_type == "B") {
+    # Estimation of B-Spline: ----
+    if (!penalized) {
       estimation <-
         tryCatch(
-          EstimateBSpline(Z, y),
+          EstimateBSpline(
+            z, y,
+            knots = m, degree,
+            quantile_based,
+            init_method, 
+            outer_tol,
+            maxit_outer,
+            trace,
+            n = n
+            ),
           error = function(e) { 
-            if (trace) {
-              cat("Numerical problems occured. Automatically reducing number of knots and restarting optimization...\n\n")
-            }
-            # When facing error or warning (especially no convergence) => reduce number of knots by 1
-            while (m > 1) {
+            if (trace) cat("\f")
+            # When facing error (especially no convergence) => reduce number of knots by 1
+            while (m > 3) {
               m <- m - 1
-              Z <- CreateBasis(z, a, b, m, l,
-                                quantile_based = quantile_based)
               tryCatch({
-                estimation <- EstimateBSpline(Z, y)
+                estimation <- 
+                  EstimateBSpline(
+                    z, y,
+                    knots = m, degree,
+                    quantile_based,
+                    init_method, 
+                    outer_tol,
+                    maxit_outer,
+                    trace,
+                    n = n
+                    )
                 break # if no error or warning, loop will break here and return estimation output
               },
               # also catch error and warning in while-loop re-estimation
-              error = function(e) {}, 
-              warning = function(w) {}
+              error = function(e) {
+                if (trace) {cat("\f")}
+              }
               )
               # end here if no break is reached => next 'while' iteration => m will be further reduced
             }
-            return(estimation) # end here is break in the above while loop is reached => estimation will be returned
-          },
-          # same procedure for warnings:
-          warning = function(w) {
-            while (m > 2) {
-              m <- m - 1
-              Z <- CreateBasis(z, a, b, m, l,
-                               quantile_based = quantile_based)
-              tryCatch({
-                estimation <- EstimateBSpline(Z, y)
-                break # if no error or warning, loop will break here and return estimation output
-              },
-              # also catch error and warning in while loop re-estimation
-              error = function(e) {}, 
-              warning = function(w) {}
-              )
-              # end here if no break is reached => next 'while' iteration => m will be further reduced
-              if(m == 2) {stop("Something went wrong. Automatic knot reduction reduced knots to 1 but there need to be at least 2.")}
+            if(!inherits(estimation, "SplineEstimation")) {
+              stop("Something went wrong. Automatic knot reduction reduced knots to 1 but there need to be at least 2.")
             }
             return(estimation) # end here if break in the above while loop is reached => estimation will be returned
           }
         )
     
-      # Calculation of P-Spline: ----
-    } else if (spline_type == "P") {
+      # Estimation of P-Spline: ----
+    } else if (penalized) {
       estimation <-
         tryCatch({
           EstimatePSpline(
-            Z = Z,
-            y = y,
+            z,
+            y,
+            knots = m, degree,
+            quantile_based,
             init_method = init_method,
-            estimation_result = estimation_result,
             outer_tol = outer_tol,
             mu_tol = mu_tol,
             sigma_tol = sigma_tol,
@@ -265,29 +244,25 @@ EstimateSplines <-
             lambda_criterion = lambda_criterion,
             init_lambda_mu = init_lambda_mu,
             init_lambda_sigma = init_lambda_sigma,
+            order_penalty_matrix = order_penalty_matrix,
             trace = trace,
-            order_penalty_matrix = order_penalty_matrix
+            n = n
           )
         },
-        error = function(e) { 
+        error = function(e) {
+          if (trace) cat("\f")
           # When facing numerical computation error: reduce number of knots by 1, recalculate Z and re-estimate P-Spline
           # Only catch error, not warnings, since many warnings are implemented our functions (see input validation!)
-          
-          if (trace) {
-            cat("Numerical problems occured. Automatically reducing number of knots and restarting optimization...\n\n")
-          }
-          
-          while (m > 2) {
+          while (m > 3) {
             m <- m - 1
-            Z <- CreateBasis(z, a, b, m, l,
-                              quantile_based = quantile_based)
             tryCatch({
               estimation <-
                 EstimatePSpline(
-                  Z = Z,
-                  y = y,
+                  z,
+                  y,
+                  knots = m, degree,
+                  quantile_based,
                   init_method = init_method,
-                  estimation_result = estimation_result,
                   outer_tol = outer_tol,
                   mu_tol = mu_tol,
                   sigma_tol = sigma_tol,
@@ -297,24 +272,28 @@ EstimateSplines <-
                   lambda_criterion = lambda_criterion,
                   init_lambda_mu = init_lambda_mu,
                   init_lambda_sigma = init_lambda_sigma,
+                  order_penalty_matrix = order_penalty_matrix,
                   trace = trace,
-                  order_penalty_matrix = order_penalty_matrix
+                  n = n
                 )
               break # if no error or warning, loop will break here and return estimation output
             },
             # also catch error and warning in while loop re-estimation
-            error = function(e) {},
-            warning = function(w) {}
+            error = function(e) {
+              if (trace) cat("\f")
+            }
             )
             # end here if no break is reached => next 'while' iteration => m will be further reduced
-            if(m == 2) {stop("Something went wrong. Automatic knot reduction reduced knots to 1 but there need to be at least 2.")}
           }
-          
+          if(!inherits(estimation, "SplineEstimation")) {
+            stop("Something went wrong. Automatic knot reduction reduced knots to 1 but there need to be at least 2.")
+          }
           return(estimation) # if break is reached, i.e. estimation successful, return estimation result
-        })
+          }
+        )
     } else {
       stop(
-        "\"spline_type\" type must be one of \"P\" or \"B\" which stands for \"P-Spline\" or \"B-Spline\" respectively."
+        "\"penalized\" must be either TRUE (for P-Spline) or FALSE (for B-Spline)."
       )
     }
     
@@ -324,16 +303,16 @@ EstimateSplines <-
     } else {
       # If yes and number of m was reduced, send out warning that informs the user about this fact.
       m <- estimation$basis_matrix$knots$m
-      if (m_init != m) {
+      if (knots != m) {
         warning_text <-
           paste0(
-            "The inital number of knots m = ", m_init,
+            "The inital number of knots m = ", knots,
             " was too large and led to numerical problems ",
             "It was automatically reduced to m = ", m,
             " knots and the Z-matrix was recalculated. You can access it in the estimation output."
           )
         warning(warning_text)
-        estimation$algorithm$init_knots <- m_init
+        estimation$algorithm$init_knots <- knots
       }
     }
     
@@ -355,6 +334,5 @@ EstimateSplines <-
         )
       }
     }
-    
     return(estimation)
   }

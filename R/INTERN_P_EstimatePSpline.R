@@ -13,10 +13,11 @@
 #' @import stats
 
 EstimatePSpline <-
-  function(Z,
+  function(z,
            y,
+           knots, degree,
+           quantile_based,
            init_method,
-           estimation_result = NULL,
            outer_tol,
            mu_tol,
            sigma_tol,
@@ -26,8 +27,25 @@ EstimatePSpline <-
            lambda_criterion,
            init_lambda_mu,
            init_lambda_sigma,
-           trace = TRUE,
-           order_penalty_matrix = 2) {
+           order_penalty_matrix,
+           trace,
+           ...
+           ) {
+    # Unpack additional arguments
+    list2env(list(...), envir = environment())
+    
+    # Calculate basis matrix based on knots and degree; get attributes
+    Z <-
+      CreateBasis(
+        z,
+        a = min(z),
+        b = max(z),
+        m = knots,
+        l = degree,
+        quantile_based = quantile_based
+      )
+    attrZ <- attributes(Z)
+    d <- attrZ$number_basis_functions
     
     # Save copy of y and remove attributes from y
     y_copy <- y
@@ -39,42 +57,67 @@ EstimatePSpline <-
       InitializeOptim(
         Z,
         y,
+        penalized = TRUE,
         init_method,
-        trace = trace,
-        estimation_result = estimation_result,
-        order_penalty_matrix = order_penalty_matrix
+        trace,
+        order_penalty_matrix = order_penalty_matrix,
+        init_lambda_mu = init_lambda_mu,
+        init_lambda_sigma = init_lambda_sigma,
+        knots = knots,
+        degree = degree,
+        d = d,
+        quantile_based = quantile_based,
+        outer_tol = outer_tol,
+        maxit_outer = maxit_outer,
+        n = n,
+        z = z
       )
-      # Gives out: d, m, lambda_mu = 0, lambda_sigma = 0, sigma, mu, K, tZ, n
+      # Gives out: d, m, mu, sigma, K, tZ, n
     list2env(init_results, envir = environment())
-    environment(outer_iteration) <- environment()
-    
+
     # Run outer iteration ----
     outer_results <-
-      outer_iteration(
+      outerP(
         Z, y,
+        mu, sigma,
         init_method,
         outer_tol, mu_tol, sigma_tol, 
         maxit_outer, maxit_inner_mu, maxit_inner_sigma,
         lambda_criterion,
         init_lambda_mu, init_lambda_sigma,
-        trace
+        trace,
+        tZ = tZ,
+        K = K,
+        n = n
       )
-    
+
     list2env(outer_results, envir = environment())
     
     # Creating objects for output list (estimation output) ----
     
-      # Calculate effective degrees of freedom (for mu) 
-    w <- 1 / c(sigma) ^ 2
-    W <- diag(w)
-    tZW <- tZ %*% W
+    # Calculate effective degrees of freedom for mu and sigma
+      # Mu
+    w_mu <- 1 / c(sigma) ^ 2
+    W_mu <- diag(w_mu)
+    tZW <- tZ %*% W_mu
     S_mu <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
     trS_mu <- sum(diag(S_mu))
+      # Sigma
+        # passt das???
+    u_sigma <- SigmaScore(y, mu, sigma)
+    w_sigma <- u_sigma ^ 2
+    W_sigma <- diag(c(w_sigma))
+    tZW_sigma <- tZ %*% W_sigma
+    S_sigma <-
+      solve(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma
+    trS_sigma <- sum(diag(S_sigma))
+      # Total
+    df_fit <- trS_mu + trS_sigma
     
       # AIC and SBC
     global_deviance_outer_new <- -2 * LogLikelihood(y, mu, sigma)
-    AIC <- global_deviance_outer_new + 2 * trS_mu
-    SBC <- global_deviance_outer_new + log(n) * trS_mu
+    AIC <- global_deviance_outer_new + 2 * df_fit
+    SBC <- global_deviance_outer_new + log(n) * df_fit
     
       # Calculate penalized weighted Basis functions
     penweighted_Z_loc <-
@@ -91,13 +134,12 @@ EstimatePSpline <-
     
       # Calculate variance-covariance matrix of estimation coefficients
     vcov_location <-
-      solve(t(Z) %*% W %*% Z)
+      solve(tZ %*% W_mu %*% Z)
     
     vcov_scale <-
       solve(2 * crossprod(Z))
     
     # Save output data
-    attrZ <- attributes(Z)
     data_output <- 
       list(
         x = attrZ$z,
@@ -171,8 +213,8 @@ EstimatePSpline <-
           SBC = SBC
         ),
         effective_df =
-          list(fit = trS_mu,
-               residual = n - trS_mu),
+          list(fit = df_fit,
+               residual = n - df_fit),
         vcov =
           list(location = vcov_location,
                scale = vcov_scale),

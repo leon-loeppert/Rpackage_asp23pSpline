@@ -10,9 +10,11 @@
 #' Outer iteration of the RS P-Spline optimization algorithm. Input for EstimatePSpline() function.
 #' @noRd
 #' @keywords internal
-outer_iteration <-
+outerP <-
   function(Z,
            y,
+           mu,
+           sigma,
            init_method,
            outer_tol,
            mu_tol,
@@ -23,7 +25,13 @@ outer_iteration <-
            lambda_criterion,
            init_lambda_mu,
            init_lambda_sigma,
-           trace) {
+           trace,
+           ...
+           ) {
+
+    # Unpack additional arguments
+    list2env(list(...), envir = environment())
+    
     # Initialize iteration counts
     outer_i <- 1
     inner_mu_iterations_sum <- 0
@@ -46,6 +54,10 @@ outer_iteration <-
       "based on", m, "knots.\n"
     )
   }
+
+    # Calculate outer LLH and GD: 
+    LLH_outer_old <- LogLikelihood(y, mu, sigma)
+    global_deviance_outer_old <- -2 * LLH_outer_old
     
     # Outer optimization loop ----
     while (TRUE) { # Loop breaks when global deviance between runs converges
@@ -56,10 +68,6 @@ outer_iteration <-
         cat("==============================================================\n")
       }
       
-      # Calculate outer LLH and GD: 
-      LLH_outer_old <- LogLikelihood(y, mu, sigma)
-      global_deviance_outer_old <- -2 * LLH_outer_old
-      
       if(outer_i == 1 & trace) {
         cat(" Starting global deviance =",
             sprintf("%.2f", global_deviance_outer_old), "\n"
@@ -68,11 +76,23 @@ outer_iteration <-
       
       # Inner iteration: Mu optimization ----
       inner_mu_results <-
-        InnerMu(mu, sigma, lambda_mu, maxit_inner_mu, mu_tol, trace, y = y, K = K, tZ = tZ, Z = Z)
+        InnerMuP(
+          mu,
+          sigma,
+          lambda_mu,
+          global_deviance_old = global_deviance_outer_old,
+          maxit_inner_mu,
+          mu_tol,
+          trace,
+          y = y,
+          K = K,
+          tZ = tZ,
+          Z = Z
+        )
       list2env(inner_mu_results, envir = environment())
       
       # Plausability check for global deviance:
-      if(abs(global_deviance_mu) > abs(global_deviance_outer_old * 2)) {
+      if(abs(global_deviance_mu) > abs(global_deviance_outer_old * 5)) {
         if(trace) {
           cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
           cat("---------------------------------------------------------------------------\n")
@@ -93,6 +113,10 @@ outer_iteration <-
           trace = trace,
           K = K, w = w_mu, W = W_mu, e = z_mu, tZ = tZ, Z = Z, n = n
         )
+      # Check plausibility of lambda
+      if(lambda_mu < 0) {
+        stop("Negative lambdas not allowed.")
+      }
 
       # Update beta and mu with optimal penalization parameter lambda for mu ----
       tZW_mu <- tZ %*% W_mu
@@ -103,12 +127,12 @@ outer_iteration <-
       # Plausability check for global deviance:
       global_deviance_penal_mu <- -2 * LogLikelihood(y, mu, sigma)
       
-      if(abs(global_deviance_penal_mu) > abs(global_deviance_outer_old * 2)) {
+      if(abs(global_deviance_penal_mu) > abs(global_deviance_mu * 5)) {
         if(trace) {
           cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
           cat("---------------------------------------------------------------------------\n")
         }
-        stop("Having problems to converge. Please reduce number of knots.") 
+        stop("Having problems to converge in outer iteration. Please reduce number of knots.") 
       }
       
       
@@ -121,10 +145,31 @@ outer_iteration <-
       
       # Inner iteration for sigma optimization ----
       inner_sigma_results <-
-        InnerSigma(mu, sigma, lambda_sigma, maxit_inner_sigma, sigma_tol, trace, y = y, K = K, tZ = tZ, Z = Z)
+        InnerSigmaP(
+          mu,
+          sigma,
+          lambda_sigma,
+          global_deviance_old = global_deviance_penal_mu,
+          maxit_inner_sigma,
+          sigma_tol,
+          trace,
+          y = y,
+          K = K,
+          tZ = tZ,
+          Z = Z
+        )
       list2env(inner_sigma_results, envir = environment())
       inner_sigma_iterations_sum <-
         inner_sigma_iterations_sum + inner_sigma_iterations
+      
+      # Plausibility check for global deviance:
+      if(abs(global_deviance_sigma) > abs(global_deviance_penal_mu * 10)) {
+        if(trace) {
+          cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
+          cat("---------------------------------------------------------------------------\n")
+        }
+        stop("Having problems to converge in outer iteration. Please reduce number of knots.") 
+      }
   
       
       # Optimize penalization parameter lambda for sigma by minimizing GAIC/GCV criterion ----
@@ -137,6 +182,10 @@ outer_iteration <-
           trace = trace,
           K = K, w = w_sigma, W = W_sigma, e = z_sigma, tZ = tZ, Z = Z, n = n
         )
+      # Check plausibility of lambda
+      if(lambda_sigma < 0) {
+        stop("Negative lambdas not allowed.")
+      }
       
       # Update gamma and sigma with optimal lambda ----
       tZW_sigma <- tZ %*% W_sigma
@@ -144,9 +193,9 @@ outer_iteration <-
         solve(tZW_sigma %*% Z + (lambda_sigma * K)) %*% tZW_sigma %*% z_sigma
       sigma <- exp(Z %*% gamma)
       
-      # Plausability check for global deviance:
+      # Plausibility check for global deviance:
       global_deviance_penal_sigma <- -2 * LogLikelihood(y, mu, sigma)
-      if(abs(global_deviance_penal_sigma) > abs(global_deviance_outer_old * 2)) {
+      if(abs(global_deviance_penal_sigma) > abs(global_deviance_sigma * 5)) {
         if(trace) {
           cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
           cat("---------------------------------------------------------------------------\n")
@@ -183,7 +232,7 @@ outer_iteration <-
       }
       
       # Convergence
-      if (all.equal(global_deviance_outer_new, global_deviance_outer_old, tol = outer_tol) == TRUE) {
+      if (isTRUE(all.equal(global_deviance_outer_new, global_deviance_outer_old, tolerance = outer_tol))) {
         if (trace) {
           cat("\nModel converged!\n")
         }
@@ -195,31 +244,26 @@ outer_iteration <-
       if (outer_i == maxit_outer) {
         if (trace) {
           cat("Maximum number of outer iterations reached.\n")
+          cat("------------------------------------------------------------------------\n")
+          
         }
         converged <- FALSE
         break
       }
       
       if (trace) {
-        cat(
-          "---------------------------------------------------------------------------\n"
-        )
+        cat("------------------------------------------------------------------------\n")
         cat("\n")
       }
-      
+      global_deviance_outer_old <- global_deviance_outer_new
       outer_i <- outer_i + 1
-    }
-    
-    # Check if both lambdas are positive
-    if(lambda_mu < 0| lambda_sigma < 0) {
-      stop("Negative lambdas not allowed.")
     }
     
     # If desired, inform the user about finishing optimization
     if (trace) {
       cat("Optimization algorithm finished after", outer_i, "outer iterations.\n")
-      cat("------------------------------------------------------------------------\n")
-    }
+      cat("------------------------------------------------------------------------\n") 
+      }
     
     # Composing output list ----
     result <-

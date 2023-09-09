@@ -17,6 +17,8 @@ globalVariables(
     "algorithm",
     "basis_matrix", "effective_df", "goodness_of_fit", "penalization_parameters",
     "vcov", "fitted", "weights", "df", "sigma",
-    "global_deviance_mu", "W", "w"
+    "global_deviance_mu", "W", "w",
+    "init_lambda_mu", "init_lambda_sigma", "z", "degree", "quantile_based",
+    "outer_tol", "maxit_outer", "global_deviance_sigma", "modelP", "order_penalty_matrix"
   )
 )

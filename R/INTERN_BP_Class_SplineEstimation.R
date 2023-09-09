@@ -8,6 +8,44 @@
 #' @noRd
 setClass("SplineEstimation")
 
+#' Predict values based on spline model
+#' @noRd
+#' @export
+predict.SplineEstimation <- function(object, newdata = NULL, which = "location", ...) {
+  if(is.null(newdata)) {
+    warning("No \"newdata\" vector provided. Returning the fitted values from the model output.")
+    return(fitted(object, which = which))
+  } else {
+    # Extract necessary values
+    m <- object$basis_matrix$knots$m
+    l <- object$basis_matrix$degree
+    knot_arrangement <- 
+      ifelse(object$basis_matrix$knots$knots_arrangement == "equidistant", FALSE, TRUE)
+    z <- object$data$x
+    # Extend x-vector
+    x_new <- c(z, newdata)
+    length_x_new <- length(x_new)
+    length_new <- length(newdata)
+    # Create extended Basis
+    Z <- CreateBasis(x_new, m = m, l = l, quantile_based = knot_arrangement)
+    
+    if (which == "location") {
+      beta <- object$weights$location
+      # Calculate new mu
+      mu <- Z %*% beta
+      # Extract predictions
+      predictions <- mu[(length_x_new - length_new + 1) : length_x_new]
+    } else if (which == "scale") {
+      gamma <- object$weights$scale
+      # Calculate new mu
+      sigma <- exp(Z %*% gamma)
+      # Extract predictions
+      predictions <- sigma[(length_x_new - length_new + 1) : length_x_new]
+    }
+    return(predictions)
+  }
+}
+
 # Get global deviance
 #' deviance.SplineEstimation
 #' 
@@ -44,18 +82,30 @@ logLik.SplineEstimation <- function(object, ...) {
 #' Method that returns coefficients from an "SplineEstimation" output.
 #' @noRd
 #' @export
-coef.SplineEstimation <- function(object, ...) {
-  object$weights
+coef.SplineEstimation <- function(object, which = "location", ...) {
+  output <-
+    if (which == "location") {
+      object$weights$location
+    } else {
+      object$weights$scale
+    }
+  return(output)
 }
 
-# Get fitted values (predictions)
-#' predict.SplineEstimation
+# Get fitted values
+#' fitted.SplineEstimation
 #' 
-#' Method that returns fitted values (predictions) from an "SplineEstimation" output.
+#' Method that returns fitted values from an "SplineEstimation" output.
 #' @noRd
 #' @export
-predict.SplineEstimation <- function(object, ...) {
-  object$fitted
+fitted.SplineEstimation <- function(object, which = "location", ...) {
+  output <-
+    if (which == "location") {
+      object$fitted$location
+    } else {
+      object$fitted$scale
+    }
+  return(output)
 }
 
 # Get residuals
@@ -171,26 +221,34 @@ summary.SplineEstimation <- function(object, ...) {
   cat("Estimation type: '", type, "' | Family: 'Normal' | Method: '", algorithm$estimation_method, "'\n", sep = "")
   cat("\n")
   cat("== Basis:\n")
-  cat("Degree: ", basis_matrix$degree, 
-      " | Knots: ", basis_matrix$knots$m, " (", basis_matrix$knots$knots_arrangement, ")", 
-      " | Basis functions: ", basis_matrix$number_basis_functions, "\n", 
+  cat(
+    "Knots: ", basis_matrix$knots$m, " (", basis_matrix$knots$knots_arrangement, ")", 
+    ifelse(algorithm$init_knots > basis_matrix$knots$m, paste(" - Automatic knot reduction from", 
+           algorithm$init_knots, "to",  basis_matrix$knots$m), NULL),
+    "\nDegree: ", basis_matrix$degree,
+    " | Basis functions: ", basis_matrix$number_basis_functions, "\n", 
       sep = "")
   cat("\n")
   cat("== Algorithm:\n")
   cat("Type: '", algorithm$type, "'", sep = "")
-  
-  if(type == "B-Spline") {
-      cat(" | Iterations:", algorithm$iterations, "\n")
-  } else if (
-     type == "P-Spline") {
-      cat(" | Initialization: '", algorithm$init_method, 
-          "'\nLambda optimization criterion: '", algorithm$lambda_criterion, "'\n", sep = "")
-      if (algorithm$converged) {
-        cat("Algorithm converged after", algorithm$iterations$outer, "outer iterations.\n")
-      } else {
-        cat("Algorithm did not converge after", algorithm$iterations$outer, "outer iterations.\n")
-      }
-    
+  cat(" | Initialization: '", algorithm$init_method, "'\n", sep = "")
+  if(type == "P-Spline") {
+    cat("Lambda optimization criterion: '", algorithm$lambda_criterion, "'\n", sep = "")
+  }
+  if (algorithm$converged) {
+    cat("Algorithm converged after", 
+        ifelse(type == "B-Spline", 
+               algorithm$iterations,
+               paste(algorithm$iterations$outer, "outer")
+               ),
+               "iterations.\n")
+  } else {
+    cat("Algorithm did not converge after", 
+        ifelse(type == "B-Spline", 
+               algorithm$iterations,
+               paste(algorithm$iterations$outer, "outer")
+        ),
+        "iterations.\n")
   }
   cat("\n")
   cat("== Deviance residuals:\n")

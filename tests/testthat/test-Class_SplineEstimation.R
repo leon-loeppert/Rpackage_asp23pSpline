@@ -17,35 +17,42 @@ test_that("Class_SplineEstimation works", {
   z <- data$x
   y <- data$y
   
-  modelB <- suppressWarnings(EstimateSplines(
-    z,
-    y,
-    knots = sample(10:20, 1),
-    degree = sample(2:3, 1),
-    quantile_based = FALSE,
-    spline_type = "B"
-  ))
-  modelP <- suppressWarnings(EstimateSplines(
-    z,
-    y,
-    knots = sample(10:20, 1),
-    degree = sample(2:3, 1),
-    quantile_based = FALSE,
-    spline_type = "P",
-    trace = FALSE
-  ))
-  modelP_quantile <- suppressWarnings(EstimateSplines(
-    z,
-    y,
-    knots = sample(10:20, 1),
-    degree = sample(2:3, 1),
-    quantile_based = TRUE,
-    spline_type = "P",
-    trace = F
-  ))
+  modelB <- suppressWarnings(
+    EstimateSplines(
+      z,
+      y,
+      penalized = TRUE,
+      knots = sample(10:20, 1),
+      degree = sample(2:3, 1),
+      quantile_based = FALSE,
+      trace = FALSE
+    )
+  )
+  modelP <- suppressWarnings(
+    EstimateSplines(
+      z,
+      y,
+      penalized = TRUE,
+      knots = sample(10:20, 1),
+      degree = sample(2:3, 1),
+      quantile_based = FALSE,
+      trace = FALSE
+    )
+  )
+  modelP_quantile <- suppressWarnings(
+    EstimateSplines(
+      z,
+      y,
+      penalized = TRUE,
+      knots = sample(10:20, 1),
+      degree = sample(2:3, 1),
+      quantile_based = TRUE,
+      trace = FALSE
+    )
+  )
   
   ##TESTING THE FUNCTIONS AVAILABLE
-  #deviance()
+  # deviance()
   expect_silent(deviance(modelB))
   expect_silent(deviance(modelP))
   expect_silent(deviance(modelP_quantile))
@@ -54,7 +61,7 @@ test_that("Class_SplineEstimation works", {
   expect_equal(deviance(modelP_quantile),
                modelP_quantile$goodness_of_fit$global_deviance)
   
-  #AIC()
+  # AIC()
   expect_silent(AIC(modelB))
   expect_silent(AIC(modelP))
   expect_silent(AIC(modelP_quantile))
@@ -62,7 +69,7 @@ test_that("Class_SplineEstimation works", {
   expect_equal(AIC(modelP), modelP$goodness_of_fit$AIC)
   expect_equal(AIC(modelP_quantile), modelP_quantile$goodness_of_fit$AIC)
   
-  #logLik()
+  # logLik()
   expect_silent(logLik(modelB))
   expect_silent(logLik(modelP))
   expect_silent(logLik(modelP_quantile))
@@ -71,23 +78,25 @@ test_that("Class_SplineEstimation works", {
   expect_equal(logLik(modelP_quantile),
                modelP_quantile$goodness_of_fit$logLik)
   
-  #coef()
-  expect_silent(coef(modelB))
-  expect_silent(coef(modelP))
+  # coef()
+  expect_silent(coef(modelB, "location"))
+  expect_silent(coef(modelP, "scale"))
   expect_silent(coef(modelP_quantile))
-  expect_equal(coef(modelB), modelB$weights)
-  expect_equal(coef(modelP), modelP$weights)
-  expect_equal(coef(modelP_quantile), modelP_quantile$weights)
+  expect_equal(coef(modelB, "location"), modelB$weights$location)
+  expect_equal(coef(modelP, "location"), modelP$weights$location)
+  expect_equal(coef(modelP_quantile, "scale"),
+               modelP_quantile$weights$scale)
   
-  #predict()
-  expect_silent(predict(modelB))
-  expect_silent(predict(modelP))
-  expect_silent(predict(modelP_quantile))
-  expect_equal(predict(modelB), modelB$fitted)
-  expect_equal(predict(modelP), modelP$fitted)
-  expect_equal(predict(modelP_quantile), modelP_quantile$fitted)
+  # fitted()
+  expect_silent(fitted(modelB, "scale"))
+  expect_silent(fitted(modelP, "location"))
+  expect_silent(fitted(modelP_quantile))
+  expect_equal(fitted(modelB, "scale"), modelB$fitted$scale)
+  expect_equal(fitted(modelP, "scale"), modelP$fitted$scale)
+  expect_equal(fitted(modelP_quantile, "location"),
+               modelP_quantile$fitted$location)
   
-  #residuals()
+  # residuals()
   expect_silent(residuals(modelB))
   expect_silent(residuals(modelP))
   expect_silent(residuals(modelP_quantile))
@@ -95,12 +104,12 @@ test_that("Class_SplineEstimation works", {
   expect_equal(residuals(modelP), modelP$residuals)
   expect_equal(residuals(modelP_quantile), modelP_quantile$residuals)
   
-  #summary()
+  # summary()
   expect_no_message(summary(modelB))
   expect_no_message(summary(modelP))
   expect_no_message(summary(modelP_quantile))
   
-  ##WRONG INPUT
+  # WRONG INPUT
   expect_error(AIC(data))
   expect_error(logLIK(data))
   expect_error(predict(data))
