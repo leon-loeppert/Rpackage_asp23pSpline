@@ -1,70 +1,85 @@
-################################
+#######################
 # Plots for the Paper
-################################
+#######################
 
 #loading our package
 library(asp23pSpline)
+library(ggplot2)
 
-set.seed(111232)
+set.seed(9)
 
 #----Data simulation----
-data <- GenerateData(n = 500,randomness = TRUE,min = 0, max = 25)
-
-#----Different data set----
-#data("iris")
-#data <- iris[,2:3]
-#colnames(data) <- c("x","y")
-
-z <- data$x 
+data <- GenerateData(
+  n = 5000,
+  randomness = TRUE,
+  min = 0,
+  max = 25
+)
+z <- data$x
 y <- data$y
-PlotSplines(data = data)
 
 #----Initializing----
 a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
-m <- 20 # number of knots 
+m <- 10 # number of knots
+
 
 #----Creation of basis matrix and plots----
+plot_list <- list()
+for(d in 0:3) {
+  Z <- CreateBasis(z, a, b, m, d, quantile_based = FALSE)
+  plt <-
+    PlotBasisCurves(Z, legend = "paper")
+  plt$labels$title <- paste("Degree", d)
+  
+  plot_list[[d + 1]] <- plt
+}
 
-#--degree 0
-l <- 0
-Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
-plot_basis0 <- PlotBasisCurves(Z, legend = FALSE)
-#--degree 1
-l <- 1 
-Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
-plot_basis1 <- PlotBasisCurves(Z, legend = FALSE)
-#--degree 2
-l <- 2 
-Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
-plot_basis2 <- PlotBasisCurves(Z, legend = FALSE)
-#--degree 3
-l <- 3 
-Z <- CreateBasis(z, a, b, m, l,quantile_based = TRUE)
-plot_basis3 <- PlotBasisCurves(Z, legend = FALSE)
+#----Basis function grid----
+title <- ggdraw() + 
+  draw_label(
+    paste("Basis functions with", m, "knots"),
+    fontface = 'bold'
+  ) 
+basis_grid <- 
+  plot_grid(
+    plotlist = plot_list,
+    labels = c("A", "B", "C", "D"),
+    ncol = 2,
+    nrow = 2
+  )
+basis_grid <- 
+  plot_grid(
+    title, basis_grid,
+    ncol = 1, rel_heights = c(0.1, 1)
+  )
+basis_grid
 
-#----Visualization----
+png("./Paper/Graphics/basis_functions.png", width = 600)
+basis_grid
+dev.off() # ggsave() funktioniert bei mir grad irgendwie nicht.
 
+# ---- Weighted basis functions ----
 
-grid_plot <- plot_grid(plot_basis0, plot_basis1, 
-          plot_basis2, plot_basis3, 
-          labels=c("A", "B","C","D"), 
-          ncol = 2, nrow = 2)
-grid_plot
-
-#----------------------
-
-modelB <- EstimateSplines(z, y,
-                          knots = 10, degree = 0,quantile_based = T,
-                          spline_type = "B",
-                          trace = T)
+modelB <- 
+  EstimateSplines(
+    z,
+    y,
+    penalized = FALSE,
+    knots = m,
+    degree = 3,
+    quantile_based = FALSE,
+    trace = FALSE
+  )
 # Extraction of weighted basis matrix for location: ----
 B_weighted_Z_loc <- modelB$weighted_basis$location
 
-# Visualization of weighted basis functions: ----
-PlotBasisCurves(B_weighted_Z_loc, legend = FALSE)
+plt_weighted_basis <-
+  PlotBasisCurves(B_weighted_Z_loc, legend = "paper") +
+  theme(plot.title = element_text(face="bold", size = 14))
+plt_weighted_basis
 
-#----------------------
-
-
-
+# Export ----
+png("./Paper/Graphics/weighted_basis.png", width = 600)
+plt_weighted_basis
+dev.off()

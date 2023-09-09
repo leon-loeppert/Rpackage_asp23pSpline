@@ -45,6 +45,15 @@
 #' @import cowplot
 #' @export PlotBasisCurves
 PlotBasisCurves <- function(Z, legend = FALSE) {
+  
+  # Internal use for our paper only:
+    # when legend = "paper" the "Note" below the plot is removed as well
+  if (legend == "paper") {
+    paper_indicator <- TRUE
+    legend <- FALSE
+  } else {
+    paper_indicator <- FALSE
+  }
  
   # Extract needed parameters from attributes
   attrZ <- attributes(Z)
@@ -72,7 +81,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   
   plt <- 
     plt +
-    geom_line(show.legend = legend) +
+    geom_line(show.legend = legend, lwd = 1) +
     geom_vline(
       xintercept = knots_vec,
       lty = 2,
@@ -99,37 +108,40 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
   m <- attrZ$knots
   knots_arrangement <- attrZ$knots_arrangement
   
-  # Creating the caption text
-  plt <- plt + theme(plot.margin = unit(c(1,1,1.8,1), "lines"))
-  plt <- 
-    ggdraw(plt) +
-    draw_label(
-      substitute(
-        italic(paste("Note:")) ~
-          "There are" ~ d ~ "basis functions are of degree" ~ l ~ "and based on" ~ m ~ knots_arrangement ~ "knots."
-        ),
-      x = 0.090, y = 0.035, size = 8, hjust = 0, vjust = 0
-    ) 
-  
-  if(basis_type == "weighted and penalized") {
-    opt_lambda <- attrZ$penalization_parameter
-    opt_lambda_formatted <- sprintf("%.2f", opt_lambda)
+  # Creating "Note" below the plot
+  if(!paper_indicator) {
     
-    plt <-
-      plt + 
+    plt <- plt + theme(plot.margin = unit(c(1,1,1.8,1), "lines"))
+    plt <- 
+      ggdraw(plt) +
       draw_label(
         substitute(
-          "         The dashed vertical lines represent the knot's positions. Optimal penalization parameter:" 
-          ~lambda~ "=" ~opt_lambda_formatted),
-        x = 0.090, y = 0.01, size = 8, hjust = 0, vjust = 0
-      )
-  } else {
-    plt <- 
-      plt +
-      draw_label(
-        substitute("         The dashed vertical lines represent the knot's positions."),
-                   x = 0.090, y = 0.01, size = 8, hjust = 0, vjust = 0
+          italic(paste("Note:")) ~
+            "There are" ~ d ~ "basis functions are of degree" ~ l ~ "and based on" ~ m ~ knots_arrangement ~ "knots."
+        ),
+        x = 0.090, y = 0.035, size = 8, hjust = 0, vjust = 0
+      ) 
+    
+    if(basis_type == "weighted and penalized") {
+      opt_lambda <- attrZ$penalization_parameter
+      opt_lambda_formatted <- sprintf("%.2f", opt_lambda)
+      
+      plt <-
+        plt + 
+        draw_label(
+          substitute(
+            "         The dashed vertical lines represent the knot's positions. Optimal penalization parameter:" 
+            ~lambda~ "=" ~opt_lambda_formatted),
+          x = 0.090, y = 0.01, size = 8, hjust = 0, vjust = 0
         )
+    } else {
+      plt <- 
+        plt +
+        draw_label(
+          substitute("         The dashed vertical lines represent the knot's positions."),
+          x = 0.090, y = 0.01, size = 8, hjust = 0, vjust = 0
+        )
+    } 
   }
   return(plt)
 }
