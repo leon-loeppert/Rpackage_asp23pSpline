@@ -35,7 +35,6 @@ EstimateBSpline <- function(Z, y) {
   mu <- fit$location
   sigma <- fit$scale # equals exp(Z %*% gamma) - Log Link
   
-  
   # Degrees of freedom
   df <- modelB$df
   df_residual <- modelB$df.residual

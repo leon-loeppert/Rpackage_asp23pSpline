@@ -248,7 +248,8 @@ EstimateSplines <-
         )
     
       # Calculation of P-Spline: ----
-    } else if (spline_type == "P") {
+    } 
+    else if (spline_type == "P") {
       estimation <-
         tryCatch({
           EstimatePSpline(
