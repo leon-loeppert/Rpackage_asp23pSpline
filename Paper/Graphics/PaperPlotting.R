@@ -39,7 +39,8 @@ for(d in 0:3) {
 title <- ggdraw() + 
   draw_label(
     paste("Basis functions with", m, "knots"),
-    fontface = 'bold'
+    fontface = 'bold',
+    size = 16
   ) 
 basis_grid <- 
   plot_grid(
@@ -60,14 +61,22 @@ basis_grid
 dev.off() # ggsave() funktioniert bei mir grad irgendwie nicht.
 
 # ---- Weighted basis functions ----
+set.seed(22)
+data <- GenerateData(
+  n = 400,
+  randomness = TRUE,
+  min = 0,
+  max = 25
+)
 
 modelB <- 
   EstimateSplines(
-    z,
-    y,
+    data$x,
+    data$y,
     penalized = FALSE,
     knots = m,
     degree = 3,
+    init_method = "WLS",
     quantile_based = FALSE,
     trace = FALSE
   )
@@ -76,10 +85,30 @@ B_weighted_Z_loc <- modelB$weighted_basis$location
 
 plt_weighted_basis <-
   PlotBasisCurves(B_weighted_Z_loc, legend = "paper") +
-  theme(plot.title = element_text(face="bold", size = 14))
+  theme(plot.title = element_text(face="bold", size = 16))
+
+# Adding data behind it:
+plt_weighted_basis$layers <- 
+  c(geom_point(data = data, aes(x = x, y = y), alpha = 0.4, inherit.aes = FALSE), 
+    plt_weighted_basis$layers)
 plt_weighted_basis
 
 # Export ----
 png("./Paper/Graphics/weighted_basis.png", width = 600)
 plt_weighted_basis
+dev.off()
+
+# ---- B-Spline ----
+
+plt_BP <- 
+  PlotSplines(
+    modelB,
+    CI = FALSE,
+    legend = "paper") +
+  theme(plot.title = element_text(face="bold", size = 16))
+plt_BP
+
+# Export ----
+png("./Paper/Graphics/b_spline.png", width = 600)
+plt_BP
 dev.off()

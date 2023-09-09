@@ -238,6 +238,16 @@ PlotSplines <-
     show_data = TRUE,
     data = NULL
     ) {
+    
+    # Internal use for our paper only:
+    # when legend = "paper" the "Note" below the plot is removed as well
+    if (legend == "paper") {
+      paper_indicator <- TRUE
+      legend <- FALSE
+    } else {
+      paper_indicator <- FALSE
+    }
+    
     # No problem when accidentally (due to lazyness) a data frame is entered as first or second argument
     # without explicitly specifiying "data = ".
     # It automatically matches it to data argument
@@ -586,66 +596,68 @@ PlotSplines <-
         ggtitle("Data and underlying generating process")
     }
     
-    # Adding note below plot via ggdraw (cowplot)
-    if (legend & (show_B | show_P)) {
-      plt <- plt + theme(plot.margin = unit(c(1,1,2.4,1), "lines"))
-      ypos <- 0.04
-      
-      if (show_B & show_P) {
-        m_B <- basis_info_B$knots$m
-        m_P <- basis_info_P$knots$m
-        knots_arrangement_B <- basis_info_B$knots$knots_arrangement
-        knots_arrangement_P <- basis_info_P$knots$knots_arrangement
-        l_B <- basis_info_B$degree
-        l_P <- basis_info_P$degree
-        d_B <- basis_info_B$number_basis_functions
-        d_P <- basis_info_P$number_basis_functions
+    # Adding note below plot via ggdraw (cowplot package)
+    if(!paper_indicator) {
+      if (legend & (show_B | show_P)) {
+        plt <- plt + theme(plot.margin = unit(c(1,1,2.4,1), "lines"))
+        ypos <- 0.04
         
-        lambda_mu_formatted <- sprintf("%.2f", lambda_mu)
-        lambda_sigma_formatted <- sprintf("%.2f", lambda_sigma)
-  
-        plt <- ggdraw(plt) +
-        draw_label(
-          substitute(
-            italic(paste("Note:")) ~
-            " The B-/P-Spline has" ~ d_B*"/"*d_P ~ "underlying basis functions of degree" ~ l_B*"/"*l_P ~ "and based on" ~ m_B*"/"*m_P ~ knots_arrangement_B*"/"*knots_arrangement_P ~ "knots."
-          ),
-          x = 0.090, y = ypos, size = 8, hjust = 0, vjust = 0
-        ) +
-        draw_label(
-          substitute(
-            "          Optimal penalization parameters:" ~ lambda[mu] ~ "=" ~ lambda_mu_formatted ~
-            "and" ~ lambda[sigma] ~ "=" ~ lambda_sigma_formatted
-            ),
-          x = 0.090, y = ypos - 0.03, size = 8, hjust = 0, vjust = 0)
-        } else {
-        m <- basis_info$knots$m
-        l <- basis_info$degree
-        d <- basis_info$number_basis_functions
-        knots_arrangement <- basis_info$knots$knots_arrangement
-        
-        plt <- ggdraw(plt) +
-          draw_label(
-            substitute(
-              italic(paste("Note:")) ~ " The" ~
-                type ~ "has" ~ d ~ "underlying basis functions of degree" ~ l ~ "and based on" ~ m ~ knots_arrangement ~ "knots."
-            ),
-            x = 0.090, y = ypos, size = 8, hjust = 0, vjust = 0
-          )
-        
-        if(show_P) {
+        if (show_B & show_P) {
+          m_B <- basis_info_B$knots$m
+          m_P <- basis_info_P$knots$m
+          knots_arrangement_B <- basis_info_B$knots$knots_arrangement
+          knots_arrangement_P <- basis_info_P$knots$knots_arrangement
+          l_B <- basis_info_B$degree
+          l_P <- basis_info_P$degree
+          d_B <- basis_info_B$number_basis_functions
+          d_P <- basis_info_P$number_basis_functions
+          
           lambda_mu_formatted <- sprintf("%.2f", lambda_mu)
           lambda_sigma_formatted <- sprintf("%.2f", lambda_sigma)
-          plt <-
-            plt +
+          
+          plt <- ggdraw(plt) +
+            draw_label(
+              substitute(
+                italic(paste("Note:")) ~
+                  " The B-/P-Spline has" ~ d_B*"/"*d_P ~ "underlying basis functions of degree" ~ l_B*"/"*l_P ~ "and based on" ~ m_B*"/"*m_P ~ knots_arrangement_B*"/"*knots_arrangement_P ~ "knots."
+              ),
+              x = 0.090, y = ypos, size = 8, hjust = 0, vjust = 0
+            ) +
             draw_label(
               substitute(
                 "          Optimal penalization parameters:" ~ lambda[mu] ~ "=" ~ lambda_mu_formatted ~
                   "and" ~ lambda[sigma] ~ "=" ~ lambda_sigma_formatted
               ),
               x = 0.090, y = ypos - 0.03, size = 8, hjust = 0, vjust = 0)
+        } else {
+          m <- basis_info$knots$m
+          l <- basis_info$degree
+          d <- basis_info$number_basis_functions
+          knots_arrangement <- basis_info$knots$knots_arrangement
+          
+          plt <- ggdraw(plt) +
+            draw_label(
+              substitute(
+                italic(paste("Note:")) ~ " The" ~
+                  type ~ "has" ~ d ~ "underlying basis functions of degree" ~ l ~ "and based on" ~ m ~ knots_arrangement ~ "knots."
+              ),
+              x = 0.090, y = ypos, size = 8, hjust = 0, vjust = 0
+            )
+          
+          if(show_P) {
+            lambda_mu_formatted <- sprintf("%.2f", lambda_mu)
+            lambda_sigma_formatted <- sprintf("%.2f", lambda_sigma)
+            plt <-
+              plt +
+              draw_label(
+                substitute(
+                  "          Optimal penalization parameters:" ~ lambda[mu] ~ "=" ~ lambda_mu_formatted ~
+                    "and" ~ lambda[sigma] ~ "=" ~ lambda_sigma_formatted
+                ),
+                x = 0.090, y = ypos - 0.03, size = 8, hjust = 0, vjust = 0)
+          }
         }
-      }
+      } 
     }
     return(plt)
   }
