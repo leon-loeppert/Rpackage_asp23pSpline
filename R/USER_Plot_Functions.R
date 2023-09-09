@@ -117,7 +117,7 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
       draw_label(
         substitute(
           italic(paste("Note:")) ~
-            "There are" ~ d ~ "basis functions are of degree" ~ l ~ "and based on" ~ m ~ knots_arrangement ~ "knots."
+            "There are" ~ d ~ "basis functions of degree" ~ l ~ "based on" ~ m ~ knots_arrangement ~ "knots."
         ),
         x = 0.090, y = 0.035, size = 8, hjust = 0, vjust = 0
       ) 
@@ -619,7 +619,7 @@ PlotSplines <-
             draw_label(
               substitute(
                 italic(paste("Note:")) ~
-                  " The B-/P-Spline has" ~ d_B*"/"*d_P ~ "underlying basis functions of degree" ~ l_B*"/"*l_P ~ "and based on" ~ m_B*"/"*m_P ~ knots_arrangement_B*"/"*knots_arrangement_P ~ "knots."
+                  " The B-/P-Spline has" ~ d_B*"/"*d_P ~ "underlying basis functions of degree" ~ l_B*"/"*l_P ~ "and is based on" ~ m_B*"/"*m_P ~ knots_arrangement_B*"/"*knots_arrangement_P ~ "knots."
               ),
               x = 0.090, y = ypos, size = 8, hjust = 0, vjust = 0
             ) +
@@ -639,7 +639,7 @@ PlotSplines <-
             draw_label(
               substitute(
                 italic(paste("Note:")) ~ " The" ~
-                  type ~ "has" ~ d ~ "underlying basis functions of degree" ~ l ~ "and based on" ~ m ~ knots_arrangement ~ "knots."
+                  type ~ "has" ~ d ~ "underlying basis functions of degree" ~ l ~ "and is based on" ~ m ~ knots_arrangement ~ "knots."
               ),
               x = 0.090, y = ypos, size = 8, hjust = 0, vjust = 0
             )
