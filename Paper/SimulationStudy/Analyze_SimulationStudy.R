@@ -40,7 +40,7 @@ plot_metric <-
       geom_hline(yintercept = 0, linetype = "dashed") +
       geom_line() +
       labs(
-        colour = "Function",
+        color = "Function",
         title = paste0(
           "Change in ",
           what,
@@ -88,6 +88,7 @@ compare_metrics <-
       geom_line(aes(y = get(metrics_P), colour = "P-Spline")) +
       labs(
         linetype = "Function",
+        color = "Spline type",
         title = title,
         x = "n",
         y = ylab
