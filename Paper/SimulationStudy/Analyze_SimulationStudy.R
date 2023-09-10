@@ -80,8 +80,8 @@ compare_metrics <-
         )
       }
     
-    metrics_B <- paste0("avg_", what, "_B_", parameter)
-    metrics_P <- paste0("avg_", what, "_P_", parameter)
+    metrics_B <- paste0("avg_", what, "_B_", param)
+    metrics_P <- paste0("avg_", what, "_P_", param)
     
     ggplot(data, aes(x = n, linetype = factor(Source))) +
       geom_hline(yintercept = 0, linetype = "dashed") +
