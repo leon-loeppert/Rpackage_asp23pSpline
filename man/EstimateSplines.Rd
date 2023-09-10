@@ -11,7 +11,7 @@ EstimateSplines(
   knots = 30,
   degree = 3,
   quantile_based = FALSE,
-  init_method = "PWLS",
+  init_method = "WLS",
   knot_reduction = TRUE,
   outer_tol = 1e-05,
   mu_tol = 1e-05,
@@ -41,11 +41,11 @@ When numerical errors occur our algorithm implements an automatic knot reduction
 
 \item{quantile_based}{logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).}
 
-\item{init_method}{one of \code{"PWLS"} (default) (=\emph{Penalized Weighted Least squares}), \code{"WLS"} (=\emph{Weighted Least squares}), \code{"B"} (=\emph{B-Spline}) or \code{"samplestats"} (=\emph{mean and standard deviation}). 
+\item{init_method}{one of \code{"PWLS"} (=\emph{Penalized Weighted Least squares}), \code{"WLS"} (=\emph{Weighted Least squares}), \code{"B"} (=\emph{B-Spline}) or \code{"samplestats"} (=\emph{mean and standard deviation}). 
 Specifies the initialization method for the optimization algorithms for B- and P-Splines, respectively. 
 The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ significantly depending on the initialization method.
 When input equals \code{"B"} the P-Spline estimation will be initialized with a previously fitted B-Spline model.
-If \code{"PWLS"} is selected but the desired output is a B-Spline, it automatically changes the method to \code{"WLS"}.}
+If \code{"PWLS"} is selected but the desired output is a B-Spline, it automatically changes the method to \code{"WLS"}. Generally, \code{"PWLS"} should be chosen with care since a good guess for initial penalization parameters is necessary for \code{init_lambda_mu} and \code{init_lambda_sigma}.}
 
 \item{knot_reduction}{logical. If \code{TRUE} our program automatically reduces the number of knots when a numerical error with current settings appears (e.g., singularity).
 This often happens when too few observations come together with too many knots set by the user.}
