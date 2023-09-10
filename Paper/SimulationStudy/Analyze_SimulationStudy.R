@@ -1,19 +1,17 @@
-#############################
-# Visualize the performance measurements:
+############################################
+# Visualize the performance measures:
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
-library(dplyr)
-# Load metrics
-metrics_func1 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func1.rds")
-metrics_func2 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func2.rds")
-metrics_func3 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func3.rds")
-metrics_func4 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func4.rds")
-metrics_func5 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func5.rds")
-metrics_func6 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func6.rds")
-metrics_func7 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func7.rds")
-metrics_func8 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func8.rds")
-metrics_func9 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func9.rds")
-metrics_func10 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func10.rds")
+############################################
 
+library(dplyr)
+
+# Load metrics
+metrics_data <- list.files("./Paper/SimulationStudy/MetricsData", 
+                           pattern = "^metrics_func", full.names = TRUE)
+do.call(assign, c(
+  tools::file_path_sans_ext(basename(metrics_data)),
+  lapply(metrics_data, readRDS)
+))
 
 # Combine data for plotting
 metrics_names <- ls(pattern = "^metrics_f")
