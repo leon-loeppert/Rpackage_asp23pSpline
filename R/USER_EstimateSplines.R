@@ -35,11 +35,11 @@
 #' @param penalized logical. Set \code{TRUE} to fit a P-Spline and \code{FALSE} to fit a B-Spline model.
 #' @param degree degree of the basis functions \code{l} (default = \code{3}).
 #' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).
-#' @param init_method one of \code{"PWLS"} (default) (=\emph{Penalized Weighted Least squares}), \code{"WLS"} (=\emph{Weighted Least squares}), \code{"B"} (=\emph{B-Spline}) or \code{"samplestats"} (=\emph{mean and standard deviation}). 
+#' @param init_method one of \code{"PWLS"} (=\emph{Penalized Weighted Least squares}), \code{"WLS"} (=\emph{Weighted Least squares}), \code{"B"} (=\emph{B-Spline}) or \code{"samplestats"} (=\emph{mean and standard deviation}). 
 #' Specifies the initialization method for the optimization algorithms for B- and P-Splines, respectively. 
 #' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ significantly depending on the initialization method.
 #' When input equals \code{"B"} the P-Spline estimation will be initialized with a previously fitted B-Spline model.
-#' If \code{"PWLS"} is selected but the desired output is a B-Spline, it automatically changes the method to \code{"WLS"}.
+#' If \code{"PWLS"} is selected but the desired output is a B-Spline, it automatically changes the method to \code{"WLS"}. Generally, \code{"PWLS"} should be chosen with care since a good guess for initial penalization parameters is necessary for \code{init_lambda_mu} and \code{init_lambda_sigma}.
 #' @param knot_reduction logical. If \code{TRUE} our program automatically reduces the number of knots when a numerical error with current settings appears (e.g., singularity).
 #' This often happens when too few observations come together with too many knots set by the user.
 #' @param outer_tol relative convergence tolerance for the global deviance in the outer iterations.
@@ -146,7 +146,7 @@ EstimateSplines <-
            knots = 30, # number of knots
            degree = 3, # degree of basis function
            quantile_based = FALSE, # If FALSE, equidistant knots are created
-           init_method = "PWLS", # Penalized Weighted Least Squares
+           init_method = "WLS", # Weighted Least Squares
            # Controls that do not have to be changed and are working well on default:
            knot_reduction = TRUE,
            outer_tol = 1e-5,

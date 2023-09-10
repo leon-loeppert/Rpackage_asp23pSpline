@@ -17,18 +17,20 @@ InitializeOptim <-
            trace,
            ...) {
    
-    # Unpack additional arguments
+    # Unpack additional arguments and calculate constant inputs
     list2env(list(...), envir = environment())
-    # Calculating penalty matrix and other constant input values
+    tZ <- t(Z)
+    
+    # Calculating penalty matrix
     # For avoiding unnecessary double calculations
     if(penalized) {
       K <- PenaltyMatrix(d, order_penalty_matrix)  
     }
-    tZ <- t(Z)
 
     # Initialization for the P-Spline optimization with ...
     if (init_method == "PWLS") {
       # ... penalized WLS estimation (see Hannes Riebl)
+
       beta_ols <- solve(crossprod(Z)) %*% tZ %*% y
       mu_ols <- Z %*% beta_ols
       
@@ -88,8 +90,7 @@ InitializeOptim <-
         K = 
           if(penalized) 
             {K} else {NULL},
-        tZ = tZ,
-        n = n
+        tZ = tZ
       )
     return(init_output)
   }

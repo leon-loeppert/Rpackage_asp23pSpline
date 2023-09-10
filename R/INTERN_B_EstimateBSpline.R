@@ -25,6 +25,16 @@ EstimateBSpline <-
     maxit_outer,
     trace,
     ...) {
+    
+    list2env(list(...), envir = environment())
+    
+    # Check for negative degrees of freedom
+    d <- knots + degree - 1
+    df <- 2 * d
+    df_residual <- n - df
+    if (df_residual <= 0) {
+      stop("Negative degrees of freedom. You are estimating more parameters than you have observations. Try to reduce knots.")
+    }
 
     # Calculate basis matrix based on knots and degree
     Z <-
@@ -39,7 +49,6 @@ EstimateBSpline <-
     
     # Unpack and calculate constants
     attrZ <- attributes(Z)
-    d <- attrZ$number_basis_functions
     
     # Initialize sigma and mu depending on chosen method
     init_results <- 
@@ -50,6 +59,7 @@ EstimateBSpline <-
         trace = trace,
         z = z,
         d = d,
+        n = n,
         ...
         ) 
     list2env(init_results, envir = environment()) # returns  mu, sigma, K, tZ, n
@@ -61,7 +71,6 @@ EstimateBSpline <-
       phi <- 1
       miny <- min(y)
       maxy <- max(y)
-      quant_t <- qt(0.95, df = (n - 2 * d))
       
       # Initialize trace
       if (trace) {
@@ -214,11 +223,11 @@ EstimateBSpline <-
       # Check for plausiblity if sigma:
         # Sometimes sigma values shoot up without a significant change in global deviance
         # this happens especially with few observations
-        # and leads to wrong estimation; it is recommended to reduce knots then
-      upperCI <- mu + quant_t * sigma
-      lowerCI <- mu - quant_t * sigma
+        # and leads to wrong estimation; it is recommended to reduce knots then 
+      y_range <- maxy - miny
+      CI_range <- max(2 * qt(0.975, df_residual) * sigma)
       
-      if (any(lowerCI < 10 * miny) | any(upperCI > 10 * maxy)) {
+      if (CI_range > 10 * y_range) {
         if(trace) {
           cat("Convergence problems. Unreliable values for sigma.\n",
               "--------------------------------------------------------------\n")
@@ -239,10 +248,6 @@ EstimateBSpline <-
       weighted_Z_scale <-
         CreateWeightedBasis(Z, gamma, parameter = "scale")
       
-      
-      # Degrees of freedom
-      df <- 2 * d
-      df_residual <- n - df
       
       # Calculate variance-covariance matrix of estimation coefficients
       W <- diag(1/c(sigma)^2)
