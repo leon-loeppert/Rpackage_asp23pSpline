@@ -23,12 +23,12 @@ set.seed(9)
 # Data simulation: ----
 data <-
   GenerateData(
-    n = 500,
+    n = 50,
     randomness = TRUE,
     min = 0,
     max = 25
   )
-z <- data$x 
+x <- data$x 
 y <- data$y
 
 # Plot data: ----
@@ -40,13 +40,13 @@ PlotSplines(data = data)
 ###################
 
 # Set parameters: ----
-a <- min(z) # left border; recommended to set min(z)
-b <- max(z) # right border; recommended to set max(z)
+a <- min(x) # left border; recommended to set min(z)
+b <- max(x) # right border; recommended to set max(z)
 m <- 30 # number of knots 
 l <- 3 # degree of the Basis Functions
 
 # Creation of basis matrix: ----
-Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
+Z <- CreateBasis(z = x, a, b, m, l, quantile_based = FALSE)
 
 # Visualization of basis functions: ----
 PlotBasisCurves(Z, legend = FALSE)
@@ -59,7 +59,7 @@ PlotBasisCurves(Z, legend = FALSE)
 # Estimation of location, scale and its components: ----
 modelB <- 
   EstimateSplines(
-    data$x, data$y, 
+    x, y, 
     penalized = FALSE,
     knots = m, degree = l,
     init_method = "WLS",
@@ -91,7 +91,7 @@ plotB <-
     modelB,
     CI = TRUE,
     level = 0.95,
-    legend = TRUE
+    legend = TRUE, show_DGP = T
     )
 plotB
 
@@ -103,7 +103,7 @@ plotB
 # Estimation of location, scale and its components: ----
 modelP <-
   EstimateSplines(
-    data$x, data$y, 
+    x, y, 
     penalized = TRUE,
     knots = m, degree = l,
     quantile_based = FALSE,

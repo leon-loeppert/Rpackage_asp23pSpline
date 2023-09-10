@@ -268,7 +268,7 @@ outerP <-
       y_range <- maxy - miny
       CI_range <- max(2 * 1.96 * sigma)
       
-      if (CI_range > 10 * y_range) {
+      if (CI_range > 5 * y_range) {
       if(trace) {
         cat("Convergence problems. Unreliable values for sigma.\n",
             "---------------------------------------------------------------------------\n")

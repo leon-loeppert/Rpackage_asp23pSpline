@@ -227,7 +227,7 @@ EstimateBSpline <-
       y_range <- maxy - miny
       CI_range <- max(2 * qt(0.975, df_residual) * sigma)
       
-      if (CI_range > 10 * y_range) {
+      if (CI_range > 5 * y_range) {
         if(trace) {
           cat("Convergence problems. Unreliable values for sigma.\n",
               "--------------------------------------------------------------\n")

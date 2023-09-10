@@ -174,7 +174,10 @@ RunSimulationStudy <-
                                    trace = FALSE)},
                   silent = TRUE)
             
-            # Rerun current simulation run on numerical computation error 
+            # Rerun current simulation run on numerical computation error
+            # This happens only three times (Function 8, n = 50, run 8, 16, 26)
+            # Could be that the function and generated data is very unlucky here such that singularity occurs
+            # Instead of imputing NA, we deal with this by generating new data from the same DGP
             if(inherits(modelB, "try-error")) { 
               message("B")
               message("  Computational error in simulation run ", sim_run, ".", " Simulating new data.")
