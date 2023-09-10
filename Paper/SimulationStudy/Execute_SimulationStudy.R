@@ -8,9 +8,9 @@ source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 set.seed(123)
 
 # Study parameters 
-n_vec <- c(50, 100, 200, 300, 500, 800) # Proposal: c(50, 100, 200, 300, 500, 800)
+n_vec <- c(100, 200, 300, 500, 800,1500,2000) # Proposal: c(100, 200, 300, 500, 800,1500,2000)
 simulation_runs <- 30 # Proposal: 30
-n_functions <- 1  # Proposal: 10
+n_functions <- 10  # Proposal: 10
 study_B <- TRUE
 study_P <- TRUE
 
