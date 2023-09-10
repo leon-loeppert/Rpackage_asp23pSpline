@@ -8,10 +8,13 @@ library(dplyr)
 # Load metrics
 metrics_data <- list.files("./Paper/SimulationStudy/MetricsData", 
                            pattern = "^metrics_func", full.names = TRUE)
-do.call(assign, c(
-  tools::file_path_sans_ext(basename(metrics_data)),
-  lapply(metrics_data, readRDS)
-))
+for (i in 1:length(metrics_data)) {
+  assign(
+    tools::file_path_sans_ext(basename(metrics_data))[i],
+    readRDS(metrics_data[i])
+  )
+}
+
 
 # Combine data for plotting
 metrics_names <- ls(pattern = "^metrics_f")
