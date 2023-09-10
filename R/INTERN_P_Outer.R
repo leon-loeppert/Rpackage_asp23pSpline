@@ -265,10 +265,10 @@ outerP <-
       # Sometimes sigma values shoot up without a significant change in global deviance
       # this happens especially with few observations
       # and leads to wrong estimation; it is recommended to reduce knots then
-    upperCI <- mu + 1.96 * sigma
-    lowerCI <- mu - 1.96 * sigma
-    
-    if (any(lowerCI < 10 * miny) | any(upperCI > 10 * maxy)) {
+      y_range <- maxy - miny
+      CI_range <- max(2 * 1.96 * sigma)
+      
+      if (CI_range > 10 * y_range) {
       if(trace) {
         cat("Convergence problems. Unreliable values for sigma.\n",
             "---------------------------------------------------------------------------\n")
