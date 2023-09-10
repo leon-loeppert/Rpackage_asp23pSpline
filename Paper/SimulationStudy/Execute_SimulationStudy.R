@@ -11,6 +11,7 @@ set.seed(123)
 n_vec <- c(100, 300, 500, 800, 1500) # Proposal: c(50, 100, 200, 300, 500, 800)
 simulation_runs <- 80 # Proposal: 30
 n_functions <- 2  # Proposal: 10
+
 study_B <- TRUE
 study_P <- TRUE
 

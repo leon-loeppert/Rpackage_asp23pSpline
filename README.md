@@ -25,7 +25,8 @@ process not only models varying location (= mean or $\mathbf{\mu}$) but
 also scale (= standard deviation or $\mathbf{\sigma}$) across the data.
 The foundation of estimating the non-linear effect of one covariate on a
 gaussian response with Splines is the implementation of basis functions
-via `GenerateBasis()`.
+via `GenerateBasis()`. Although a function is provided to generate the
+data, it is possible and also desirable to upload your own data set.
 
 The main function of our package `EstimateSplines()` integrates these
 calculations and allows the user to fit a B-Spline or P-Spline model for
@@ -35,8 +36,8 @@ Squares* also used by *Hannes Riebl’s* (<hriebl@uni-goettingen.de>)
 *lmls*-package (see [Riebl, H.,
 2022](https://cran.r-project.org/web/packages/lmls/vignettes/lmls.pdf)).
 Our P-Spline optimization algorithm is an adapted version of the so
-called *RS-algorithm* by [Stasinopoulos et
-al. (2017)](https://doi.org/10.1201/b21973). Basically, this is an
+called *RS-algorithm* by [Stasinopoulos et al.;
+2017](https://doi.org/10.1201/b21973). Basically, this is an
 *iteratively reweighted least squares algorithm*, where the vector of
 $\mathbf{\mu}$ and $\mathbf{\sigma}$ are alternately optimized while the
 other parameter is held constant, respectively. After each of these so
@@ -257,7 +258,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.30s]
+#> Time elapsed: [0.38s]
 
 summary(modelB)
 #> ==================================================================
@@ -602,7 +603,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4526.6735 
 #> ========================================================================
-#> Time elapsed: [1.19s]
+#> Time elapsed: [1.34s]
 
 summary(modelP)
 #> ==================================================================
