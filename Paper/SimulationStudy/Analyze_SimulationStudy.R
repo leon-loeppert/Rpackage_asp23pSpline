@@ -1,18 +1,19 @@
-#############################
-# Visualize the performance measurements:
+############################################
+# Visualize the performance measures:
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
+############################################
+
 library(dplyr)
+
 # Load metrics
-metrics_func1 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func1.rds")
-metrics_func2 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func2.rds")
-metrics_func3 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func3.rds")
-metrics_func4 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func4.rds")
-metrics_func5 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func5.rds")
-metrics_func6 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func6.rds")
-metrics_func7 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func7.rds")
-metrics_func8 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func8.rds")
-metrics_func9 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func9.rds")
-metrics_func10 <- readRDS("./Paper/SimulationStudy/MetricsData/metrics_func10.rds")
+metrics_data <- list.files("./Paper/SimulationStudy/MetricsData", 
+                           pattern = "^metrics_func", full.names = TRUE)
+for (i in 1:length(metrics_data)) {
+  assign(
+    tools::file_path_sans_ext(basename(metrics_data))[i],
+    readRDS(metrics_data[i])
+  )
+}
 
 
 # Combine data for plotting
@@ -79,8 +80,8 @@ compare_metrics <-
         )
       }
     
-    metrics_B <- paste0("avg_", what, "_B_", parameter)
-    metrics_P <- paste0("avg_", what, "_P_", parameter)
+    metrics_B <- paste0("avg_", what, "_B_", param)
+    metrics_P <- paste0("avg_", what, "_P_", param)
     
     ggplot(data, aes(x = n, linetype = factor(Source))) +
       geom_hline(yintercept = 0, linetype = "dashed") +
