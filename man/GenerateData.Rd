@@ -9,7 +9,7 @@ GenerateData(
   min = NULL,
   max = NULL,
   randomness = TRUE,
-  ordered = FALSE,
+  sorted = FALSE,
   x = NULL,
   params = NULL,
   dgp_scale_only = FALSE
@@ -25,7 +25,7 @@ GenerateData(
 \item{randomness}{logical. Do \code{x} and \code{y} should have random dispersion? 
 If \code{FALSE} equidistant values for \code{x} will be created in the specified interval together with the exact function values of the underlying DGP.}
 
-\item{ordered}{logical. Should the returned data should be ordered by the x-values or not?}
+\item{sorted}{logical. Should the returned data should be sorted by the x-values or not?}
 
 \item{x}{vector of predefined \code{x} values. If not \code{NULL} corresponding random values for \code{y} only will be generated.}
 

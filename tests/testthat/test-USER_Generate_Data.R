@@ -26,7 +26,7 @@ test_that("GenerateData() works", {
     min = 0,
     max = 25,
     randomness = TRUE,
-    ordered = FALSE,
+    sorted = FALSE,
     x = NULL,
     params = NULL,
     dgp_scale_only = FALSE
@@ -41,7 +41,7 @@ test_that("GenerateData() works", {
       min = 0,
       max = 25,
       randomness = TRUE,
-      ordered = FALSE,
+      sorted = FALSE,
       x = NULL,
       params = NULL,
       dgp_scale_only = FALSE
@@ -55,7 +55,7 @@ test_that("GenerateData() works", {
       min = 0,
       max = 25,
       randomness = TRUE,
-      ordered = FALSE,
+      sorted = FALSE,
       x = NULL,
       params = NULL,
       dgp_scale_only = FALSE
@@ -67,7 +67,7 @@ test_that("GenerateData() works", {
       min = 0,
       max = 25,
       randomness = FALSE,
-      ordered = FALSE,
+      sorted = FALSE,
       x = NULL,
       params = NULL,
       dgp_scale_only = FALSE
@@ -80,7 +80,7 @@ test_that("GenerateData() works", {
     min = 0,
     max = 25,
     randomness = FALSE,
-    ordered = FALSE,
+    sorted = FALSE,
     x = NULL,
     params = NULL,
     dgp_scale_only = FALSE
@@ -90,20 +90,20 @@ test_that("GenerateData() works", {
   expect_equal(dists[col(dists) == (row(dists) + 1)],
                rep(data$x[2] - data$x[1], n - 1))
   
-  #not ordered
-  data_ordered <-
+  #not sorted
+  data_sorted <-
     GenerateData(
       n = n,
       min = 0,
       max = 25,
       randomness = FALSE,
-      ordered = TRUE,
+      sorted = TRUE,
       x = NULL,
       params = NULL,
       dgp_scale_only = FALSE
     )
   expect_equal(data$x[order(data$x)],
-               data_ordered$x)
+               data_sorted$x)
   
   #wrong length of parameter vector
   count <- sample(0:50, 1)
@@ -116,7 +116,7 @@ test_that("GenerateData() works", {
       min = 0,
       max = 25,
       randomness = FALSE,
-      ordered = TRUE,
+      sorted = TRUE,
       x = NULL,
       param_list = params,
       dgp_scale_only = FALSE

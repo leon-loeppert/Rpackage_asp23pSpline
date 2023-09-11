@@ -5,16 +5,16 @@
 
 library(dplyr)
 
-# Load metrics
-metrics_data <- list.files("./Paper/SimulationStudy/MetricsData", 
-                           pattern = "^metrics_func", full.names = TRUE)
-for (i in 1:length(metrics_data)) {
-  assign(
-    tools::file_path_sans_ext(basename(metrics_data))[i],
-    readRDS(metrics_data[i])
-  )
-}
-
+## Load metrics
+#metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-1", 
+#                           pattern = "^metrics_func", full.names = TRUE)
+#for (i in 1:length(metrics_data)) {
+#  assign(
+#    tools::file_path_sans_ext(basename(metrics_data))[i],
+#    readRDS(metrics_data[i])
+#  )
+#}
+#
 
 # Combine data for plotting
 metrics_names <- ls(pattern = "^metrics_f")
@@ -108,8 +108,8 @@ compare_metrics <-
 plot_metric("mse", "B", "mu")
 # Bias
 plot_metric("bias", "B", "mu")
-# ESD
-plot_metric("esd", "B", "mu")
+# ESE
+plot_metric("ese", "B", "mu")
 
 ####################
 ### P-Spline Mu
@@ -118,8 +118,8 @@ plot_metric("esd", "B", "mu")
 plot_metric("mse", "P", "mu")
 # Bias
 plot_metric("bias", "P", "mu")
-# ESD
-plot_metric("esd", "P", "mu")
+# ESE
+plot_metric("ese", "P", "mu")
 
 
 ####################
@@ -129,8 +129,8 @@ plot_metric("esd", "P", "mu")
 plot_metric("mse", "B", "sigma")
 # Bias
 plot_metric("bias", "B", "sigma")
-# ESD
-plot_metric("esd", "B", "sigma")
+# ESE
+plot_metric("ese", "B", "sigma")
 
 ####################
 ### P-Spline Sigma
@@ -139,8 +139,8 @@ plot_metric("esd", "B", "sigma")
 plot_metric("mse", "P", "sigma")
 # Bias
 plot_metric("bias", "P", "sigma")
-# ESD
-plot_metric("esd", "P", "sigma")
+# ESE
+plot_metric("ese", "P", "sigma")
 
 
 
@@ -152,8 +152,8 @@ plot_metric("esd", "P", "sigma")
 compare_metrics("mse", "mu")
 # Bias
 compare_metrics("bias", "mu")
-# ESD
-compare_metrics("esd", "mu")
+# ESE
+compare_metrics("ese", "mu")
 
 ############################
 ### Compare B- and P-Spline
@@ -163,5 +163,6 @@ compare_metrics("esd", "mu")
 compare_metrics("mse", "sigma")
 # Bias
 compare_metrics("bias", "sigma")
-# ESD
-compare_metrics("esd", "sigma")
+# ESE
+compare_metrics("ese", "sigma")
+
