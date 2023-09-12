@@ -1,16 +1,19 @@
 # Load package and source Simulation Study Code
 library(asp23pSpline)
-source("./Paper/SimulationStudy/Simulation_Study_SourceCode2.R")
+library(doParallel)
+library(doRNG)
+source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
 # Initialize simulation study ----
 
 # Set seed for reproducibility
-set.seed(123)
+#RNGkind("L'Ecuyer-CMRG")
+#set.seed(123)
 
 # Study parameters 
-n_vec <- c(100, 500, 800, 2000) # Proposal: c(50, 100, 200, 300, 500, 800)
-simulation_runs <- 10 # Proposal: 30
-n_functions <- 1  # Proposal: 10
+n_vec <- c(50, 100, 300, 500, 800, 1200, 1500)
+simulation_runs <- 400
+n_functions <- 10
 
 study_B <- TRUE
 study_P <- TRUE
@@ -20,9 +23,16 @@ m <- 30
 l <- 3 
 d <- m + l - 1
 
-# Run simulation study ----
+# Run simulation study with parallelization ----
+n_cores <- detectCores()
+cl <- makeCluster(n_cores)
+registerDoParallel(cl)
+
 RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_P)
 
+env <- foreach:::.foreachGlobals
+rm(list=ls(name=env), pos=env)
+stopCluster(cl)
 
 # Save files for further analysis ----
 output_files <- grep("^metrics_func", ls(), value = TRUE)

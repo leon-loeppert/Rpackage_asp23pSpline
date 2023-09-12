@@ -23,7 +23,6 @@ library(asp23pSpline)
 #' @param study_P Boolean if the P-Spline should be looked at with the simulation run
 RunSimulationStudy <- 
   function(m, l, d, n_vec, n_sim, n_functions, study_B = TRUE, study_P = TRUE) {
-
     # Record start time for the simulation study
     start_time <- Sys.time()
     time_elapsed <- NA
@@ -34,12 +33,12 @@ RunSimulationStudy <-
     # Functions for calculating real values of mu and sigma:
     RealMu <-
       function(x, params) {
-        mu <- GenerateData(x = x, params = params, sorted = TRUE)$y
+        mu <- asp23pSpline::GenerateData(x = x, params = params, sorted = TRUE)$y
         return(mu)
       }
     RealSigma <- 
       function(x, params) {
-        sigma <- GenerateData(x = x, params = params, sorted = TRUE, dgp_scale_only = TRUE)$y
+        sigma <- asp23pSpline::GenerateData(x = x, params = params, sorted = TRUE, dgp_scale_only = TRUE)$y
         return(sigma)
       }
     
@@ -122,7 +121,7 @@ RunSimulationStudy <-
         
         message(paste0(" Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]\n"))
         message(paste(" Function", func, "of", n_functions))
-        message(paste(" Now running with", n, "obervations of n-vector", paste(n_vec, collapse = ", ")))
+        message(paste(" Now running with", n, "observations of n-vector", paste(n_vec, collapse = ", ")))
         
         # Initialize vector z with equidistant data points to analyze estimated and real value at given datapoints for x
         z <- seq(0, 25, length.out = n) # we stay with the interval [0, 25] throughout the whole simulation study
@@ -154,14 +153,14 @@ RunSimulationStudy <-
           message(paste("  Simulation run", sim_run, "of", n_sim))
           
           # Generate data
-          data <- GenerateData(x = z, params = params, sorted = TRUE)
+          data <- asp23pSpline::GenerateData(x = z, params = params, sorted = TRUE)
           y <- data$y
           
           
           # Estimate B-Spline ----
           if(study_B) {
             modelB <- 
-              try({EstimateSplines(x = z, y = y, 
+              try({asp23pSpline::EstimateSplines(x = z, y = y, 
                                    penalized = FALSE,
                                    init_method = "WLS",
                                    knots = m, degree = l,
@@ -182,7 +181,7 @@ RunSimulationStudy <-
             
             modelP <-
               try({
-                EstimateSplines(
+                asp23pSpline::EstimateSplines(
                   z, y, 
                   knots = m, degree = l,
                   penalized = TRUE,
@@ -356,4 +355,5 @@ RunSimulationStudy <-
     message(paste0("Total time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
     
     message("##################################")
+    #return(metrics)
   }
