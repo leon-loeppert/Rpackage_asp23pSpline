@@ -50,7 +50,7 @@ data <- GenerateData(
   randomness = TRUE,
   min = 0,
   max = 25,
-  ordered = TRUE
+  sorted = TRUE
 )
 
 z <- data$x 

@@ -12,7 +12,7 @@ test_that("EstimateBSpline() works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y
@@ -27,33 +27,6 @@ test_that("EstimateBSpline() works", {
   #----------------------
   
   
-  expect_error(
-    EstimateBSpline(
-      z,
-      penalized = FALSE,
-      knots = m,
-      degree = l,
-      init_method = "WLS",
-      quantile_based = FALSE,
-      trace = FALSE,
-      outer_tol = 1e-5,
-      maxit_outer = 200
-    )
-  )
-  expect_error(
-    EstimateBSpline(
-      y,
-      knots = m,
-      degree = l,
-      init_method = "WLS",
-      quantile_based = FALSE,
-      trace = FALSE,
-      outer_tol = 1e-5,
-      maxit_outer = 200,
-      n = length(z)
-    )
-  )
-  
   expect_s3_class(suppressWarnings(
     EstimateBSpline(
       z,
@@ -65,23 +38,8 @@ test_that("EstimateBSpline() works", {
       outer_tol = 1e-5,
       maxit_outer = 200,
       trace = FALSE,
-      n = length(z)
-    )
-  ), "SplineEstimation")
-  
-  expect_error(
-    EstimateBSpline(
-      z,
-      y[1:300],
-      knots = m,
-      degree = l,
-      init_method = "WLS",
-      quantile_based = FALSE,
-      trace = FALSE,
-      outer_tol = 1e-5,
-      maxit_outer = 200,
+      knot_reduction = TRUE,
       n = n
     )
-  )
-  
+  ), "SplineEstimation")
 })

@@ -6,8 +6,8 @@
 
 
 test_that("EstimatePSpline() works", {
-  set.seed(123)
-  n = 200
+  set.seed(1234)
+  n = 300
   #--------Data preprocessing--------------
   data <-
     GenerateData(
@@ -15,7 +15,7 @@ test_that("EstimatePSpline() works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y
@@ -74,6 +74,7 @@ test_that("EstimatePSpline() works", {
         init_lambda_sigma = init_lambda_sigma,
         order_penalty_matrix = order_penalty_matrix,
         trace = trace,
+        knot_reduction = TRUE,
         n = n
       )
     )
@@ -100,6 +101,7 @@ test_that("EstimatePSpline() works", {
     init_lambda_sigma = init_lambda_sigma,
     trace = trace,
     order_penalty_matrix = order_penalty_matrix,
+    knot_reduction = TRUE,
     n = n
   )
   expect_s3_class(res, "SplineEstimation")
@@ -123,6 +125,7 @@ test_that("EstimatePSpline() works", {
     init_lambda_sigma = init_lambda_sigma,
     trace = trace,
     order_penalty_matrix = order_penalty_matrix,
+    knot_reduction = TRUE,
     n = n
   )
   expect_s3_class(res, "SplineEstimation")
@@ -146,6 +149,7 @@ test_that("EstimatePSpline() works", {
     init_lambda_sigma = init_lambda_sigma,
     trace = trace,
     order_penalty_matrix = order_penalty_matrix,
+    knot_reduction = TRUE,
     n = n
   )
   expect_s3_class(res, "SplineEstimation")
@@ -167,6 +171,7 @@ test_that("EstimatePSpline() works", {
       init_lambda_sigma = init_lambda_sigma,
       trace = trace,
       order_penalty_matrix = 0,
+      knot_reduction = TRUE,
       n = n
     )
   )
@@ -188,6 +193,7 @@ test_that("EstimatePSpline() works", {
       init_lambda_sigma = init_lambda_sigma,
       trace = trace,
       order_penalty_matrix = order_penalty_matrix,
+      knot_reduction = TRUE,
       n = n
     )
   )

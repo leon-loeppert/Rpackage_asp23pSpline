@@ -114,7 +114,7 @@ data <- GenerateData(
   randomness = TRUE,
   min = 0,
   max = 25,
-  ordered = TRUE
+  sorted = TRUE
 )
 
 z <- data$x 
@@ -258,7 +258,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.38s]
+#> Time elapsed: [0.35s]
 
 summary(modelB)
 #> ==================================================================
@@ -603,7 +603,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4526.6735 
 #> ========================================================================
-#> Time elapsed: [1.34s]
+#> Time elapsed: [1.37s]
 
 summary(modelP)
 #> ==================================================================

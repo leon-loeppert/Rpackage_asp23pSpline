@@ -12,7 +12,7 @@ test_that("Class_SplineEstimation works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y

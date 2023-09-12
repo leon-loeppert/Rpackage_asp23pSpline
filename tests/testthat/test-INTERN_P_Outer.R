@@ -15,7 +15,7 @@ test_that("Outer() works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y
@@ -88,6 +88,7 @@ test_that("Outer() works", {
     init_lambda_mu,
     init_lambda_sigma,
     trace,
+    knot_reduction = TRUE,
     tZ = tZ,
     K = K,
     n = n

@@ -10,7 +10,7 @@ test_that("CreateKnots() works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y
@@ -76,7 +76,7 @@ test_that("indBasis() works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y

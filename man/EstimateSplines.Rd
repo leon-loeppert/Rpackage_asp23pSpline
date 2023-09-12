@@ -47,7 +47,7 @@ The algorithm should converge to approximately the same values of \eqn{\hat{\mu}
 When input equals \code{"B"} the P-Spline estimation will be initialized with a previously fitted B-Spline model.
 If \code{"PWLS"} is selected but the desired output is a B-Spline, it automatically changes the method to \code{"WLS"}. Generally, \code{"PWLS"} should be chosen with care since a good guess for initial penalization parameters is necessary for \code{init_lambda_mu} and \code{init_lambda_sigma}.}
 
-\item{knot_reduction}{logical. If \code{TRUE} our program automatically reduces the number of knots when a numerical error with current settings appears (e.g., singularity).
+\item{knot_reduction}{logical. If \code{TRUE} our program automatically reduces the number of knots when a numerical error with current settings appears (e.g., singularity) or when global deviance or estimated parameter values shoot up in optimization.
 This often happens when too few observations come together with too many knots set by the user.}
 
 \item{outer_tol}{relative convergence tolerance for the global deviance in the outer iterations.}

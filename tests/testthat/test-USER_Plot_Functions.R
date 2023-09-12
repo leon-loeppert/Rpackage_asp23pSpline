@@ -12,7 +12,7 @@ test_that("PlotBasisCurves() works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y
@@ -52,7 +52,7 @@ test_that("PlotSplines() works", {
       randomness = TRUE,
       min = 0,
       max = 25,
-      ordered = TRUE
+      sorted = TRUE
     )
   z <- data$x
   y <- data$y
@@ -104,6 +104,7 @@ test_that("PlotSplines() works", {
       knots = m,
       degree = l,
       quantile_based = FALSE,
+      trace = FALSE
     ))
   
   modelP <-
