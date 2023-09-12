@@ -26,6 +26,7 @@ outerP <-
            init_lambda_mu,
            init_lambda_sigma,
            trace,
+           knot_reduction,
            ...
            ) {
 
@@ -96,10 +97,11 @@ outerP <-
       # Plausability check for global deviance:
       if(abs(global_deviance_mu) > abs(global_deviance_outer_old * 5)) {
         if(trace) {
-          cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
-          cat("---------------------------------------------------------------------------\n")
+          cat(" Convergence problems. Please reduce number of knots and restart.\n")
         }
-        stop("Having problems to converge. Please reduce number of knots.") 
+        if(knot_reduction) {
+          stop("Having problems to converge in inner mu optimization. Please reduce number of knots.") 
+        }
       }
       
       inner_mu_iterations_sum <-
@@ -117,7 +119,7 @@ outerP <-
         )
       # Check plausibility of lambda
       if(lambda_mu < 0) {
-        stop("Negative lambdas not allowed.")
+        stop("Optimal lambda for mu is negative, which is not allowed. Try reducing knots.") 
       }
 
       # Update beta and mu with optimal penalization parameter lambda for mu ----
@@ -126,15 +128,16 @@ outerP <-
         solve(tZW_mu  %*% Z + (lambda_mu * K)) %*% tZW_mu %*% z_mu
       mu <- Z %*% beta
 
-      # Plausability check for global deviance:
+      # Plausibility check for global deviance:
       global_deviance_penal_mu <- -2 * LogLikelihood(y, mu, sigma)
       
       if(abs(global_deviance_penal_mu) > abs(global_deviance_mu * 5)) {
         if(trace) {
-          cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
-          cat("---------------------------------------------------------------------------\n")
+          cat(" Convergence problems. Please reduce number of knots and restart.\n")
         }
-        stop("Having problems to converge in outer iteration. Please reduce number of knots.") 
+        if(knot_reduction) {
+          stop("Having problems to converge in outer iteration. Please reduce number of knots.") 
+        }
       }
       
       
@@ -165,12 +168,13 @@ outerP <-
         inner_sigma_iterations_sum + inner_sigma_iterations
       
       # Plausibility check for global deviance:
-      if(abs(global_deviance_sigma) > abs(global_deviance_penal_mu * 10)) {
+      if(abs(global_deviance_sigma) > abs(global_deviance_penal_mu * 5)) {
         if(trace) {
-          cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
-          cat("---------------------------------------------------------------------------\n")
+          cat(" Convergence problems. Please reduce number of knots and restart.\n")
         }
-        stop("Having problems to converge in outer iteration. Please reduce number of knots.") 
+        if(knot_reduction) {
+          stop("Having problems to converge in outer iteration. Please reduce number of knots.") 
+        }
       }
   
       
@@ -186,7 +190,7 @@ outerP <-
         )
       # Check plausibility of lambda
       if(lambda_sigma < 0) {
-        stop("Negative lambdas not allowed.")
+        stop("Optimal lambda for sigma is negative, which is not allowed. Try reducing knots.")
       }
       
       # Update gamma and sigma with optimal lambda ----
@@ -199,10 +203,11 @@ outerP <-
       global_deviance_penal_sigma <- -2 * LogLikelihood(y, mu, sigma)
       if(abs(global_deviance_penal_sigma) > abs(global_deviance_sigma * 5)) {
         if(trace) {
-          cat(" Convergence problems. Reducing number of knots by 1. Restarting.\n")
-          cat("---------------------------------------------------------------------------\n")
+          cat(" Convergence problems. Please reduce number of knots and restart.\n")
         }
-        stop("Having problems to converge. Please reduce number of knots.") 
+        if(knot_reduction) {
+          stop("Having problems to converge in inner sigma optimization. Please reduce number of knots.") 
+        }
       }
       
       if (trace) {
@@ -268,12 +273,13 @@ outerP <-
       y_range <- maxy - miny
       CI_range <- max(2 * 1.96 * sigma)
       
-      if (CI_range > 5 * y_range) {
+      if (CI_range > 3 * y_range) {
       if(trace) {
-        cat("Convergence problems. Unreliable values for sigma.\n",
-            "---------------------------------------------------------------------------\n")
+        warning("Convergence problems. Unreliable values for sigma.\n")
       }
-      stop("Having problems to converge. Estimated sigma values are too high. Please reduce number of knots.")
+        if(knot_reduction) {
+          stop("Having problems to converge. Estimated sigma values are too high. Please reduce number of knots.")
+        }
     } else if (trace) {
       cat(
         "Optimization algorithm finished after", outer_i, "outer iterations.",

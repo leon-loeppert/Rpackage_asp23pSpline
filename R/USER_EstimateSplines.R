@@ -40,7 +40,7 @@
 #' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ significantly depending on the initialization method.
 #' When input equals \code{"B"} the P-Spline estimation will be initialized with a previously fitted B-Spline model.
 #' If \code{"PWLS"} is selected but the desired output is a B-Spline, it automatically changes the method to \code{"WLS"}. Generally, \code{"PWLS"} should be chosen with care since a good guess for initial penalization parameters is necessary for \code{init_lambda_mu} and \code{init_lambda_sigma}.
-#' @param knot_reduction logical. If \code{TRUE} our program automatically reduces the number of knots when a numerical error with current settings appears (e.g., singularity).
+#' @param knot_reduction logical. If \code{TRUE} our program automatically reduces the number of knots when a numerical error with current settings appears (e.g., singularity) or when global deviance or estimated parameter values shoot up in optimization.
 #' This often happens when too few observations come together with too many knots set by the user.
 #' @param outer_tol relative convergence tolerance for the global deviance in the outer iterations.
 #' @param mu_tol relative convergence tolerance for the global deviance in the inner iterations on optimizing \eqn{\bold{\mu}} \emph{(P-Spline only)}.
@@ -211,6 +211,7 @@ EstimateSplines <-
             outer_tol,
             maxit_outer,
             trace,
+            knot_reduction,
             n = n
             ),
           error = function(e) { 
@@ -232,6 +233,7 @@ EstimateSplines <-
                     outer_tol,
                     maxit_outer,
                     trace,
+                    knot_reduction,
                     n = n
                     )
                 break # if no error or warning, loop will break here and return estimation output
@@ -271,6 +273,7 @@ EstimateSplines <-
             init_lambda_sigma = init_lambda_sigma,
             order_penalty_matrix = order_penalty_matrix,
             trace = trace,
+            knot_reduction,
             n = n
           )
         },
@@ -304,6 +307,7 @@ EstimateSplines <-
                   init_lambda_sigma = init_lambda_sigma,
                   order_penalty_matrix = order_penalty_matrix,
                   trace = trace,
+                  knot_reduction,
                   n = n
                 )
               break # if no error or warning, loop will break here and return estimation output

@@ -24,6 +24,7 @@ EstimateBSpline <-
     outer_tol,
     maxit_outer,
     trace,
+    knot_reduction,
     ...) {
     
     list2env(list(...), envir = environment())
@@ -123,10 +124,7 @@ EstimateBSpline <-
           solve(tZW_sigma %*% Z) %*% tZW_sigma %*% z_sigma
         sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
         
-        # Calculate global deviance and check for plausibility
-          # When global deviance shoots up, there might be a numerical error (e.g., singularity)
-          # Algorithm stops such that EstimateSplines() reduces number of knots automatically.
-        
+        # Calculate global deviance
         global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
 
         if (trace) {
@@ -140,13 +138,17 @@ EstimateBSpline <-
           )
         }
         #  Check for plausibility of global deviance ---
-
-        if(is.nan(global_deviance_new) | abs(global_deviance_new) > abs(global_deviance_outer_old * 1.5)) {
+          # When global deviance shoots up, there might be a numerical error (e.g., singularity)
+          # Algorithm stops such that EstimateSplines() reduces number of knots automatically.
+        if(is.nan(global_deviance_new) | (abs(global_deviance_new) > abs(global_deviance_outer_old * 1.5))
+        ) {
           if(trace) {
-            cat("Convergence problems.\n")
+            cat("Convergence problems. Global deviance is shooting up after sigma optimization.\n")
             cat("--------------------------------------------------------------\n")
           }
-          stop("Having problems to converge. Global deviance or sigma shooting up after updating sigma. Please reduce number of knots.") 
+          if(knot_reduction) {
+            stop("Having problems to converge. Global deviance or sigma shooting up after updating sigma. Please reduce number of knots.") 
+          }
         }
         global_deviance_old <- global_deviance_new
         
@@ -179,13 +181,15 @@ EstimateBSpline <-
           )
         }
         #  Check for plausibility of global deviance ----
-        if(is.nan(global_deviance_new) | abs(global_deviance_new) > abs(global_deviance_old * 1.5)
+        if(is.nan(global_deviance_new) | (abs(global_deviance_new) > abs(global_deviance_old * 1.5))
         ) {
           if(trace) {
-            cat("Convergence problems.\n")
+            cat("Convergence problems. Global deviance is updating after updating location parameters.\n")
             cat("--------------------------------------------------------------\n")
           }
-          stop("Having problems to converge. Global deviance shooting up after updating mu. Please reduce number of knots.") 
+          if(knot_reduction) {
+            stop("Having problems to converge. Global deviance shooting up after updating mu. Please reduce number of knots.") 
+          }
         }
 
         # Check for convergence after updating mu and sigma (outer iteration) ----
@@ -220,19 +224,20 @@ EstimateBSpline <-
         i <- i + 1
       }
       
-      # Check for plausiblity if sigma:
+      # Check for plausiblity of sigma:
         # Sometimes sigma values shoot up without a significant change in global deviance
         # this happens especially with few observations
         # and leads to wrong estimation; it is recommended to reduce knots then 
       y_range <- maxy - miny
       CI_range <- max(2 * qt(0.975, df_residual) * sigma)
       
-      if (CI_range > 5 * y_range) {
+      if (CI_range > 3 * y_range) {
         if(trace) {
-          cat("Convergence problems. Unreliable values for sigma.\n",
-              "--------------------------------------------------------------\n")
+          cat("Convergence problems. Unreliable values for sigma.\n")
         }
-        stop("Having problems to converge. Estimated sigma values are too high. Please reduce number of knots.")
+        if(knot_reduction) {
+          stop("Having problems to converge. Estimated sigma values are too high. Please reduce number of knots.")
+        }
       } else if (trace) {
         cat(
           "--------------------------------------------------------------",

@@ -29,6 +29,7 @@ EstimatePSpline <-
            init_lambda_sigma,
            order_penalty_matrix,
            trace,
+           knot_reduction,
            ...
            ) {
     # Unpack additional arguments
@@ -86,6 +87,7 @@ EstimatePSpline <-
         lambda_criterion,
         init_lambda_mu, init_lambda_sigma,
         trace,
+        knot_reduction,
         tZ = tZ,
         K = K,
         n = n
