@@ -4,11 +4,8 @@ library(doParallel)
 library(doRNG)
 source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
-# Initialize simulation study ----
-
-# Set seed for reproducibility
-#RNGkind("L'Ecuyer-CMRG")
-#set.seed(123)
+# Clean environment
+rm(list = ls())
 
 # Study parameters 
 n_vec <- c(50, 100, 300, 500, 800, 1200, 1500)
