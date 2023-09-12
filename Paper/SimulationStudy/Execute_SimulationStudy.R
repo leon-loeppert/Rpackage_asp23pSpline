@@ -1,14 +1,14 @@
+# Clean environment
+rm(list = ls())
+
 # Load package and source Simulation Study Code
 library(asp23pSpline)
 library(doParallel)
 library(doRNG)
 source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
-# Clean environment
-rm(list = ls())
-
 # Study parameters 
-n_vec <- c(50, 100, 300, 500, 800, 1200, 1500)
+n_vec <- c(50, 100, 250, 500, 800, 1200, 1500)
 simulation_runs <- 400
 n_functions <- 10
 
