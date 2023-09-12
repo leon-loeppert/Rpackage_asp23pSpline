@@ -258,7 +258,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.35s]
+#> Time elapsed: [0.31s]
 
 summary(modelB)
 #> ==================================================================
@@ -603,7 +603,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4526.6735 
 #> ========================================================================
-#> Time elapsed: [1.37s]
+#> Time elapsed: [1.17s]
 
 summary(modelP)
 #> ==================================================================
@@ -845,8 +845,8 @@ What a fantastic fit!
 
 # Final word
 
-We hope you can solve some of your statistical problems and programming
-tasks with the help of our package. Have fun playing around with its
-functionalities!
+We hope you can solve some of your statistical data analysis problems
+and programming tasks with the help of our package. Have fun playing
+around with its functionalities!
 
 Laura Böhme, Leon Löppert
