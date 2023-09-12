@@ -1,0 +1,15 @@
+- In R: in Manual von EstimateSplines() und PlotSplines() jeweils den Fahrmeier als Reference einfügen. Hab da formeln verwendet (für vcov, degrees of freedom und CI z.B.), die aus dem Buch sind
+- in R: in Manual von EstimateSplines() Hannes Riebl als Reference einfügen 
+- in R: ggf. Korrektur der References, die bisher dort in den manuals sind, um einheitlich mit Paper zu sein
+- Fahrmeier und hannes riebl vllt noch als komplette ausgeschriebene References in ReadMe und Guide einfügen
+- Verlag von Eilers Joy of P Splines adden
+- Code für SimStudy ggplots ändern damit schöner und optisch auch ähnlicher zu unserem Rest + klarere Überschriften + ylab + xlab
+- add fahrmeier in CreateBasis() help file
+- Richtige formel für s(x). ist mit cosinus nicht sinus
+- alle parameter e - h auch dick
+- Schriftgröße für Plot Achsen in R ändern. Sieht man kaum (z und mu und so weiter). Ggf. aber nur für paper und dann wieder ändern. Je nachdem.
+- Test functions, die noch fehlen. Optimal Lambda, ...?
+- generell noch paar kapitel schreiben...
+
+- ESD --> ESE (error)
+- siehe Manual (referenzen) eingefügt im Implementation

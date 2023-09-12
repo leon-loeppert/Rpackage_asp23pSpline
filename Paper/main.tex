@@ -1,7 +1,7 @@
 \documentclass[12pt, a4paper, oneside]{article}
 %die Pakete werden hier durch den Include-Befehl separat eingelesen
 \include{Pakete}
-\geometry{
+\geometry{ % Rand
   left=1in,
   right=1in,
   top=1in,
@@ -23,27 +23,15 @@ basicstyle=\small}
 
 \setlength{\parindent}{0cm} %keine Einrückung
 \linespread{1.5} 
+\setlength{\parskip}{6pt} % Abstand zwischen Absätzen
+\titlespacing*{\section}{0pt}{12pt}{8pt} % Abstand nach Überschriften
 
 \addto\captionsngerman{\renewcommand\figurename{Graphic}}
+\addto\captionsngerman{\renewcommand\tablename{Table}}
 
 \acsetup{first-style=short}
 \newpage
 \newpage
-%Hier fängt die Deklarierung von Akronymen
-%in alphabetischer Reihenfolge an
-%auf Akronym im Text verweisen mittels \ac{ }
-\DeclareAcronym{AIC}{
-	short = AIC ,
-	long  = \hspace*{22mm}Akaike-Informationskriterium ,
-	tag = abbrev
-}
-
-\DeclareAcronym{u.i.v.}{
-	short = u.i.v. ,
-	long  = \hspace*{22mm}unabhängig und identisch verteilt ,
-	tag = abbrev
-}
-
 
 \newpage
 \newpage
@@ -52,45 +40,32 @@ basicstyle=\small}
 \newcounter{SeitenzahlSpeicher}
 \begin{document}
 
-\include{Titelseite}
+\include{0A_Titlepage}
 
-\begin{spacing}{1}
+\begin{spacing}{0.5}
 \pagenumbering{Roman}
-\setcounter{page}{2}
+\setcounter{page}{1}
+\renewcommand\contentsname{Table of Contents}
 \tableofcontents
 \end{spacing}
 \newpage
 \begin{spacing}{1}
-\section*{Abbildungsverzeichnis} 
-\addcontentsline{toc}{section}{Abbildungsverzeichnis}
+\section*{List of Figures} 
+\addcontentsline{toc}{section}{List of Figures}
 \renewcommand{\listfigurename}{}
 \listoffigures
 \end{spacing}
 \newpage
-\section*{Tabellenverzeichnis} 
-\addcontentsline{toc}{section}{Tabellenverzeichnis} 
+\section*{List of Tables} 
+\addcontentsline{toc}{section}{List of Tables} 
 \renewcommand{\listtablename}{}
-\listoftables % Tabellenverzeichnis
+\listoftables
 \newpage
-\section*{Symbolverzeichnis} 
-\addcontentsline{toc}{section}{Symbolverzeichnis} 
-%Sortieren nach Auftreten im Text
-\begin{table}[h] \begin{center} \begin{tabular}{|lll|} \hline 
-& \textbf{Symbol} & \textbf{Bedeutung} \\ \hline \hline
-& $\mathbf{I}_n\colon$ &Einheitsmatrix der Dimension $n$\\
-& $k$ &Anzahl der unabhängigen Variablen\\
-& $\ell(\cdot)$ & logarithmische Plausibilitätsfunktion bzw. log-Likelihood-Funktion\\ 
-& $n\colon$& Stichprobenumfang\\
-& $p$ &Anzahl der Regressionsparameter\\
-& $\mathbf{X}\colon$& Versuchsplanmatrix \\ 
-& $\beta_1,\beta_2, \ldots, \beta_k\colon$& unbekannte Regressionsparameter\\ 
-& $ G_\Phi(\vartheta)$& Gütefunktion\\ 
-& $\hat{\boldsymbol \beta}\colon$& KQ-Schätzvektor \\ \hline
-\end{tabular} \end{center} \end{table}
-\newpage
-\section*{Abkürzungsverzeichnis} 
-\addcontentsline{toc}{section}{Abkürzungsverzeichnis}
-\printacronyms[include-tags=abbrev,name=Abkürzungen]
+\section*{List of Symbols and Abbreviations} 
+
+\input{ListOfSymbols} 
+
+
 \newpage
 \clearpage
 \setcounter{SeitenzahlSpeicher}{\value{page}}
@@ -98,213 +73,26 @@ basicstyle=\small}
 \newpage
 \pagenumbering{arabic}
 
-\section{Introduction}
-%\subsection{Situationsbeschreibung}
-%-Aktueller Bezug
-%-Größerer Bezugsrahmen
-%-Historischer Bezug
-%-beschreiben, welcher Autor welche Sicht hat und welches z.B. ein einflussreiches Paper ist und das die anderen Paper darauf aufbauen
-Purely linear models are not always sufficient to accurately model the effects of continuous covariates on a dependent variable. In such situations it makes sense to extend the linear model to be more flexible. One possibility to do so is using Splines. For this the global interval is split into multiple knots for which local polynomials are defined. 
-
-Compared to linear models, splines tend to introduce less bias. By being flexible, they are better able to capture the complexity of non-linear relationships. However, they tend to have a higher variance, which brings the danger of over-fitting accidental patterns. Thus, there is a bias-variance trade off in determining ideal fit, in other words the number of knots and the degree of the polynomial.
-
-One way around this issue is to use P-Splines. These introduce an additional penalty parameter which punishes flexibility. The smaller the penalty the more flexible the function; the larger the penalty, the more smooth the function. 
-The optimal penalty parameter lambda $\lambda$ is then determined with one of the following criteria: \textsc{Gaic} (= Generalized Akaike Information Criterion) or \textsc{Gcv} (= Generalized Cross Validation).
-
-%\subsection{Our package} %Das bleibt hier nicht so..
-
-In the following we will introduce our R-Package \mintinline{latex}{asp23spline} designed to execute the above outlined steps to estimate non-linear covariate effects with P-Splines.
-To do so we firstly calculate the basis matrix based on the degree, knots (equidistant or quantile-based) and the interval of the data. Based on that we create the weighted basis matrix. The lmls-package helps here to calculate the this matrix and therefore the location (= $\mu$) and scale(= $\sigma$) parameters of the B-Spline.
-The goal of our package is to calculate the P-Spline based on the generated B-Spline before. This happens through the calculation of $\mu$ and $\sigma$ via the \textsc{Rs}-Algorithm and of the penalisation term $\lambda$ via \textsc{Gaic} or \textsc{Gcv}.
-
-\subsection{Motivation and research question}
-P-Splines (Penalties on Splines) are a very powerful and multifaceted tool in statistical modelling and the analysis of data. P-Splines base on B-Splines. Therefore, P-Splines combine the flexibility of the basis splines with the technique of penalization.
-
-The motivation to estimate P-Spline arises from the need to model complex scenarios, which do not base on linear relationships within the data. Furthermore, P-Splines in contrast to B-Splines control for overfitting.
-
-This tool is well-established and used throughout various fields. More and more researchers gained interest in the P-Splines to evaluate complex data. \\
-
-Our research question is :  \\
-"In which ways can P-Splines be used tó address the challenges due to complex,
-not linear data in large datasets, and how can the concrete choice of the input values (spline basis, penalty term,..) effect the model performance as well as computational and efficients?"
-
-
-%-Problemorientierter Bezug
-%Problemstellung:
-%-Zentrales Ziel der Untersuchung bzw. Forschungsfrage
-%-(daraus abgeleitet) themenrelevante Teilfragen
-
-%\subsection{Vorgehensweise}
-%Gang der Untersuchung:
-%-Vorgehensweise
-%-Auf Kapitel beziehen
-
+\section{Introduction} 
+\label{1:Introduction} 
+\input{1_Introduction.tex}
 
 \section{Theoretical Background}
-Splines and in general non-linear methods are used when the assumption of linearity in the data no longer holds. The aim is to extend the linear model to be more flexible to better model different kinds of relations. 
+\label{2:Theoretical_Background}
+\input{2_Theoretical_Framework.tex}
 
-
-The general idea is that we have a non-linear relationship between $x$ and $y$. Therefore, $x$ in the linear regression is replaced with a basis function b() that makes the relationship between y and b(x) linear. These basis functions are fixed and known. Linear regression is a special case where $b_0(x) = 1$ and $b_1(x)=x$.
-For splines, the \textit(explanatory) variable x of the linear regression case is replaced with b1(x),.... The basis function ensure that the relationship between y and the $b_j(x)$ is linear. Then we fit the regression $f(x) = ß_0 b_1(x)$....
-
-In the following, we go through the steps necessary for B-Splines and P-Splines.
-
-\subsection{Splines}
-
-Firstly, one has to decide on the number of knots and the degree of the basis function. The more knots and the higher the degree the more flexible will the resulting spline be. 
-
-Secondly, the basis functions are constructed. This is done with the recursive formula below. 
-\begin{equation}
-\label{eq_recursive_formula}
-    B^{l}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(z),
-\end{equation}
-
-The formula calculates the basis functions of degree $l$ and the count of the number of basis function $j = 1,...,d$ where
-$m$ is the total number of knots and $\kappa_i$ describes a knot in the knot vector. 
-
-To calculate the basis function of degree 0, the following indicator formula is used.
-\begin{equation}
-\label{eq_indicator_function}
-    B^{0}_{1}(z)= \mathbbm{1}{_{[\kappa_{1},\kappa_{2})} (z) }
-\end{equation}
-
-
-Based on equation (\ref{eq_recursive_formula}) and (\ref{eq_indicator_function}) the Z matrix is derived with the dimensions $n\times d$. Where $n$ is the number of observations and $d$ is the number of basis functions. 
-
-\begin{equation}
-\label{eq_basis_matrix}
-Z=\left( \begin{array}{ccc}
-B^{l}_{1}(z_1) & \cdots & B^{l}_{d}(z_1) \\
-\vdots &  \ddots & \vdots \\
-B^{l}_{1}(z_n) & \cdots & B^{l}_{d}(z_n) \\
-\end{array}\right) 
-\end{equation}
-
-This matrix contains the information for the basis functions $B^{l}_{1},\dots, B^{l}_{d}$ for given degree $l$ evaluated at each observation $z_{1},\dots, z_{n}$. Thus, it contains $l + 1$ entries unequal to $0$.
-
-Thirdly, the created $\textbf{Z}$ matrix is used to estimate the weights vector $\boldsymbol{\hat{\gamma}}$. This is done similarly to OLS estimation
-%, except that instead of the data matrix \textbf{X}, we use the \textbf{Z} matrix.
-\begin{equation}
-    \boldmath\hat{\textbf{$\gamma$}} = (\textbf{Z}'\textbf{Z})^{-1}\textbf{Z}'\textbf{y}, 
-\end{equation}
-The resulting $\boldsymbol{\hat{\gamma}}$ vector has the dimensions $d\times 1$. For each basis function there exists a corresponding $\hat{\gamma_j}$. \\ Fourthly, the scaled basis functions are calculated. With the basis functions the scaled basis functions are calculated.
-\begin{equation}
-    \tilde{B}^{l}_{j}(z_i)= \hat{\gamma}_{j}B^{l}_{j}(z_i),
-\end{equation}
-Each basis function is weighted with is corresponding $\hat{\gamma_j}$.
-
-Lastly, the B-Spline for the respecting data is calculated by summing up the weighted basis functions for every observation.
-\begin{equation}
-    f(z)= \sum\limits_{j=1}^{d}\hat{{\gamma}}_{j}B^{l}_{j}(z) = \sum\limits_{j=1}^{d} \tilde{B}^{l}_{j}(z_i),
-\end{equation}
-
-The issue with B-Splines is that the result highly depends on the chosen degree and number of knots. Additionally one has to take the bias-variance trade-off (due to too few knots/ too low degree (bias) or too many knots/ too high degree (variance)) into account.
-
-\subsection{Penalization of splines}
-
-To cope with these issues is the use of P-Splines. The general idea is to estimate a spline that definitely over-fits the data and then penalize flexibility. The starting point behind this approach is that splines are smooth, if the neighboring points are similar. Similarity can be determined with the derivative of the function: the smaller their values the more similar the data points. 
-For B-Splines the derivatives are known, thus we can use its derivative to examine whether neighbouring points are similar. By penalizing high values, it is possible to prevent large jumps in the spline and thereby over-fitting.
-In short, the goal is to firstly characterise flexibility with derivatives and secondly penalize flexibility. 
-Firstly, to characterise flexibility, we use the second derivative. This gives us the curvature of the spline and thereby tells us whether the spline is rather wiggly or rather smooth. 
-The second derivative is reflected in the second order difference which tells us how different two data points are from each other. 
-%For example, if the first order difference is 0, the data points are not different from each other and the spline would be a constant.
-%@DO WE NEED AN EXAMPLE?
-First and second order difference:
-\begin{equation}
-    \triangle^{1}\gamma = (\gamma_{1}-\gamma_{2},\dots, \gamma_{d-1}-\gamma_{d})
-\end{equation}
-\begin{equation}
-    \triangle^{2}\gamma = \left((\gamma_{1}-\gamma_{2})-(\gamma_{2}-\gamma_{3}),\dots, (\gamma_{d-2}-\gamma_{d-1})-(\gamma_{d-1}-\gamma_{d})\right)
-\end{equation}
-
-To prevent terms cancelling each other out, the differences are squared. This way curvature is accounted for, no matter whether it is negative or positive.
-
-This results in the following formula:
-\begin{equation}
-    \sum\limits_{j=k+1}^{d}(\triangle^{k}\gamma_j)^2.
-\end{equation}
-Secondly, the penalty parameter $\lambda$ is multiplied with the differences. This is then added to the least-squares estimation of our spline. Thus, how smooth the P-Spline will be, is determined by $\lambda$. In general, the larger the $\lambda$, the smoother the resulting P-Spline. As $\lambda$ goes against infinity the resulting spline converges to a polynomial of degree $k-1$. With $\lambda$ going to zero, the penalty parameter has no effect on the over-fitted B-Spline.
-
-This results in the following formula:
-\begin{equation}
-    PKQ(\lambda)=\sum\limits_{i=1}^{n}\left(y_i \sum\limits_{j=1}^{d}{\gamma}_{j}B(z_i)\right)^2 + \lambda \sum\limits_{j=k+1}^{d}(\triangle^{k}\gamma_j)^2.
-\end{equation}
-
-In matrix notation: 
-\begin{equation}
-PKQ(\lambda)=(\mathbf{y}-\mathbf{Z\gamma})^{T}(\mathbf{y}-\mathbf{Z\gamma})+\lambda\mathbf{\gamma}^{T}\mathbf{K\gamma},
-\end{equation}
-
-
-\textbf{fhjdkaö}
-
-
-With P-Splines, the only parameter that has to be chosen is the penalty parameter $\lambda$. Thus, determining the optimal value is a central aspect of P-Splines. Typically this is done with an optimization algorithm such as cross-validation or ...
-We use ...
-\textbf{to be continued}
-
-\textbf{also missing is again the location-scale stuff}
-
-\subsection{Optimal lambda}
-
-A naive approximation is the residual sum of squares:
-\begin{equation}
-    \frac{1}{n}\sum_{i=1}^n \left(y_i - \hat{f}(z_i)\right)^2
-\end{equation}
-
-Cross validation criterion:
-\begin{equation}
-   CV = \frac{1}{n} \sum_{i = 1}^n \left(y_i - \hat{f}^{(-i)}(z_i)\right)^2  
-\end{equation}
-where $\hat(f)^{(-i)}(z)$ denotes the estimated function when the $i$th-observation
-$(y_i,z_i)$ is removed and $y_i$ describes the function value at $f(z_i)$.
-
-\begin{equation}
-E(CV) = \frac{1}{n} \sum_{i = 1}^n \left(y_{n+i} - \hat{f}(z_i)\right)^2 
-\end{equation}
-
-\begin{equation}
-    CV = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - s_{ii}}\right)^2 
-\end{equation}
-where $s_{ii}$ are the diagonal elements of the smoother matrix $S$. The smoother matrix
-is defined as follows for the classical linear model by
-$\mathbf{S} = \mathbf{Z}(\mathbf{Z}'\mathbf{W}\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{W}$. In our case we need the least squares estimate with the PLS estimate $\mathbf{\hat{\gamma}}$, therefore we obtain: 
-\begin{equation}
-   \mathbf{S} = \mathbf{Z}(\mathbf{Z}'\mathbf{Z} + \lambda\mathbf{K})^{-1}\mathbf{Z}'
-\end{equation}
-
-
-Generalized Cross Validation criterion ($G_{CV}$) :
-\begin{equation}
-    G_{CV} = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - tr(\mathbf{S})/n}\right)^2 
-\end{equation}
-The following quantity is minimized by the local $G_{CV}$ with respect to $\lambda$.
-\begin{equation}
-    V_g = \frac{n || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 }{[n - \text{tr}(\mathbf{S}]^2}
-\end{equation}
-
-Akaike's information criterion (AIC):
-\begin{equation}
-    AIC = n*\log{\hat{\sigma}^2} + 2(df + 1)
-\end{equation}
-this approach includes the amount of parameter which need to be estimated and as in a linear model, $\hat{\sigma}^2$ refers to the ML estimate for the error variance.
-
-Generalized Akaike information criterion ($G_{AIC}$):
-The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and for given penalty $\kappa$:
-\begin{equation}
-    G_{AIC} = || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 + \kappa \text{ tr}(\mathbf{S})
-\end{equation}
-
-\newpage
-\section{Implementation} \label{Implementation_chapter}
-
-\input{Implementation.tex}
-
-%B-Splines über lmls package schätzen 
-
+\section{Optimization and Initialising?} 
+\label{3:Optimization}
+\input{3_Optimization_Algorithms.tex}
+\input{formulas.tex}
 \newpage
 
-\input{SimulationStudy}
+\section{Implementation} \label{4:Implementation} 
+\input{4_Implementation.tex}
+\section{Simulation Study} \label{5:SimulationStudy} 
+\input{5_SimulationStudy.tex}
+\section{Conclusion and Outlook} \label{6:Conclusion_and_Outlook} 
+\input{6_Conclusion_and_Outlook.tex}
 
 
 \newpage
@@ -314,8 +102,8 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 %\blindtext[3]
 
 
-\section{Literaturverzeichnis}
-\bibliographystyle{gerplain}
+\section{References}
+\bibliographystyle{apalike}
 \renewcommand{\refname}{} 
 \bibliography{bibliotheque}
 
@@ -324,8 +112,8 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 
 \appendix %Anhang
 \pagenumbering{arabic}
-\section{Anhang}
-\subsection{Graphiken}
+\section{Appendix}
+\subsection{Figures}
 %
 
 %
@@ -334,42 +122,30 @@ The local $G_AIC$ minimizes the following quantity with respect to $\lambda$ and
 
 %
 %\subsection{Items}
-\subsection{Mathematischer Anhang}
-%
+\subsection{Mathematical Derivations} \label{A:2:Mathematical_Derivations}
+\input{Appendix_2.tex}
 \newpage
-\subsection{R-Code}
 
-
-
-
-Anbei, der R-Code auf der diese Arbeit aufbaut:
-\begin{tiny}
-\begin{lstlisting}
-
-#Load the library
-library("asp23Splines")
-
-#Calculating the B-Spline model via the lmls 
-modelB <- lmls(location = y ~ . - 1, 
-               scale = scale_formula, 
-               data = regdata)
-
-[...]
-\end{lstlisting}
-\end{tiny}
+\includepdf[scale=0.8,pages=1,pagecommand=\subsection{Package Manual}]
+{Manual/asp23pSpline_1.0.0.pdf}
+\includepdf[pages=2-,pagecommand={}]{Manual/asp23pSpline_1.0.0.pdf}
 
 \newpage
 
-\section*{Glossar}
-\input{glossary.tex}
+\section{Affidativ}
+We hereby declare that we have authored the present paper without using other aids than those listed. All passages that have been adopted, either in a sense or literally, have been marked as such. Further, the code for our \texttt{R} package is completely written on our own. We have taken into account the guidelines for good scientific practice of the University of Göttingen and are aware that any violation will result in a failure of the examination.
 
-\newpage
+Göttingen, September 15, 2023
 
-\section{Eigenständigkeitserklärung}
-``Ich versichere, dass ich die Arbeit selbständig und ohne Benutzung anderer als der angegebenen Hilfsmittel angefertigt habe. Alle Stellen, die wörtlich oder sinngemäß aus Veröffentlichungen oder anderen Quellen entnommen sind, sind als solche kenntlich gemacht. Die schriftliche und die elektronische Form der Arbeit stimmen überein. Ich stimme der Überprüfung der Arbeit durch eine Plagiatssoftware zu.''
-\paragraph{}$~~$\\
-\paragraph{}$~~$\\
-\vspace{50pt} 
-\noindent\rule{5cm}{.4pt}\hfill\rule{5cm}{.4pt}\par 
-\noindent Ort, Datum \hfill Unterschrift 
+\vspace{50pt}
+\begin{center}
+\rule{5cm}{0.4pt} \\
+\vspace{-8pt}
+Laura Böhme \\
+\vspace{40pt}
+\rule{5cm}{0.4pt} \\
+\vspace{-8pt}
+Leon Löppert
+\end{center}
+
 \end{document}

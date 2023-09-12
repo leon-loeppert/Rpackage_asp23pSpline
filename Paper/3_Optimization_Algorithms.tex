@@ -1,0 +1,47 @@
+A naive approximation is the residual sum of squares:
+\begin{equation}
+    \frac{1}{n}\sum_{i=1}^n \left(y_i - \hat{f}(z_i)\right)^2
+\end{equation}
+
+Cross validation criterion:
+\begin{equation}
+   CV = \frac{1}{n} \sum_{i = 1}^n \left(y_i - \hat{f}^{(-i)}(z_i)\right)^2  
+\end{equation}
+where $\hat(f)^{(-i)}(z)$ denotes the estimated function when the $i$th-observation
+$(y_i,z_i)$ is removed and $y_i$ describes the function value at $f(z_i)$.
+
+\begin{equation}
+E(CV) = \frac{1}{n} \sum_{i = 1}^n \left(y_{n+i} - \hat{f}(z_i)\right)^2 
+\end{equation}
+
+\begin{equation}
+    CV = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - s_{ii}}\right)^2 
+\end{equation}
+where $s_{ii}$ are the diagonal elements of the smoother matrix $S$. The smoother matrix
+is defined as follows for the classical linear model by
+$\mathbf{S} = \mathbf{Z}(\mathbf{Z}'\mathbf{W}\mathbf{Z})^{-1}\mathbf{Z}'\mathbf{W}$. In our case we need the least squares estimate with the \textsc{Pls} estimate $\mathbf{\hat{\gamma}}$, therefore we obtain: 
+\begin{equation}
+   \mathbf{S} = \mathbf{Z}(\mathbf{Z}'\mathbf{Z} + \lambda\mathbf{K})^{-1}\mathbf{Z}'
+\end{equation}
+
+
+Generalized Cross Validation criterion ($G_{CV}$) :
+\begin{equation}
+    G_{CV} = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - tr(\mathbf{S})/n}\right)^2 
+\end{equation}
+The following quantity is minimized by the local $G_{CV}$ with respect to $\lambda$.
+\begin{equation}
+    V_g = \frac{n || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 }{[n - \text{tr}(\mathbf{S})]^2}
+\end{equation}
+
+Akaike's information criterion (\textsc{Aic}):
+\begin{equation}
+    AIC = n*\log{\hat{\sigma}^2} + 2(df + 1)
+\end{equation}
+this approach includes the amount of parameter which need to be estimated and as in a linear model, $\hat{\sigma}^2$ refers to the \textsc{Ml} estimate for the error variance.
+
+Generalized Akaike information criterion ($G_{AIC}$):
+The local $G_{AIC}$ minimizes the following quantity with respect to $\lambda$ and for given penalty $\kappa$:
+\begin{equation}
+    G_{AIC} = || \sqrt{\mathbf{w}} \circ (\mathbf{\epsilon} - \mathbf{Z}\mathbf{\hat{\gamma}})||^2 + \kappa \text{ tr}(\mathbf{S})
+\end{equation}

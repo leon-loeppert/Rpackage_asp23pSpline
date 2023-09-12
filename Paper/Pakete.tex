@@ -2,6 +2,11 @@
 \usepackage{minted}
 \usepackage{multirow}
 \usepackage{bbm}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{titlesec}
+\usepackage{booktabs}
+
 
 
 % These are from the Uni Gö sample
@@ -11,7 +16,6 @@
 %\usepackage{mathptmx} %times new roman
 %\usepackage[T1]{fontenc} %vollen Zeichensatz ]
 \usepackage{amssymb}
-\usepackage[ngerman]{babel}
 \usepackage{graphicx}
 \usepackage{microtype} %besserer Randausgleich
 \usepackage{footnote}
@@ -30,7 +34,6 @@
 %\usepackage{fontspec} 
 
 %\usepackage[utf8]{inputenc}
-\usepackage[ngerman]{babel}
 \usepackage{blindtext}
 \usepackage{epsfig}
 \usepackage{acronym}
@@ -51,3 +54,51 @@
 \usepackage{listings}
 
 \usepackage{lipsum}
+
+\usepackage[%
+        labelfont={small,bf},%
+        font={small,it}]{caption}
+
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\usepackage{amssymb}
+
+\usepackage{pdfpages}
+
+
+\titlecontents{section}[2.2em]{\Large\bfseries\addvspace{15pt}}
+    {\contentslabel[\thecontentslabel]{1.35em}}
+    {}
+    {\titlerule*[1pc]{.}\contentspage}[\addvspace{0.6ex}]
+\titlecontents{subsection}[3.55em]{\large\bfseries}
+    {\contentslabel[{\thecontentslabel}]{1em}\hskip5mm}
+    {}
+    {\titlerule*[1pc]{.}\contentspage}[\addvspace{0.6ex}]

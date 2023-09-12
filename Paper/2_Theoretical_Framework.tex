@@ -1,0 +1,114 @@
+
+The model we build on is of the class of Generalized Linear Regression Models that not only account for the conditional expectation of $\boldsymbol{\mu}$ to vary over the range of the data but also the standard deviation $\boldsymbol{\sigma}$. These parameter vectors
+%work in progress
+%work in progress
+%work in progress
+%work in progress
+
+
+
+
+As already mentioned, splines are a very attractive alternative to the standard linear regression model when the assumption of linearity in the data no longer holds. To overcome this, linear regression replaces x with a fixed basis function $B(x)$ to establish a linear linkage between y and $b(x)$. These basis functions are pre-determined and remain constant. Through the use of the basis function, the connection between y and %b_j(x)% remains linear. The regression is then fitted using $f(x) = $$
+
+In the following, we go through the steps necessary for B-Splines and P-Splines.
+
+\subsection{Splines}
+
+Firstly, one has to decide on the number of knots and the degree of the basis function. The more knots and the higher the degree the more flexible will the resulting spline be \cite{fahrmeir2013regression}. 
+
+Secondly, the basis functions are constructed. This is done with the recursive formula below. 
+\begin{equation}
+\label{eq_recursive_formula}
+    B^{l}_{j}(z)= \frac{z-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(z) + \frac{\kappa_{j+1}-z}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(z),
+\end{equation}
+
+The formula calculates the basis functions of degree $l$ and the count of the number of basis function $j = 1,...,d$ where
+$m$ is the total number of knots and $\kappa_i$ describes the $i$-th knot in the knot vector. 
+
+To calculate the basis function of degree 0, the following indicator formula is used.
+%\begin{equation}
+%\label{eq_indicator_function}
+%    B^{0}_{1}(z)= \mathbbm{1}{_{[\kappa_{1},\kappa_{2})} (z) }
+%\end{equation}
+\begin{equation} \label{eq_indicator_function}
+    B^{0}_{1}(z)= I(\kappa_j \leq z < \kappa{j+1}) = \left\{ 
+      \begin{array}{r@{\quad\quad}ll}
+        1 &  \kappa_j \leq z < \kappa_{j+1} \\[2pt]
+        0 &  \text{otherwise}
+      \end{array}\right.
+\end{equation}
+% kannst du die made up heinke equation 2 durch die richtige aus dem Fahrmeier ersetzen?
+% das ist so ne Fallunterscheidung für Basis funktion degree 0
+% ist mir grad aufgefallen dass da was nicht stimmt
+%es ist einfach das gleiche, aber ich habs umgeschrieben
+Based on equation (\ref{eq_recursive_formula}) and (\ref{eq_indicator_function}) the Z matrix is derived with the dimensions $n\times d$. Where $n$ is the number of observations and $d$ is the number of basis functions. 
+
+\begin{equation}
+\label{eq_basis_matrix}
+Z=\left( \begin{array}{ccc}
+B^{l}_{1}(z_1) & \cdots & B^{l}_{d}(z_1) \\
+\vdots &  \ddots & \vdots \\
+B^{l}_{1}(z_n) & \cdots & B^{l}_{d}(z_n) \\
+\end{array}\right) 
+\end{equation}
+
+This matrix contains the information for the basis functions $B^{l}_{1},\dots, B^{l}_{d}$ for given degree $l$ evaluated at each observation $z_{1},\dots, z_{n}$. Thus, it contains $l + 1$ entries unequal to $0$.
+
+Thirdly, the created $\textbf{Z}$ matrix is used to estimate the weights vector $\boldsymbol{\hat{\gamma}}$. This is done similarly to OLS estimation
+%, except that instead of the data matrix \textbf{X}, we use the \textbf{Z} matrix.
+\begin{equation} \label{eq_weights}
+    \boldmath\hat{\textbf{$\gamma$}} = (\textbf{Z}'\textbf{Z})^{-1}\textbf{Z}'\textbf{y}, 
+\end{equation}
+The resulting $\boldsymbol{\hat{\gamma}}$ vector has the dimensions $d\times 1$. For each basis function there exists a corresponding $\hat{\gamma_j}$. \\ Fourthly, the scaled basis functions are calculated. With the basis functions the scaled basis functions are calculated.
+\begin{equation} \label{eq_weightedBasis}
+    \tilde{B}^{l}_{j}(z_i)= \hat{\gamma}_{j}B^{l}_{j}(z_i),
+\end{equation}
+Each basis function is weighted with is corresponding $\hat{\gamma_j}$.
+
+Lastly, the B-Spline for the respecting data is calculated by summing up the weighted basis functions for every observation.
+\begin{equation} \label{eq_weightedSum}
+    f(z)= \sum\limits_{j=1}^{d}\hat{{\gamma}}_{j}B^{l}_{j}(z) = \sum\limits_{j=1}^{d} \tilde{B}^{l}_{j}(z_i),
+\end{equation}
+
+The issue with B-Splines is that the result highly depends on the chosen degree and number of knots. Additionally one has to take the bias-variance trade-off (due to too few knots/ too low degree (bias) or too many knots/ too high degree (variance)) into account.
+
+\subsection{Penalization of splines}
+
+To cope with these issues is the use of P-Splines \cite{fahrmeir2013regression}. The general idea is to estimate a spline that definitely over-fits the data and then penalize flexibility. The starting point behind this approach is that splines are smooth, if the neighboring points are similar. Similarity can be determined with the derivative of the function: the smaller their values the more similar the data points. 
+For B-Splines the derivatives are known, thus we can use its derivative to examine whether neighbouring points are similar. By penalizing high values, it is possible to prevent large jumps in the spline and thereby over-fitting.
+In short, the goal is to firstly characterise flexibility with derivatives and secondly penalize flexibility. 
+Firstly, to characterise flexibility, we use the second derivative. This gives us the curvature of the spline and thereby tells us whether the spline is rather wiggly or rather smooth. 
+The second derivative is reflected in the second order difference which tells us how different two data points are from each other. 
+%For example, if the first order difference is 0, the data points are not different from each other and the spline would be a constant.
+%@DO WE NEED AN EXAMPLE?
+First and second order difference:
+\begin{equation}
+    \triangle^{1}\gamma = (\gamma_{1}-\gamma_{2},\dots, \gamma_{d-1}-\gamma_{d})
+\end{equation}
+\begin{equation}
+    \triangle^{2}\gamma = \left((\gamma_{1}-\gamma_{2})-(\gamma_{2}-\gamma_{3}),\dots, (\gamma_{d-2}-\gamma_{d-1})-(\gamma_{d-1}-\gamma_{d})\right)
+\end{equation}
+
+To prevent terms cancelling each other out, the differences are squared. This way curvature is accounted for, no matter whether it is negative or positive.
+
+This results in the following formula:
+\begin{equation}
+    \sum\limits_{j=k+1}^{d}(\triangle^{k}\gamma_j)^2.
+\end{equation}
+Secondly, the penalty parameter $\lambda$ is multiplied with the differences. This is then added to the least-squares estimation of our spline. Thus, how smooth the P-Spline will be, is determined by $\lambda$. In general, the larger the $\lambda$, the smoother the resulting P-Spline. As $\lambda$ goes against infinity the resulting spline converges to a polynomial of degree $k-1$. With $\lambda$ going to zero, the penalty parameter has no effect on the over-fitted B-Spline.
+
+This results in the following formula:
+\begin{equation}
+    PKQ(\lambda)=\sum\limits_{i=1}^{n}\left(y_i \sum\limits_{j=1}^{d}{\gamma}_{j}B(z_i)\right)^2 + \lambda \sum\limits_{j=k+1}^{d}(\triangle^{k}\gamma_j)^2.
+\end{equation}
+
+In matrix notation: 
+\begin{equation}
+PKQ(\lambda)=(\mathbf{y}-\mathbf{Z\gamma})^{T}(\mathbf{y}-\mathbf{Z\gamma})+\lambda\mathbf{\gamma}^{T}\mathbf{K\gamma},
+\end{equation}
+
+With P-Splines, the only parameter that has to be chosen is the penalty parameter $\lambda$. Thus, determining the optimal value is a central aspect of P-Splines. Typically this is done with an optimization algorithm such as cross-validation or ...
+We use ...
+\textbf{to be continued}
+
+\textbf{also missing is again the location-scale stuff}
