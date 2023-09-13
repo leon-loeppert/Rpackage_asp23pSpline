@@ -103,6 +103,7 @@ GenerateData <- function(n = NULL,
     stop("The provided vector for the parameters should contain 8 values for \"a\" to \"h\".")
   }
   
+  names(params) <- c("a", "b", "c", "d", "e", "f", "g", "h")
   param_list <- split(unname(params), names(params))
   list2env(param_list, environment())
   

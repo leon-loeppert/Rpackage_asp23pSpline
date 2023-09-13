@@ -79,8 +79,7 @@ RunSimulationStudy <-
     metrics_names <- colnames(empty_metrics)
     
     
-    
-    # Run predefined number of simulation runs per function and n value
+    # Setting up main simulation function
     run_sim <- function(z, params, m, l) {
       
       while(TRUE) {
@@ -171,7 +170,7 @@ RunSimulationStudy <-
       # Initialize new empty metrics
       metrics <- empty_metrics
       
-      # Generate a set of random function parameters
+      # Generate a set of random function parameters; Setting seed for reproducability
       set.seed(func)
       params <- asp23pSpline:::GenerateParameter()
       
@@ -197,9 +196,9 @@ RunSimulationStudy <-
         for(n in n_vec) {
           
           # Calculate time elapsed
-          message(paste(" Function", func, "of", n_functions))
-          message(paste0(" Now performing ", n_sim, " parallelized simulations.")) 
-          message(paste0(" Each with ", n, " observations (n-vector: ", paste(n_vec, collapse = ", "), ")"))
+          message(paste(" = Function", func, "of", n_functions, "="))
+          message(paste0(" Setting number of observations to ", n, " (n-vector: ", paste(n_vec, collapse = ", "), ")."))
+          message(paste0(" Starting ", n_sim, " parallelized simulation runs.")) 
           
           # Initialize vector z with equidistant data points to analyze estimated and real value at given datapoints for x
           z <- seq(0, 25, length.out = n) # we stay with the interval [0, 25] throughout the whole simulation study
@@ -224,7 +223,8 @@ RunSimulationStudy <-
           real_sigma <- 
             RealSigma(z, params)
           
-          # Running parallelized runs independent of the number of workers ----
+          # Run predefined number of simulation runs per function and n value ----
+            # Running parallelized runs independent. Seed does not depend on running device (workers) 
           registerDoRNG(func + n)
           results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim(z, params, m, l)
   
