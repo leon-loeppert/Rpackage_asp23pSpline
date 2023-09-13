@@ -163,7 +163,7 @@ RunSimulationStudy <-
 
       if(is.na(time_elapsed)) {message("Starting simulation study...\n\n")}
       
-      message("#####################################")
+      message("########################################")
       message(paste("Function", func, "of", n_functions))
       message("----------------------")
       
@@ -190,7 +190,7 @@ RunSimulationStudy <-
                     )
       )
               
-      message("#####################################\n")
+      message("########################################\n")
       
       # Iterate through different sample sizes per function
         for(n in n_vec) {
