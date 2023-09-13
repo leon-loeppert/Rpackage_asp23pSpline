@@ -34,7 +34,7 @@
 #' When numerical errors occur our algorithm implements an automatic knot reduction and prints a warning.
 #' @param penalized logical. Set \code{TRUE} to fit a P-Spline and \code{FALSE} to fit a B-Spline model.
 #' @param degree degree of the basis functions \code{l} (default = \code{3}).
-#' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise it uses equidistant knots (default).
+#' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise the computation uses equidistant knots (default). Note that for quantile-based knots the derrivation of P-Splines might not be totally correct since our implementation uses the same penalty matrix \code{\bold{K}} as with equidistant knots.
 #' @param init_method one of \code{"PWLS"} (=\emph{Penalized Weighted Least squares}), \code{"WLS"} (=\emph{Weighted Least squares}), \code{"B"} (=\emph{B-Spline}) or \code{"samplestats"} (=\emph{mean and standard deviation}). 
 #' Specifies the initialization method for the optimization algorithms for B- and P-Splines, respectively. 
 #' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ significantly depending on the initialization method.
