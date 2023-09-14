@@ -174,3 +174,25 @@ getTarget <- function(criterion) {
   return(target)
 }
 
+# Attempt to add gradient information to GAIC ----
+# works but is not really faster than numerical approximation of gradient
+# Constants:
+#t2 <- W %*% e
+#WZ <- W %*% Z
+#tsqrt_w <- t(sqrt_w)
+#t_e <- t(e)
+#tsqrt_w2 <- tsqrt_w^2
+# t3 <- t(t2) %*% Z
+#
+#gaic_grad <- function(lambda) {
+#  T1 <- solve(lambda * K + tZWZ)
+#  T2 <-  Z %*% T1 %*% K %*% T1 %*% tZW
+#  result <- 
+#    2 * (tsqrt_w2 * (t_e - t3 %*% t(T1) %*% tZ)) %*% T2 %*% e - 
+#    sum(diag(T2))
+#  
+#  return(result)
+#  
+#}
+# gradient derrived with the help of https://www.matrixcalculus.org/
+
