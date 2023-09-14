@@ -5,6 +5,7 @@ rm(list = ls())
 library(asp23pSpline)
 library(doParallel)
 library(doRNG)
+library(beepr)
 source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
 # Study parameters 
@@ -26,6 +27,9 @@ cl <- makeCluster(n_cores)
 registerDoParallel(cl)
 
 RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_P)
+beep(3)
+Sys.sleep(3)
+beep(4)
 
 env <- foreach:::.foreachGlobals
 rm(list=ls(name=env), pos=env)

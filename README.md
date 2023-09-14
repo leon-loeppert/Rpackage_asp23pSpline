@@ -205,7 +205,6 @@ modelB <-
     init_method = "WLS",
     trace = TRUE
     )
-#> 
 #> ==============================================================
 #>            - B-Spline optimization algorithm -
 #> ==============================================================
@@ -258,7 +257,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.31s]
+#> Time elapsed: [0.46s]
 
 summary(modelB)
 #> ==================================================================
@@ -603,7 +602,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4526.6735 
 #> ========================================================================
-#> Time elapsed: [1.17s]
+#> Time elapsed: [1.63s]
 
 summary(modelP)
 #> ==================================================================
@@ -634,7 +633,7 @@ summary(modelP)
 #> B5     14.350     23.406   0.613   0.5401     
 #> B6     19.299     19.464   0.992   0.3219     
 #> B7     23.921     18.534   1.291   0.1974     
-#> B8     27.912     16.920   1.650   0.0996 . 
+#> B8     27.912     16.920   1.650   0.0997 . 
 #> B9     31.211     17.066   1.829   0.0680 . 
 #> B10    33.842     17.915   1.889   0.0595 . 
 #> B11    35.837     19.601   1.828   0.0681 . 
@@ -711,13 +710,13 @@ summary(modelP)
 #> ------------------------------------------------------------------
 #> 
 #> Number of observations               :     500 
-#> Effective degrees of freedom for fit :    7.20 
-#> Effective residual degrees of freedom:  492.80 
+#> Effective degrees of freedom for fit :   13.11 
+#> Effective residual degrees of freedom:  486.89 
 #> 
 #> Log-likelihood :  -2263.34 
 #> Global deviance:   4526.67 
-#> AIC            :   4541.08 
-#> SBC            :   4571.45 
+#> AIC            :   4552.90 
+#> SBC            :   4608.15 
 #> ==================================================================
 ```
 
@@ -796,7 +795,7 @@ like `AIC`, `logLik`, `coef`, `deviance`, `residuals`, `fitted`,
 print(AIC(modelB))
 #> [1] 4609.838
 print(AIC(modelP))
-#> [1] 4541.082
+#> [1] 4552.896
 print(residuals(modelP)[1:5])
 #>         1         2         3         4         5 
 #> 21.509615 43.276279 13.885790 -3.763643 -9.521720

@@ -34,7 +34,7 @@
 #' When numerical errors occur our algorithm implements an automatic knot reduction and prints a warning.
 #' @param penalized logical. Set \code{TRUE} to fit a P-Spline and \code{FALSE} to fit a B-Spline model.
 #' @param degree degree of the basis functions \code{l} (default = \code{3}).
-#' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise the computation uses equidistant knots (default). Note that for quantile-based knots the derrivation of P-Splines might not be totally correct since our implementation uses the same penalty matrix \code{\bold{K}} as with equidistant knots.
+#' @param quantile_based logical. If \code{TRUE} quantile-based knots are computed, otherwise the computation uses equidistant knots (default). Note that for quantile-based knots the estimation of P-Splines might not be totally correct since our implementation uses the same penalty matrix \code{\bold{K}} as with equidistant knots.
 #' @param init_method one of \code{"PWLS"} (=\emph{Penalized Weighted Least squares}), \code{"WLS"} (=\emph{Weighted Least squares}), \code{"B"} (=\emph{B-Spline}) or \code{"samplestats"} (=\emph{mean and standard deviation}). 
 #' Specifies the initialization method for the optimization algorithms for B- and P-Splines, respectively. 
 #' The algorithm should converge to approximately the same values of \eqn{\hat{\mu}}, \eqn{\hat{\sigma}}, and the global deviance. However, the convergence speed might differ significantly depending on the initialization method.
@@ -152,7 +152,7 @@ EstimateSplines <-
            outer_tol = 1e-5,
            mu_tol = 1e-5,
            sigma_tol = 1e-5,
-           maxit_outer = 200,
+           maxit_outer = 100,
            maxit_inner_mu = 50,
            maxit_inner_sigma = 50,
            lambda_criterion = "GAIC",
@@ -360,7 +360,7 @@ EstimateSplines <-
         )
       } else if (units(time_elapsed) == "mins") {
         time_elapsed_secs <- 
-          sprintf("%.f", (as.numeric((time_elapsed)) %% 1) * 100)
+          sprintf("%.f", (as.numeric((time_elapsed)) %% 1) * 60)
         cat(
           "Time elapsed: [", sprintf("%.f", time_elapsed), "m ", 
           time_elapsed_secs, "s]\n",
