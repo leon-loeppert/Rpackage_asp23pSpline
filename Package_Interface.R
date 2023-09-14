@@ -23,7 +23,7 @@ set.seed(9)
 # Data simulation: ----
 data <-
   GenerateData(
-    n = 50,
+    n = 500,
     randomness = TRUE,
     min = 0,
     max = 25
@@ -107,7 +107,7 @@ modelP <-
     penalized = TRUE,
     knots = m, degree = l,
     quantile_based = FALSE,
-    init_method = "PWLS",
+    init_method = "WLS",
     lambda_criterion = "GAIC",
     trace = TRUE,
     knot_reduction = TRUE

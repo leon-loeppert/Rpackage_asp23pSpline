@@ -162,6 +162,12 @@ EstimateSplines <-
            trace = TRUE) {
 
     # Input validation
+    if(init_lambda_mu < 0 | init_lambda_sigma < 0 | 
+       order_penalty_matrix < 1 | maxit_outer <= 0 | maxit_inner_mu <= 0 | maxit_inner_sigma <= 0 |
+       sigma_tol <= 0 | mu_tol <= 0 | outer_tol <= 0) {
+      stop("Invalid control arguments. Check your inputs.")
+    }
+    
     n <- length(x)
     if (n != length(y)) {
       stop("Lengths of x and y differ.")
