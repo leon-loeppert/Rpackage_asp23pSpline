@@ -79,7 +79,7 @@ CreateBasis <-
         b <- max(z)
       }
     }
-    browser()
+    
     # Calculate number of basis functions (d)
     d <- m + l - 1
     
