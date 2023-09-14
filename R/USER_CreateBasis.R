@@ -56,7 +56,7 @@ CreateBasis <-
     # (only on first run)
     # Knots are by default equidistant;
     if (original_run) {
-      knots_vec <- asp23pSpline:::CreateKnots(a, b, m, quantile_based = quantile_based, z = z)
+      knots_vec <- CreateKnots(a, b, m, quantile_based = quantile_based, z = z)
       # Input validation:
       if (l < 0) {
         stop("Degree of the basis function needs to be positve.")
@@ -141,7 +141,7 @@ CreateBasis <-
           bmatrix <- matrix(0, ncol = d, nrow = length(z))
           for (j in 1:d) {
             bmatrix[, j] <-
-              asp23pSpline:::indBasis(z, m, knots_vec, j)
+              indBasis(z, m, knots_vec, j)
           }
           return(bmatrix)
         }
