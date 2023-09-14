@@ -96,22 +96,20 @@ EstimatePSpline <-
     list2env(outer_results, envir = environment())
     
     # Creating objects for output list (estimation output) ----
-    
-    # Calculate effective degrees of freedom for mu and sigma
+      # Calculate effective degrees of freedom for mu and sigma
       # Mu
     w_mu <- 1 / c(sigma) ^ 2
     W_mu <- diag(w_mu)
-    tZW <- tZ %*% W_mu
-    S_mu <- Z %*% solve(tZW %*% Z + lambda_mu * K) %*% tZW
+    tZW_mu <- tZ %*% W_mu
+    S_mu <- Z %*% chol2inv(chol(tZW_mu %*% Z + lambda_mu * K)) %*% tZW_mu
     trS_mu <- sum(diag(S_mu))
       # Sigma
-        # passt das???
     u_sigma <- SigmaScore(y, mu, sigma)
     w_sigma <- u_sigma ^ 2
     W_sigma <- diag(c(w_sigma))
     tZW_sigma <- tZ %*% W_sigma
     S_sigma <-
-      solve(tZW_sigma %*% Z + lambda_sigma * K) %*% tZW_sigma
+      Z %*% chol2inv(chol(tZW_sigma %*% Z + lambda_sigma * K)) %*% tZW_sigma
     trS_sigma <- sum(diag(S_sigma))
       # Total
     df_fit <- trS_mu + trS_sigma
@@ -136,10 +134,10 @@ EstimatePSpline <-
     
       # Calculate variance-covariance matrix of estimation coefficients
     vcov_location <-
-      solve(tZ %*% W_mu %*% Z)
+      chol2inv(chol(tZW_mu %*% Z))
     
     vcov_scale <-
-      solve(2 * crossprod(Z))
+      chol2inv(chol(2 * crossprod(Z)))
     
     # Save output data
     data_output <- 

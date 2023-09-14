@@ -180,16 +180,17 @@ summary.SplineEstimation <- function(object, ...) {
   sigma <- fitted$scale
   w <- 1 / c(sigma) ^ 2
   W <- diag(w)
-  tZW <- t(Z) %*% W
+  tZ <- t(Z)
+  tZW <- tZ %*% W
   
   if (type == "P-Spline") {
     lambda_sigma <- penalization_parameters$scale
     K <- penalization_parameters$penalty_matrix$K
     S_loc <-
-      Z %*% solve(t(Z) %*% W %*% Z + lambda_sigma * K) %*% t(Z) %*% W
+      Z %*% chol2inv(chol(tZW%*% Z + lambda_sigma * K)) %*% tZW
   } else if (type == "B-Spline") {
     S_loc <- 
-      Z %*% solve(t(Z) %*% W %*% Z) %*% t(Z) %*% W
+      Z %*% chol2inv(chol(tZW %*% Z)) %*% tZW
   }
   trS_loc <- sum(diag(S_loc))
   df_residual_scale <- N - trS_loc

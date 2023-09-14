@@ -75,7 +75,6 @@ EstimateBSpline <-
       
       # Initialize trace
       if (trace) {
-        cat("\n")
         cat(
           "==============================================================\n",
           "           - B-Spline optimization algorithm -\n",
@@ -121,7 +120,7 @@ EstimateBSpline <-
           # Update gamma and sigma via WLS including new weight matrix + backfitting
         tZW_sigma <- tZ %*% W_sigma
         gamma <-
-          solve(tZW_sigma %*% Z) %*% tZW_sigma %*% z_sigma
+          chol2inv(chol(tZW_sigma %*% Z)) %*% tZW_sigma %*% z_sigma
         sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
         
         # Calculate global deviance
@@ -164,7 +163,7 @@ EstimateBSpline <-
           # Update beta and mu via WLS and new weights
         tZW_mu <- tZ %*% W_mu
         beta <-
-          solve(tZW_mu %*% Z) %*% tZW_mu %*% y
+          chol2inv(chol(tZW_mu %*% Z)) %*% tZW_mu %*% y
         mu <- phi * (Z %*% beta) + (1 - phi) * mu
         
         # Calculate global deviance ---
@@ -231,7 +230,7 @@ EstimateBSpline <-
       y_range <- maxy - miny
       CI_range <- max(2 * qt(0.975, df_residual) * sigma)
       
-      if (CI_range > 3 * y_range) {
+      if (CI_range > 2 * y_range) {
         if(trace) {
           cat("Convergence problems. Unreliable values for sigma.\n")
         }
@@ -257,10 +256,10 @@ EstimateBSpline <-
       # Calculate variance-covariance matrix of estimation coefficients
       W <- diag(1/c(sigma)^2)
       vcov_location <-
-        solve(tZ %*% W %*% Z)
+        chol2inv(chol(tZ %*% W %*% Z))
       
       vcov_scale <-
-        solve(2 * crossprod(Z))
+        chol2inv(chol(2 * crossprod(Z)))
       
       # Calculating logLik, Global Deviance, AIC, and SBC
       LLH <- LogLikelihood(y, mu, sigma)

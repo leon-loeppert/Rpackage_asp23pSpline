@@ -54,7 +54,7 @@ InnerMuP <-
       # Update beta via PWLS estimation
       tZW_mu <- tZ %*% W_mu
       beta <-
-        solve(tZW_mu %*% Z + lambda_mu_K) %*% tZW_mu %*% z_mu
+        chol2inv(chol(tZW_mu %*% Z + lambda_mu_K)) %*% tZW_mu %*% z_mu
       
       # Recalculate mu
         # To avoid overshooting of max. LLH, the new mu is a weighted average of old and new

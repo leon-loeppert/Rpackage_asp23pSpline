@@ -56,7 +56,7 @@ CreateBasis <-
     # (only on first run)
     # Knots are by default equidistant;
     if (original_run) {
-      knots_vec <- CreateKnots(a, b, m, quantile_based = quantile_based, z = z)
+      knots_vec <- asp23pSpline:::CreateKnots(a, b, m, quantile_based = quantile_based, z = z)
       # Input validation:
       if (l < 0) {
         stop("Degree of the basis function needs to be positve.")
@@ -79,7 +79,7 @@ CreateBasis <-
         b <- max(z)
       }
     }
-    
+    browser()
     # Calculate number of basis functions (d)
     d <- m + l - 1
     
@@ -88,11 +88,20 @@ CreateBasis <-
     
     # Create extended knots vector
     if (l > 0) {
-      h <- (b - a) / (m - 1)
-      ext_left <- knots_vec[1] - seq(1, l) * h
-      ext_left <- sort(ext_left)
-      ext_right <- knots_vec[length(knots_vec)] + seq(1, l) * h
-      knots_vec_ext <- c(ext_left, knots_vec, ext_right)
+      if(quantile_based) { # continue with the length of the distance between the smallest and largest knots
+        h_left <- knots_vec[2] - knots_vec[1]
+        h_right <- knots_vec[m] - knots_vec[m - 1]
+        ext_left <- knots_vec[1] - seq(1, l) * h_left
+        ext_left <- sort(ext_left)
+        ext_right <- knots_vec[m] + seq(1, l) * h_right
+        knots_vec_ext <- c(ext_left, knots_vec, ext_right)
+      } else { # equidistant
+        h <- (b - a) / (m - 1)
+        ext_left <- knots_vec[1] - seq(1, l) * h
+        ext_left <- sort(ext_left)
+        ext_right <- knots_vec[m] + seq(1, l) * h
+        knots_vec_ext <- c(ext_left, knots_vec, ext_right) 
+      }
       
       # Calculation of recursive basis matrix (one degree smaller):
       recbasis <-
@@ -132,7 +141,7 @@ CreateBasis <-
           bmatrix <- matrix(0, ncol = d, nrow = length(z))
           for (j in 1:d) {
             bmatrix[, j] <-
-              indBasis(z, m, knots_vec, j)
+              asp23pSpline:::indBasis(z, m, knots_vec, j)
           }
           return(bmatrix)
         }

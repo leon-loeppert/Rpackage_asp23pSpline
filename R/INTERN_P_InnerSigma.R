@@ -53,7 +53,7 @@ InnerSigmaP <-
       # Update gamma via PWLS estimation
       tZW_sigma <- tZ %*% W_sigma
       gamma <-
-        solve(tZW_sigma %*% Z + lambda_sigma_K) %*% tZW_sigma %*% z_sigma
+        chol2inv(chol(tZW_sigma %*% Z + lambda_sigma_K)) %*% tZW_sigma %*% z_sigma
       
       # Recalculate sigma
         # To avoid overshooting of max. LLH, the new sigma is a weighted average of old and new

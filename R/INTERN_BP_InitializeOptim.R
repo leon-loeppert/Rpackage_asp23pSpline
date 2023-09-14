@@ -26,36 +26,40 @@ InitializeOptim <-
     if(penalized) {
       K <- PenaltyMatrix(d, order_penalty_matrix)  
     }
+    
+    if(init_method != "B" | init_method != "samplestats") {
+      crossZ <- crossprod(Z)
+    }
 
     # Initialization for the P-Spline optimization with ...
     if (init_method == "PWLS") {
       # ... penalized WLS estimation (see Hannes Riebl)
-
-      beta_ols <- solve(crossprod(Z)) %*% tZ %*% y
+      beta_ols <- chol2inv(chol(crossZ)) %*% tZ %*% y
       mu_ols <- Z %*% beta_ols
       
       s <- log(abs(y - mu_ols)) + 0.635
-      gamma <- solve(crossprod(Z) + init_lambda_sigma * K) %*% tZ %*% s  
+      gamma <- chol2inv(chol(crossZ + init_lambda_sigma * K)) %*% tZ %*% s  
       sigma <- exp(Z %*% gamma)
       W <- diag(1/c(sigma^2))
       
-      beta <- solve(tZ %*% W %*% Z + init_lambda_mu * K) %*% tZ %*% W %*% y
+      beta <- chol2inv(chol(tZ %*% W %*% Z + init_lambda_mu * K)) %*% tZ %*% W %*% y
       mu <- Z %*% beta
     } else if (init_method == "WLS") {
       # ... unpenalized WLS estimation (see Hannes Riebl)
-      beta_ols <- solve(crossprod(Z)) %*% tZ %*% y
+      beta_ols <- chol2inv(chol(crossZ)) %*% tZ %*% y
       mu_ols <- Z %*% beta_ols
       
       s <- log(abs(y - mu_ols)) + 0.635
-      gamma <- solve(crossprod(Z)) %*% tZ %*% s
+      gamma <- chol2inv(chol(crossZ)) %*% tZ %*% s
       sigma <- exp(Z %*% gamma)
       W <- diag(1/c(sigma^2))
+      tZW <- tZ %*% W
       
-      beta <- solve(tZ %*% W %*% Z) %*% tZ %*% W %*% y
+      beta <- chol2inv(chol(tZW %*% Z)) %*% tZW %*% y
       mu <- Z %*% beta
     } else if (init_method == "OLS") {
       # ... OLS:
-      beta <- solve(crossprod(Z)) %*% tZ %*% y
+      beta <- chol2inv(chol(crossZ)) %*% tZ %*% y
       mu <- Z %*% beta
       residual <- y - mu
       sigma <- matrix(sqrt(crossprod(residual) / (n - d)), nrow = n)

@@ -125,7 +125,7 @@ outerP <-
       # Update beta and mu with optimal penalization parameter lambda for mu ----
       tZW_mu <- tZ %*% W_mu
       beta <-
-        solve(tZW_mu  %*% Z + (lambda_mu * K)) %*% tZW_mu %*% z_mu
+        chol2inv(chol(tZW_mu  %*% Z + (lambda_mu * K))) %*% tZW_mu %*% z_mu
       mu <- Z %*% beta
 
       # Plausibility check for global deviance:
@@ -196,7 +196,7 @@ outerP <-
       # Update gamma and sigma with optimal lambda ----
       tZW_sigma <- tZ %*% W_sigma
       gamma <-
-        solve(tZW_sigma %*% Z + (lambda_sigma * K)) %*% tZW_sigma %*% z_sigma
+        chol2inv(chol(tZW_sigma %*% Z + (lambda_sigma * K))) %*% tZW_sigma %*% z_sigma
       sigma <- exp(Z %*% gamma)
       
       # Plausibility check for global deviance:
@@ -273,7 +273,7 @@ outerP <-
       y_range <- maxy - miny
       CI_range <- max(2 * 1.96 * sigma)
       
-      if (CI_range > 3 * y_range) {
+      if (CI_range > 2 * y_range) {
       if(trace) {
         warning("Convergence problems. Unreliable values for sigma.\n")
       }
