@@ -183,7 +183,7 @@ GenerateData <- function(n = NULL,
 #' @noRd
 GenerateParameter <- function() {
   # Data generating process:
-  # a*x*sin(b*x) + c*x + d
+  # a * x * sin(b * x) + c * x + d
   # + random_part(n, sd = exp(e * cos(f * (x - g)) + h))
   
   # random generation of the parameters needed in the DGP

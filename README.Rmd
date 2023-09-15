@@ -68,7 +68,7 @@ data <- GenerateData(
   sorted = TRUE
 )
 
-z <- data$x 
+x <- data$x 
 y <- data$y
 ```
 
@@ -90,14 +90,14 @@ PlotSplines(data)
 
 Before we proceed, we need to set some parameters for the basis functions. We want to estimate our Splines over the full width of the data. Further, we decide for an intial value of `m` = 30 knots. Using such a high number for knots might lead to overfitting in the B-Spline but this problem will be solved in the smoothing procedure of the P-Spline optimization. Lastly, it is common practice to use basis functions of degree 3.
 
-* a: left border, recommended to set to min(z)
-* b: right border, recommended to set to max(z)
+* a: left border, default is min(x) (recommended not to change!)
+* b: right border, default is max(x) (recommended not to change!)
 * m: number of knots
 * l: degree of the basis functions
 
 ```{r SetParams}
-a <- min(z)
-b <- max(z)
+a <- min(x)
+b <- max(x)
 m <- 30
 l <- 3
 ```
@@ -108,7 +108,7 @@ l <- 3
 Now, let's create the basis matrix using the specified parameters and equidistant knots:
 
 ```{r CreateBasis}
-Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
+Z <- CreateBasis(z = x, a, b, m, l, quantile_based = FALSE)
 
 print(Z[1:10, 1:5])
 ```
@@ -134,7 +134,7 @@ Next, we'll estimate the B-Spline with location and scale components and get an 
 ```{r B_Est}
 modelB <- 
   EstimateSplines(
-    z, y,    
+    x, y,    
     penalized = FALSE,
     knots = m, 
     degree = l,
@@ -219,7 +219,7 @@ Now, let's estimate the P-Spline with location and scale components and show an 
 ```{r P_Est}
 modelP <-       
   EstimateSplines(
-    z, y,
+    x, y,
     penalized = TRUE,
     knots = m,
     degree = l,                      

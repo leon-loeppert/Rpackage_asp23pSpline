@@ -20,8 +20,8 @@
 #' \eqn{\kappa_{1-l}, ...,\kappa_1, ..., \kappa_m, ... \kappa_{m+l}}.
 #' 
 #' @param z vector of the explanatory variable.
-#' @param a lower bound of the basis function calculation interval; recommended to set value to min(z).
-#' @param b upper bound of the basis function calculation interval; recommended to set value to max(z).
+#' @param a lower bound of the basis function calculation interval; Default is min(z). Do not change if not necessary.
+#' @param b upper bound of the basis function calculation interval; Default is max(z). Do not change if not necessary.
 #' @param m number of inner knots \eqn{\kappa_j}.
 #' @param l degree of the basis functions. Affects the flexibility of the spline. Degree \code{l = 3} is often used.
 #' @param quantile_based logical. Specifies whether calculation is based on quantile-based (\code{TRUE}) or equidistant \code{FALSE} knots (default).
@@ -36,8 +36,7 @@
 #' set.seed(9)
 #' data <- GenerateData(n = 1000, min = 0, max = 25)
 #' # Calculate and print basis matrix Z
-#' z <- data$x
-#' Z <- CreateBasis(z, m = 30, l = 3)
+#' Z <- CreateBasis(z = data$x, m = 30, l = 3)
 #' print(Z)[1:10, 1:10]
 #' # Plot basis curves
 #' PlotBasisCurves(Z)

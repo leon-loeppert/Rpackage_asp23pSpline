@@ -21,9 +21,9 @@ predict.SplineEstimation <- function(object, newdata = NULL, which = "location",
     l <- object$basis_matrix$degree
     knot_arrangement <- 
       ifelse(object$basis_matrix$knots$knots_arrangement == "equidistant", FALSE, TRUE)
-    z <- object$data$x
+    x <- object$data$x
     # Extend x-vector
-    x_new <- c(z, newdata)
+    x_new <- c(x, newdata)
     length_x_new <- length(x_new)
     length_new <- length(newdata)
     # Create extended Basis

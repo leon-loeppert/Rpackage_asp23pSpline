@@ -40,8 +40,8 @@ PlotSplines(data)
 ###################
 
 # Set parameters: ----
-a <- min(x) # left border; recommended to set min(z)
-b <- max(x) # right border; recommended to set max(z)
+a <- min(x) # left border; recommended to set min(x)
+b <- max(x) # right border; recommended to set max(x)
 m <- 30 # number of knots 
 l <- 3 # degree of the Basis Functions
 

@@ -328,16 +328,16 @@ PlotSplines <-
     
     # Initializing plot data
     if (!is.null(data) & show_B == FALSE & show_P == FALSE) {
-      z <- data$x
+      x <- data$x
       f <- data$y
-      plot_input_data <- data.frame(x = z, f = f)
+      plot_input_data <- data.frame(x = x, f = f)
     }
     if (show_B) {
       B_mu_hat <- modelB$fitted$location
       data <- modelB$data
-      z <- data$x
+      x <- data$x
       f <- data$y
-      plot_input_data <- data.frame(x = z, f = f)
+      plot_input_data <- data.frame(x = x, f = f)
       plot_input_data$B_mu_hat <- B_mu_hat
       
       basis_info_B <- modelB$basis_matrix
@@ -347,9 +347,9 @@ PlotSplines <-
       P_mu_hat <- modelP$fitted$location
       data <- modelP$data
       attr(data, "DGP_parameters") <- attributes(modelP$data)$DGP_parameters
-      z <- data$x
+      x <- data$x
       f <- data$y
-      plot_input_data <- data.frame(x = z, f = f)
+      plot_input_data <- data.frame(x = x, f = f)
       plot_input_data$P_mu_hat <- P_mu_hat
       
       lambda_mu <- modelP$penalization_parameters$location
@@ -372,7 +372,7 @@ PlotSplines <-
       stop("Nothing to display. Plotting stopped.")
     }
     
-    n <- length(z)
+    n <- length(x)
     
     
     # Conditional title and color
@@ -426,7 +426,7 @@ PlotSplines <-
         if(CI == TRUE) {
           DGP_fn_sigma <- function(x, params) {exp(params[5] * cos(params[6] * (x - params[7])) + params[8])}
           
-          DGP_x <- seq(min(z), max(z), by = 0.01)
+          DGP_x <- seq(min(x), max(x), by = 0.01)
           DGP_mu <- DGP_fn_mu(DGP_x, DGP_params)
           DGP_sigma <- DGP_fn_sigma(DGP_x, DGP_params)
           crit_val <- qnorm(prob)
@@ -438,8 +438,8 @@ PlotSplines <-
     
     # Setting up plot
     plt <- ggplot(data = plot_input_data, aes(x = x)) +
-      xlab("z") +
-      ylab(expression(hat(mu))) +
+      xlab("x") +
+      ylab("y") +
       scale_color_manual(values = color,
                          breaks = spline_type) +
       scale_linetype_manual(values = rep("dashed", 3),
@@ -472,7 +472,7 @@ PlotSplines <-
         ) +
         ggtitle("Data generating process") +
         xlab("x") + 
-        ylab(expression(mu))
+        ylab("y")
       
       if (CI) {
         plt <- plt +

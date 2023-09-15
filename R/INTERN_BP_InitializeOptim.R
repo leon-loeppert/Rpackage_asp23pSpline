@@ -71,7 +71,7 @@ InitializeOptim <-
     } else if (init_method == "B") {
       model <-
         EstimateSplines(
-          z, 
+          x, 
           y,
           penalized = FALSE,
           init_method = "WLS",

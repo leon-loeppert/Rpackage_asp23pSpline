@@ -117,7 +117,7 @@ data <- GenerateData(
   sorted = TRUE
 )
 
-z <- data$x 
+x <- data$x 
 y <- data$y
 ```
 
@@ -143,14 +143,14 @@ but this problem will be solved in the smoothing procedure of the
 P-Spline optimization. Lastly, it is common practice to use basis
 functions of degree 3.
 
-- a: left border, recommended to set to min(z)
-- b: right border, recommended to set to max(z)
+- a: left border, default is min(x) (recommended not to change!)
+- b: right border, default is max(x) (recommended not to change!)
 - m: number of knots
 - l: degree of the basis functions
 
 ``` r
-a <- min(z)
-b <- max(z)
+a <- min(x)
+b <- max(x)
 m <- 30
 l <- 3
 ```
@@ -161,7 +161,7 @@ Now, let’s create the basis matrix using the specified parameters and
 equidistant knots:
 
 ``` r
-Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
+Z <- CreateBasis(z = x, a, b, m, l, quantile_based = FALSE)
 
 print(Z[1:10, 1:5])
 #>               B1        B2        B3           B4 B5
@@ -197,7 +197,7 @@ get an overview over the estimation output:
 ``` r
 modelB <- 
   EstimateSplines(
-    z, y,    
+    x, y,    
     penalized = FALSE,
     knots = m, 
     degree = l,
@@ -257,7 +257,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.33s]
+#> Time elapsed: [0.63s]
 
 summary(modelB)
 #> ==================================================================
@@ -468,7 +468,7 @@ show an overview over the estimation results:
 ``` r
 modelP <-       
   EstimateSplines(
-    z, y,
+    x, y,
     penalized = TRUE,
     knots = m,
     degree = l,                      
@@ -602,7 +602,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4526.6735 
 #> ========================================================================
-#> Time elapsed: [1.41s]
+#> Time elapsed: [2.01s]
 
 summary(modelP)
 #> ==================================================================

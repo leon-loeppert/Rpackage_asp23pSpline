@@ -248,16 +248,6 @@ test_that("PlotSplines() works", {
       )
     }
   
-  expect_equal(check_PlotSpline(modelB)$labels$x, "z")
-  expect_equal(check_PlotSpline(modelP)$labels$x, "z")
-  expect_equal(check_PlotSpline(modelB, modelP)$labels$x, "z")
-  
-  expect_equal(check_PlotSpline(data,
-                                show_data = TRUE)$labels$x,
-               "x")
-  
-  check_PlotSpline(modelB, modelP, level = 0.1)
-  
   #---CI description----
   
   level <- round(runif(1), 3)

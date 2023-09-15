@@ -18,9 +18,9 @@ CreateBasis(
 \arguments{
 \item{z}{vector of the explanatory variable.}
 
-\item{a}{lower bound of the basis function calculation interval; recommended to set value to min(z).}
+\item{a}{lower bound of the basis function calculation interval; Default is min(z). Do not change if not necessary.}
 
-\item{b}{upper bound of the basis function calculation interval; recommended to set value to max(z).}
+\item{b}{upper bound of the basis function calculation interval; Default is max(z). Do not change if not necessary.}
 
 \item{m}{number of inner knots \eqn{\kappa_j}.}
 
@@ -56,8 +56,7 @@ library(asp23pSpline)
 set.seed(9)
 data <- GenerateData(n = 1000, min = 0, max = 25)
 # Calculate and print basis matrix Z
-z <- data$x
-Z <- CreateBasis(z, m = 30, l = 3)
+Z <- CreateBasis(z = data$x, m = 30, l = 3)
 print(Z)[1:10, 1:10]
 # Plot basis curves
 PlotBasisCurves(Z)

@@ -13,7 +13,7 @@
 #' @import stats
 
 EstimatePSpline <-
-  function(z,
+  function(x,
            y,
            knots, degree,
            quantile_based,
@@ -38,9 +38,9 @@ EstimatePSpline <-
     # Calculate basis matrix based on knots and degree; get attributes
     Z <-
       CreateBasis(
-        z,
-        a = min(z),
-        b = max(z),
+        z = x,
+        a = min(x),
+        b = max(x),
         m = knots,
         l = degree,
         quantile_based = quantile_based
@@ -48,7 +48,7 @@ EstimatePSpline <-
     attrZ <- attributes(Z)
     d <- attrZ$number_basis_functions
     
-    # Save copy of y and remove attributes from y
+    # Save copy of y and remove attributes from y to save computation time
     y_copy <- y
     attributes(y) <- NULL
 
@@ -71,7 +71,7 @@ EstimatePSpline <-
         outer_tol = outer_tol,
         maxit_outer = maxit_outer,
         n = n,
-        z = z
+        x = x
       )
       # Gives out: d, m, mu, sigma, K, tZ, n
     list2env(init_results, envir = environment())
@@ -142,7 +142,7 @@ EstimatePSpline <-
     # Save output data
     data_output <- 
       list(
-        x = attrZ$z,
+        x = x,
         y = y_copy
       )
     attr(data_output, "DGP_parameters") <- attributes(y_copy)$DGP_parameters

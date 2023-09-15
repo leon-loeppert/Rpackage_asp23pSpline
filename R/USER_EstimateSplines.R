@@ -96,7 +96,8 @@
 #' # Estimation of B-Spline
 #' modelB <- 
 #'  EstimateSplines(
-#'    x = data$x, y = data$y, 
+#'    x = data$x, 
+#'    y = data$y, 
 #'    penalized = FALSE,
 #'    knots = 30, degree = 3,
 #'    trace = FALSE
@@ -112,7 +113,8 @@
 #' # Estimation of P-Spline
 #' modelP <-
 #'  EstimateSplines(
-#'    x = data$x, y = data$y, 
+#'    x = data$x, 
+#'    y = data$y, 
 #'    penalized = TRUE,
 #'    knots = 30, degree = 3,
 #'    lambda_criterion = "GAIC",
@@ -188,9 +190,8 @@ EstimateSplines <-
     # To be consistent with all other scripts and the teaching books, rename variables to shorter book notation
     m <- knots
     l <- degree
-    z <- x
-    a <- min(z)
-    b <- max(z)
+    a <- min(x)
+    b <- max(x)
 
     
     # If traced, calculate time taken for algorithm
@@ -210,7 +211,7 @@ EstimateSplines <-
       estimation <-
         tryCatch(
           EstimateBSpline(
-            z, y,
+            x, y,
             knots = m, degree,
             quantile_based,
             init_method, 
@@ -232,7 +233,7 @@ EstimateSplines <-
               tryCatch({
                 estimation <- 
                   EstimateBSpline(
-                    z, y,
+                    x, y,
                     knots = m, degree,
                     quantile_based,
                     init_method, 
@@ -263,7 +264,7 @@ EstimateSplines <-
       estimation <-
         tryCatch({
           EstimatePSpline(
-            z,
+            x,
             y,
             knots = m, degree,
             quantile_based,
@@ -297,7 +298,7 @@ EstimateSplines <-
             tryCatch({
               estimation <-
                 EstimatePSpline(
-                  z,
+                  x,
                   y,
                   knots = m, degree,
                   quantile_based,

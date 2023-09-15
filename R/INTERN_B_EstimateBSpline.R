@@ -17,7 +17,7 @@
 
 EstimateBSpline <- 
   function(
-    z, y, 
+    x, y, 
     knots, degree,
     quantile_based,
     init_method, 
@@ -40,9 +40,9 @@ EstimateBSpline <-
     # Calculate basis matrix based on knots and degree
     Z <-
       CreateBasis(
-        z,
-        a = min(z),
-        b = max(z),
+        z = x,
+        a = min(x),
+        b = max(x),
         m = knots,
         l = degree,
         quantile_based = quantile_based
@@ -58,7 +58,7 @@ EstimateBSpline <-
         penalized = FALSE,
         init_method = init_method, 
         trace = trace,
-        z = z,
+        x = x,
         d = d,
         n = n,
         ...
@@ -273,7 +273,7 @@ EstimateBSpline <-
       # Save data
       data_output <- 
         list(
-          x = attributes(Z)$z,
+          x = x,
           y = y
         )
       attr(data_output, "DGP_parameters") <- attributes(y)$DGP_parameters
