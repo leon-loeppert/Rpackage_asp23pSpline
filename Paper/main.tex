@@ -77,7 +77,7 @@ basicstyle=\small}
 \label{1:Introduction} 
 \input{1_Introduction.tex}
 
-\section{Theoretical Background}
+\section{Model and Theoretical Foundations}
 \label{2:Theoretical_Background}
 \input{2_Theoretical_Framework.tex}
 
@@ -91,6 +91,7 @@ basicstyle=\small}
 \input{4_Implementation.tex}
 \section{Simulation Study} \label{5:SimulationStudy} 
 \input{5_SimulationStudy.tex}
+\newpage
 \section{Conclusion and Outlook} \label{6:Conclusion_and_Outlook} 
 \input{6_Conclusion_and_Outlook.tex}
 
@@ -102,20 +103,25 @@ basicstyle=\small}
 %\blindtext[3]
 
 
-\section{References}
-\bibliographystyle{apalike}
-\renewcommand{\refname}{} 
+% References
+\bibliographystyle{apa-good}
 \bibliography{bibliotheque}
 
 \newpage
 
-
-\appendix %Anhang
+%Anhang
+\appendix
 \pagenumbering{arabic}
 \section{Appendix}
 \subsection{Figures}
 %
+\begin{figure} [H]
+    \centering
+        \caption{Ten data generating processes of simulation study}
+    \label{fig:functions_simstudy}
+    \includegraphics[width=0.8\textwidth]{Graphics/5_SimStudy/SimStudy_Functions.png} % Replace 'your_graphic_filename' with the actual filename of your graphic
 
+\end{figure}
 %
 \newpage
 %fig

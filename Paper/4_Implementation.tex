@@ -15,12 +15,12 @@ The basis matrix computation relies on the recursive formula (\ref{eq_recursive_
 \begin{figure}[H]
 	\centering
  \setlength{\textfloatsep}{2pt}
-	\includegraphics[width = 0.6\textwidth]{Graphics/basis_functions.png}
+	\includegraphics[width = 0.6\textwidth]{Graphics/Basis_Splines/basis_functions.png}
  \caption[Basisfunctions with degree 0 - 3]{Basis function of degree 0 to 3 with 6 equidistant knots calculated with \mintinline{latex}{CreateBasis()} and visualised via \mintinline{latex}{PlotBasisCurves()}}
 \end{figure}
 
-The final basis matrix Z is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
-To visualize these properties, you can use our implemented function \mintinline{latex}{PlotBasisCurves()}. Afterwards, we look at our data and calculate the weighted basis matrix as shown in formula~(\ref{eq_weights}) till~(\ref{eq_weightedSum}).
+The final basis matrix $\mathbf{Z}$ is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
+To visualize these properties, you can use our implemented function \mintinline{latex}{PlotBasisCurves()}. Afterwards, we look at our data and calculate the weighted basis matrix as shown in formula~(\ref{eq_weights}) to~(\ref{eq_weightedSum}).
 
 %\begin{figure}[H]
 %	\centering
@@ -35,12 +35,12 @@ This function accommodates both B-splines and P-splines, as it relies on the und
 \begin{figure}[H]
   \centering
   \begin{minipage}[b]{0.49\textwidth}
-    \includegraphics[width=\textwidth]{Graphics/weighted_basis.png}
-    \caption[Weighted basis function]{Weighted basis functions with ??? quantile-based knots.}
+    \includegraphics[width=\textwidth]{Graphics/Basis_Splines/weighted_basis.png}
+    \caption[Weighted basis function]{Weighted basis functions with ??? equidistant knots.}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.49\textwidth}
-    \includegraphics[width=\textwidth]{Graphics/b_spline.png}
+    \includegraphics[width=\textwidth]{Graphics/Basis_Splines/b_spline.png}
     \caption[B-Spline with ?? knots and degree 3]{B-Spline with ?? knots and degree 3.}
   \end{minipage}
 \end{figure}
@@ -58,6 +58,4 @@ For P-splines, we utilize the RS-algorithm implemented within our \mintinline{la
 Our \mintinline{latex}{summary()} function provides an overview of the calculated spline model.
 We have also implemented the \mintinline{latex}{PlotSplines()} function, offering a variety of plotting options, including plots the splines, penalized splines and comparison between the two. \\
 
-\textbf{INCLUDE HERE GRAPHICS OF P-SPLINES AND COMPARISON} \\
-
-%%Enter pictures of the plots here
+\textbf{INCLUDE HERE GRAPHICS OF P-SPLINES AND COMPARISON}

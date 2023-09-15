@@ -1,4 +1,3 @@
-
 Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals.
 
 \subsection{Study design}
@@ -17,7 +16,7 @@ A function underlying the generation of the data for the simulation study is as 
 \end{equation}
 where 
 \begin{equation}
- \epsilon \sim N(0,\text{ }\exp(s(x))^2)
+ \epsilon \sim \mathcal{N}(0,\text{ }\exp(s(x))^2)
  \label{formula_datageneration_2}
 \end{equation}
 and
@@ -32,9 +31,8 @@ where the different variables are random but fixed numbers from defined interval
 \begin{table} [H]
     \begin{tabular}{l|llllll}  
     \textbf{parameters within }\\
-    the function  & a $\in$ [1.5, 5]  &  b $\in$  [0.2, 0.6] & c $\in$  [-1, 3] 
-    & d $\in$  [-30, 50]  \\
-    the std. derivation & e $\in$  [0.3, 0.8] & f $\in$  [0.1, 0.15]  & g $\in$  [0, 100] &  h $\in$  [3, 3.5]  \\
+    the function  & a $\in$ [1.50, 5.00] & b $\in$ [0.20, 0.60] & c $\in$ [-1.00, 3.00] & d $\in$ [-30.0, 50.0]  \\
+    the std. derivation & e $\in$ [0.30, 0.80] & f $\in$ [0.10, 0.15] & g $\in$  [0.00, 100.0] & h $\in$ [3.00, 3.50]  \\
     \end{tabular}
     \label{interval_datageneration_4}
 \end{table}
@@ -53,20 +51,21 @@ We calculated the $\mu$ and $\sigma$ with the implemented RS-Algorithm. These is
 To evaluate the performance we calculate the measurements for bias, empirical standard deviation and mean squared error for mu $\mu$, while looking at different number of observations. Furthermore, we want to compare the behavior of B- and P-Spline in forms of the named measurements.  
 We look at the quality of performance using the following measurements:
 
+\renewcommand{\arraystretch}{2}
 \begin{table}[H]
     \centering
     \begin{tabular}{|l|l|l|}
     \hline
-         Measurements & Estimation for $\mu$ & Estimation for $\sigma$ \\
+         \textbf{Metric} & \textbf{Estimation for $\mu$} & \textbf{Estimation for $\sigma$} \\
          \hline 
          \hline
-         Bias &  $\frac{1}{n} \sum_{i = 1}^n \hat{\mu}_i - \mu_i$ & $\frac{1}{n} \sum_{i = 1}^n \hat{\sigma}_i - \sigma_i$ \\
-         Empirical Std. Deviation & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2}$ & $\sqrt{\frac{1}{n-1}\sum_{i = 1}^n (\hat{\sigma}_i - \sigma_i)^2}$ \\
-         MSE & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ & $\frac{1}{n}\sum_{i = 1}^n (\hat{\mu}_i - \mu_i)^2$ \\
+         Bias &  $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\mu}_\text{is} - \mu_i\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\sigma}_\text{is} - \sigma_i\right)$ \\
+         Emp. SE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \bar{\hat{\mu}}_{i\cdot})^2}\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \bar{\hat{\sigma}}_{i\cdot})^2}\right)$ \\
+         MSE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \mu_i)^2\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \sigma_i)^2\right)$ \\
          \hline
     \end{tabular}
-    \caption{Performance measurements in our Simulation Study for $n$ simulation runs}
-    \label{tab:my_label}
+    \caption{Simulation study performance metrics}
+    \label{tab:formulas_metrics}
 \end{table}
 
 
@@ -78,19 +77,19 @@ With the function \mintinline{latex}{RunSimulationStudy()} which needs the vecto
 \begin{figure}[H]
 	\centering
  \setlength{\textfloatsep}{2pt}
-	\includegraphics[width = 0.95\textwidth]{Graphics/plot_compare_B_P.png}
+	\includegraphics[width = 0.95\textwidth]{Graphics/5_SimStudy/plot_compare_B_P.png}
  \caption[Performance measurements bias and mse for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-Splines]{Results of the simulation study for 5 B-Splines and P-Splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \begin{minipage}[b]{0.49\textwidth}
-    \includegraphics[width=\textwidth,height = 0.62\textwidth]{Graphics/plot_bias_B_mu_5functions.png}
+    \includegraphics[width=\textwidth,height = 0.62\textwidth]{Graphics/5_SimStudy/plot_bias_B_mu_5functions.png}
     \caption[Performance measurement bias for $\hat{\mu}$ for B-Splines]{Bias of $\hat{\mu}$ for B-Splines of 5 functions over $n$.}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.49\textwidth}
-    \includegraphics[width=\textwidth]{Graphics/plot_bias_P_mu_5functions.png}
+    \includegraphics[width=\textwidth]{Graphics/5_SimStudy/plot_bias_P_mu_5functions.png}
     \caption[Performance measurement bias for $\hat{\mu}$ for P-Splines]{Bias of $\hat{\mu}$ for P-Splines of 5 functions over $n$}
   \end{minipage}
 \end{figure}
@@ -98,7 +97,6 @@ With the function \mintinline{latex}{RunSimulationStudy()} which needs the vecto
 
 \textbf{INCLUDE HERE GRAPHICS OF 10 SIMSTUDY RESULTS} 
 
-\newpage
 \textbf{Bias:}\\
 Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration. 
 
@@ -109,28 +107,31 @@ Again, the measurement for B-Spline and P-Spline both are approximately zero wit
 In the case of \textsc{Mse} the B-Spline starts at a higher level and increases at the beginning. When looking at the \textsc{Mse} from P-Spline, there are also cases where the function is alternating but still running towards zero. Both splines approaching zero with increasing amount of observations. 
 
 
+
+
+
+
+
+\renewcommand{\arraystretch}{1.2}
 \begin{table}[H]
 \caption[Measured performance during our Simulation Study]{Performance measured during our simulation study.}
-
-\begin{tabular}{ *{9}{c|} c}
-
-    \multirow{2}{*}{functions} & \multicolumn{3}{c|}{Bias} & \multicolumn{3}{c|}{\textsc{Ese}} & \multicolumn{3}{c}{\textsc{MSE}} \\
-    
-    
-     & \multicolumn{1}{c}{100} & \multicolumn{1}{c}{500} & 2000 & 
-    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{500} & 2000 & 
-    \multicolumn{1}{c}{100} & \multicolumn{1}{c}{500} & 2000\\ 
-    \hline
-    1 & 1.093& 1.093 &1.093 &1.093&1.093&1.093&1.093&1.093&1.093\\ 
-    2 & 1.093 & 1.093 & &&&&&&\\ 
-    3 & 1.093 &  & &&&&&&\\
-    4 & 1.093 &  & &&&&&&\\
-    5 & cell8 & cell9 & &&&&&&\\
-    6 & cell8 & cell9 & &&&&&&\\
-    7 & cell8 & cell9 & &&&&&&\\
-    8 & cell8 & cell9 & &&&&&&\\
-    9 & cell8 & cell9 & &&&&&&\\
-    10& cell8 & cell9 & &&&&&&\\
+\centering
+\begin{tabular}{cccc|ccc|ccc}
+\hline
+\multicolumn{1}{l}{} & \multicolumn{9}{c}{\textbf{Performance measurements}}                    \\ \cline{2-10} 
+\multicolumn{1}{l}{} & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
+\cline{2-3}  \cline{4-6} \cline{7-10}
+\textbf{Function}    & 200   & 800   & 2000     & 200   & 800   & 2000      & 200   & 800   & 2000     \\ \hline
+1                    & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+2                    & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+3                     & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+4                     & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+5                     & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+6                     & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+7                     & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+8                     & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+9                     & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+10                    & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\ \hline
 \end{tabular}
-    
-\end{table}
+\label{tab:simstudy_functions_params}
+\end{table}  

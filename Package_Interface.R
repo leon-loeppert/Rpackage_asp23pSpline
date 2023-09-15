@@ -107,7 +107,7 @@ modelP <-
     penalized = TRUE,
     knots = m, degree = l,
     quantile_based = FALSE,
-    init_method = "WLS",
+    init_method = "PWLS",
     lambda_criterion = "GAIC",
     trace = TRUE,
     knot_reduction = TRUE

@@ -1,12 +1,52 @@
+The classical \emph{Multiple Linear Regression Model} involves modeling the dependent variable (\emph{response}) as a linear combination of the independent variables (\emph{covariates}):
+\begin{equation}\label{eq1: linearcombi}
+y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \dots + \beta_k x_{ik} + \epsilon_i = \bm{x}_i' \bm{\beta} + \epsilon_i, \;\; i = 1, \dots, n.
+\end{equation}
+The conventional assumption is that the random error terms $\epsilon_i$ are independent and identically drawn (\emph{iid}) with $E[\epsilon_i]= 0$ and constant variance $Var[\epsilon_i] = \sigma^2$. Given that these assumptions are often not met in practical situations, the next chapter will introduce an alternative model designed to address this limitation. \citep{Fahrmeir.2013}
 
-The model we build on is of the class of Generalized Linear Regression Models that not only account for the conditional expectation of $\boldsymbol{\mu}$ to vary over the range of the data but also the standard deviation $\boldsymbol{\sigma}$. These parameter vectors
-%work in progress
-%work in progress
-%work in progress
-%work in progress
+\subsection{Gaussian Additive Model for Location and Scale}
+Emerging from the class of \emph{Generalized Linear Models}, we refer to as \emph{Additive Models for Location and Scale} when both the mean $\bm{\mu}$ and the standard deviation $\bm{\sigma}$ of the response's distribution are modeled as a linear additive term of explanatory variables. In addition, we assume the distribution of our continuous covariates to be a Gaussian:
+\begin{equation} \label{eq2: model}
+    y_i \overset {iid} \sim \mathcal{N}(\bm{x}_i' \bm{\beta}, \exp{(\bm{z}_i' \bm{\gamma)}}^2).
+\end{equation}
+We denote $\bm{x}_i$ and $\bm{z}_i$ as the vectors of covariates for the location and scale functions with $\bm{\beta}$ and $\bm{\gamma}$ being their respective weights \citep{Fahrmeir.2013}. 
+To maintain consistency with the notation used by \citet{Stasinopoulos.2017}, we designate $\bm{\theta}_p$ as the parameter vector with components $\bm{\theta}_1 = \bm{\mu}$ for location and $\bm{\theta}_2 = \bm{\sigma}$ for scale.
+The predictor for the $p$th parameter is defined as a function of the respective parameter: $\bm{\eta}_p = g_p(\bm{\theta}_p)$. While $\bm{\mu}$ is directly linked to its linear predictor (\emph{identity link}), the exponential function is wrapped around the linear predictor of $\bm{\sigma}$ (\emph{log-link}) to guarantee exclusively positive values. This results in the following predictors:
+\begin{gather}
+    \bm{\eta}_1 = \hat{\bm{\mu}} = \bm{x}_i' \bm{\beta} \\
+    \bm{\eta}_2 = \log{\hat{\bm{\sigma}}} = \bm{z}_i' \bm{\gamma} \Leftrightarrow \hat{\bm{\sigma}} = \exp{(\bm{z}_i' \bm{\gamma})}.
+\end{gather}
+\newpage
+
+\subsection{Modelling Non-Linear Covariate Effects}
+ If one is interested in describing relationships between variables in a very simplified manner, assuming them to be linear actually works very well. However, real-world data rarely conform neatly to linear patterns, and this discrepancy can present significant challenges in practical applications. 
+\citet{Fahrmeir.2013} offer several illustrative examples to underscore the problem of non-linearity but further demonstrate the potential to model non-linear effects with the tools of the \emph{Classical Linear Regression Model} despite its inherently linear nature. In Formula~\ref{eq1: linearcombi}, the covariates are replaced by deterministic functions of them:
+\begin{equation}\label{eq4: non-linear equation}
+y_i = \beta_0 + \beta_1 f(x_{i1}) + \dots + \beta_k f(x_{ik})+ \epsilon_i.
+\end{equation}
+The functions denoted as $f(\cdot)$ may encompass (i) \emph{variable transformations} such as logarithms, square roots, or inverses or (ii) the introduction of \emph{higher-order polynomials} of the covariates. Nevertheless, these methods are still limited by assuming a global function over the covariates' total range, making them very unflexible to account for small nuances and deviations in localized areas. Further, they require a guess about the functional form, which is rarely known. Nonparametric methods, however, provide a more flexible approach to modeling the non-linear effects of covariates on the response. In this regard, our paper explores two particularly interesting methods: B- and P-Splines, which are explained in the following.
+
+% Rest folgt morgen
+% hab schon Notizen dazu
+
+=========== Ab hier rest folgt morgen
+=========== Hab schon Notes aus dem Fahrmeier und Stasinopoulos et al dazu
+
+\subsubsection{Basis Splines}
+\subsubsection{Penalized Splines}
 
 
 
+
+
+
+
+
+
+
+
+% ab hier Heinke
+ ab hier Heinke
 
 As already mentioned, splines are a very attractive alternative to the standard linear regression model when the assumption of linearity in the data no longer holds. To overcome this, linear regression replaces x with a fixed basis function $B(x)$ to establish a linear linkage between y and $b(x)$. These basis functions are pre-determined and remain constant. Through the use of the basis function, the connection between y and %b_j(x)% remains linear. The regression is then fitted using $f(x) = $$
 
@@ -14,7 +54,7 @@ In the following, we go through the steps necessary for B-Splines and P-Splines.
 
 \subsection{Splines}
 
-Firstly, one has to decide on the number of knots and the degree of the basis function. The more knots and the higher the degree the more flexible will the resulting spline be \cite{fahrmeir2013regression}. 
+Firstly, one has to decide on the number of knots and the degree of the basis function. The more knots and the higher the degree the more flexible will the resulting spline be \cite{Fahrmeir.2013}. 
 
 Secondly, the basis functions are constructed. This is done with the recursive formula below. 
 \begin{equation}
