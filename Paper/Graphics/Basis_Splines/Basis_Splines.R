@@ -56,9 +56,7 @@ basis_grid <-
   )
 basis_grid
 
-png("./Paper/Graphics/basis_functions.png", width = 600)
-basis_grid
-dev.off() # ggsave() funktioniert bei mir grad irgendwie nicht.
+ggsave("./Paper/Graphics/basis_functions.png", plot = basis_grid, width = 600, units = "px")
 
 # ---- Weighted basis functions ----
 set.seed(22)
@@ -94,9 +92,7 @@ plt_weighted_basis$layers <-
 plt_weighted_basis
 
 # Export ----
-png("./Paper/Graphics/weighted_basis.png", width = 600)
-plt_weighted_basis
-dev.off()
+ggsave("./Paper/Graphics/weighted_basis.png", plot = plt_weighted_basis, width = 600, units = "px")
 
 # ---- B-Spline ----
 
@@ -109,6 +105,4 @@ plt_BP <-
 plt_BP
 
 # Export ----
-png("./Paper/Graphics/b_spline.png", width = 600)
-plt_BP
-dev.off()
+ggsave("./Paper/Graphics/b_spline.png", plot = plt_BP, width = 600, units = "px")
