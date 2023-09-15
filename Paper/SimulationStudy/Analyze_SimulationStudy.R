@@ -166,3 +166,9 @@ compare_metrics("bias", "sigma")
 # ESE
 compare_metrics("ese", "sigma")
 
+#############################
+# analyse the metrices
+
+met_data <- metrics_func1%>% filter(n == 100 | n == 800 | n == 1500) %>%
+  select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
+t(met_data)
