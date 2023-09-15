@@ -126,7 +126,7 @@ y <- data$y
 We can visualize the generated data using the following plot function:
 
 ``` r
-PlotSplines(data = data)
+PlotSplines(data)
 ```
 
 <img src="man/figures/README-VisualizeData-1.png" width="90%" height="90%" />
@@ -257,7 +257,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.20s]
+#> Time elapsed: [0.33s]
 
 summary(modelB)
 #> ==================================================================
@@ -442,7 +442,7 @@ You can visualize the B-Splines with confidence intervals:
 ``` r
 plotB <-   
   PlotSplines(
-    model1 = modelB,
+    modelB,
     CI = TRUE, 
     level = 0.95, 
     legend = TRUE
@@ -602,7 +602,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4526.6735 
 #> ========================================================================
-#> Time elapsed: [0.96s]
+#> Time elapsed: [1.41s]
 
 summary(modelP)
 #> ==================================================================
@@ -776,10 +776,12 @@ Visualize the P-Spline with confidence intervals:
 
 ``` r
 plotP <-   
-  PlotSplines(model1 = modelP,
-              CI = TRUE, 
-              level = 0.95, 
-              legend = TRUE)
+  PlotSplines(
+    modelP,
+    CI = TRUE, 
+    level = 0.95, 
+    legend = TRUE
+    )
 plotP
 ```
 
@@ -815,12 +817,14 @@ B-Spline results are less generalizable.
 Finally, let’s compare estimated location and scale of B- and P-Splines:
 
 ``` r
-PlotSplines(model1 = modelB,
-            model2 = modelP, 
-            CI = TRUE, level = 0.95, 
-            legend = TRUE,
-            show_DGP = FALSE,
-            show_data = TRUE) 
+PlotSplines(
+  modelB,
+  modelP, 
+  CI = TRUE, level = 0.95, 
+  legend = TRUE,
+  show_DGP = FALSE,
+  show_data = TRUE
+  ) 
 ```
 
 <img src="man/figures/README-VisCompareBP-1.png" width="90%" height="90%" />
@@ -831,11 +835,13 @@ compare the estimated P-Spline’s location and scale with the function
 values and tolerance interval of the underlying DGP:
 
 ``` r
-PlotSplines(model1 = modelP, 
-            CI = TRUE, level = 0.95, 
-            legend = TRUE,
-            show_DGP = TRUE,
-            show_data = TRUE) 
+PlotSplines(
+  modelP, 
+  CI = TRUE, level = 0.95, 
+  legend = TRUE,
+  show_DGP = TRUE,
+  show_data = TRUE
+  ) 
 ```
 
 <img src="man/figures/README-VisComparePDGP-1.png" width="90%" height="90%" />

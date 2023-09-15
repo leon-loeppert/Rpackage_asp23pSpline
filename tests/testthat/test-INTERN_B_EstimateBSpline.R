@@ -3,7 +3,7 @@
 # B-Estimation Function
 # Input for EstimateSplines()
 ###############################
-
+set.seed(20)
 test_that("EstimateBSpline() works", {
   #--------Data preprocessing--------------
   data <-
@@ -19,7 +19,7 @@ test_that("EstimateBSpline() works", {
   # Set parameters: ----
   a <- min(z) # left border; recommended to set min(z)
   b <- max(z) # right border; recommended to set max(z)
-  m <- 30 # number of knots
+  m <- 25 # number of knots
   l <- 3 # degree of the Basis Functions
   n <- length(z)
   # Creation of basis matrix: ----
@@ -36,7 +36,7 @@ test_that("EstimateBSpline() works", {
       quantile_based = FALSE,
       init_method = "WLS",
       outer_tol = 1e-5,
-      maxit_outer = 200,
+      maxit_outer = 100,
       trace = FALSE,
       knot_reduction = TRUE,
       n = n

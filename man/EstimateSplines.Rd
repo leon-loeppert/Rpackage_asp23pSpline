@@ -147,7 +147,7 @@ modelB <-
 summary(modelB)
 plotB <- 
  PlotSplines(
-   model1 = modelB,
+   modelB,
    CI = TRUE, level = 0.95, 
    legend = TRUE
    )
@@ -164,7 +164,7 @@ modelP <-
 summary(modelP)
 plotP <- 
  PlotSplines(
-   model1 = modelP, 
+   modelP, 
    CI = TRUE, 
    level = 0.95, 
    legend = TRUE
