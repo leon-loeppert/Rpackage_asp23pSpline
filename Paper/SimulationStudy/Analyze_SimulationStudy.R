@@ -36,28 +36,30 @@ plot_metric <-
         substitute(what ~ "for" ~ hat(sigma))
       }
 
-    ggplot(data, aes(
-      x = n,
-      y = get(metric),
-      color = factor(Source)
-    )) +
-      geom_hline(yintercept = 0, linetype = "dashed") +
-      geom_line() +
-      labs(
-        color = "Function",
-        title = paste0(
-          "Change in ",
-          what,
-          " over n (",
-          type,
-          "-Spline estimation for ",
-          param,
-          ")"
-        ),
-        x = "n",
-        y = ylab
-      ) +
-      theme_minimal()
+    plt <-
+        ggplot(data, aes(
+        x = n,
+        y = get(metric),
+        color = factor(Source)
+        )) +
+        geom_hline(yintercept = 0, linetype = "dashed") +
+        geom_line() +
+        labs(
+          color = "Function",
+          title = paste0(
+            "Change in ",
+            what,
+            " over n (",
+            type,
+            "-Spline estimation for ",
+            param,
+            ")"
+          ),
+          x = "n",
+          y = ylab
+        ) +
+        theme_minimal()
+    return(plt)
   }
 
 # Plot Function for comparing B- with P-Spline:
@@ -89,24 +91,26 @@ compare_metrics <-
     metrics_B <- paste0("avg_", what, "_B_", param)
     metrics_P <- paste0("avg_", what, "_P_", param)
     
-    ggplot(data, aes(x = n, fill = Source)) +
-      geom_hline(yintercept = 0, linetype = "dashed") +
-      geom_line(aes(y = get(metrics_B), colour = "B-Spline"), lwd = 0.4, alpha = 0.7) +
-      geom_line(aes(y = get(metrics_P), colour = "P-Spline"), lwd = 0.4, alpha = 0.7) +
-      labs(
-        #linetype = "Function",
-        #color = "Spline type",
-        color = "",
-        #title = title,
-        x = "n",
-        #y = ylab,
-        y = ""
-      ) +
-      scale_color_manual(
-        breaks = c("B-Spline", "P-Spline"),
-        values = c("dodgerblue2", "red")
-      ) +
-      theme_minimal()
+    plt <-
+      ggplot(data, aes(x = n, fill = Source)) +
+        geom_hline(yintercept = 0, linetype = "dashed") +
+        geom_line(aes(y = get(metrics_B), colour = "B-Spline"), lwd = 0.4, alpha = 0.8) +
+        geom_line(aes(y = get(metrics_P), colour = "P-Spline"), lwd = 0.4, alpha = 0.8) +
+        labs(
+          #linetype = "Function",
+          #color = "Spline type",
+          color = "",
+          #title = title,
+          x = "n",
+          #y = ylab,
+          y = ""
+        ) +
+        scale_color_manual(
+          breaks = c("B-Spline", "P-Spline"),
+          values = c("dodgerblue2", "red")
+        ) +
+        theme_minimal()
+    return(plt)
   }
 
 
@@ -178,12 +182,23 @@ compare_metrics("ese", "sigma")
 #############################
 #combine different plots
 
-title1 <- ggdraw() + draw_label(expression(bold(mu)), fontface = 'bold', size = 16) 
-title2 <- ggdraw() + draw_label(expression(bold(sigma)), fontface = 'bold', size = 16) 
-title3 <- ggdraw() + draw_label("Bias", fontface = 'bold', size = 16) 
-title4 <- ggdraw() + draw_label("ESE", fontface = 'bold', size = 16) 
-title5 <- ggdraw() + draw_label("MSE", fontface = 'bold', size = 16) 
+title1 <- ggdraw() + draw_label(substitute(bold("Location (" * mu * ")")), fontface = 'bold', size = 16) 
+title2 <- ggdraw() + draw_label(substitute(bold("Scale (" * sigma * ")")), fontface = 'bold', size = 16) 
+title3 <- ggdraw() + draw_label("Bias", fontface = 'bold', size = 16, angle = 90) 
+title4 <- ggdraw() + draw_label("ESE", fontface = 'bold', size = 16, angle = 90) 
+title5 <- ggdraw() + draw_label("MSE", fontface = 'bold', size = 16, angle = 90) 
 empty_plot <- ggplot() + theme_void()
+legend <- get_legend(
+  compare_metrics("bias", "mu") + 
+    theme(legend.text = element_text(size = 12), 
+          legend.key.size = unit(1, "cm"), 
+          #legend.margin = margin(1, 2000, 1, 2000), 
+          legend.box = "horizontal",
+          legend.direction = "horizontal") +
+    guides(color = guide_legend(override.aes = list(lwd = 1.1)))
+    
+)
+plot(legend)
 
 figure <- 
   ggarrange(
@@ -193,8 +208,9 @@ figure <-
     title5, compare_metrics("mse", "mu"), empty_plot, compare_metrics("mse", "sigma"),
     ncol = 4, nrow = 4, 
     common.legend = TRUE,
+    legend.grob = legend,
     legend = "bottom",
-    widths = c(0.15, 1, 0.05, 1),
+    widths = c(0.1, 1, 0.05, 1),
     heights = c(0.3, 1, 1, 1)
     )
 figure <-
@@ -205,7 +221,7 @@ figure <-
 figure
 
 ggsave("./Paper/Graphics/5_Simstudy/PerformanceMeasurements/performance_sigma_mu_B_P.png", 
-       plot = figure, width = 3400, height = 2500, units = "px", bg = "white")
+       plot = figure, width = 2800, height = 3100, units = "px", bg = "white")
 
 #############################
 # analyse the metrices
@@ -213,3 +229,4 @@ ggsave("./Paper/Graphics/5_Simstudy/PerformanceMeasurements/performance_sigma_mu
 met_data <- metrics_func1%>% filter(n == 100 | n == 800 | n == 1500) %>%
   select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
 t(met_data)
+
