@@ -83,14 +83,14 @@ compare_metrics <-
     metrics_B <- paste0("avg_", what, "_B_", param)
     metrics_P <- paste0("avg_", what, "_P_", param)
     
-    ggplot(data, aes(x = n, linetype = factor(Source))) +
+    ggplot(data, aes(x = n, fill = Source)) +
       geom_hline(yintercept = 0, linetype = "dashed") +
       geom_line(aes(y = get(metrics_B), colour = "B-Spline")) +
       geom_line(aes(y = get(metrics_P), colour = "P-Spline")) +
       labs(
-        linetype = "Function",
+        #linetype = "Function",
         color = "Spline type",
-        title = title,
+        #title = title,
         x = "n",
         y = ylab
       ) +
@@ -165,6 +165,19 @@ compare_metrics("mse", "sigma")
 compare_metrics("bias", "sigma")
 # ESE
 compare_metrics("ese", "sigma")
+
+#############################
+#combine different plots
+
+figure <- ggarrange(compare_metrics("mse", "mu"),
+                    compare_metrics("bias", "mu"),
+                    compare_metrics("ese", "mu"),
+                    compare_metrics("mse", "sigma"),
+                    compare_metrics("bias", "sigma"),
+                    compare_metrics("ese", "sigma"),
+                    ncol = 2, nrow = 3)
+annotate_figure(figure, top = text_grob("Performance measurements of B- and P-Splines")
+figure
 
 #############################
 # analyse the metrices
