@@ -4,17 +4,19 @@
 ############################################
 
 library(dplyr)
+library(ggplot2)
+library(ggpubr)
 
 ## Load metrics
-#metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-1", 
-#                           pattern = "^metrics_func", full.names = TRUE)
-#for (i in 1:length(metrics_data)) {
-#  assign(
-#    tools::file_path_sans_ext(basename(metrics_data))[i],
-#    readRDS(metrics_data[i])
-#  )
-#}
-#
+metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-13_2131", 
+                           pattern = "^metrics_func", full.names = TRUE)
+for (i in 1:length(metrics_data)) {
+  assign(
+    tools::file_path_sans_ext(basename(metrics_data))[i],
+    readRDS(metrics_data[i])
+  )
+}
+
 
 # Combine data for plotting
 metrics_names <- ls(pattern = "^metrics_f")
@@ -175,8 +177,12 @@ figure <- ggarrange(compare_metrics("mse", "mu"),
                     compare_metrics("mse", "sigma"),
                     compare_metrics("bias", "sigma"),
                     compare_metrics("ese", "sigma"),
-                    ncol = 2, nrow = 3)
-annotate_figure(figure, top = text_grob("Performance measurements of B- and P-Splines")
+                    ncol = 2, nrow = 3, 
+                    common.legend = TRUE,
+                    legend = "bottom")
+annotate_figure(figure, 
+                top = text_grob("Performance measurements of B- and P-Splines")
+                )
 figure
 
 #############################
