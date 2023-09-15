@@ -32,7 +32,7 @@ x <- data$x
 y <- data$y
 
 # Plot data: ----
-PlotSplines(data = data)
+PlotSplines(data)
 
 
 ###################
@@ -40,8 +40,8 @@ PlotSplines(data = data)
 ###################
 
 # Set parameters: ----
-a <- min(x) # left border; recommended to set min(z)
-b <- max(x) # right border; recommended to set max(z)
+a <- min(x) # left border; recommended to set min(x)
+b <- max(x) # right border; recommended to set max(x)
 m <- 30 # number of knots 
 l <- 3 # degree of the Basis Functions
 
@@ -124,7 +124,7 @@ PlotBasisCurves(P_penweighted_Z_loc)
 # Visualization of P-spline: -----
 plotP <-
   PlotSplines(
-    model1 = modelP,
+    modelP,
     CI = TRUE,
     level = 0.95,
     legend = TRUE
@@ -143,8 +143,8 @@ ggarrange(plotB,
           )
 
 PlotSplines(
-  model1 = modelB,
-  model2 = modelP,
+  modelB,
+  modelP,
   CI = TRUE,
   level = 0.95,
   legend = TRUE,

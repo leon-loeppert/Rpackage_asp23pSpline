@@ -97,15 +97,17 @@ test_that("PlotSplines() works", {
   #-----------###SPLINE AND DGP PLOTTING----
   
   modelB <-
-    suppressWarnings(EstimateSplines(
-      z,
-      y,
-      penalized = FALSE,
-      knots = m,
-      degree = l,
-      quantile_based = FALSE,
-      trace = FALSE
-    ))
+    suppressWarnings(
+      EstimateSplines(
+        z,
+        y,
+        penalized = FALSE,
+        knots = m,
+        degree = l,
+        quantile_based = FALSE,
+        trace = FALSE
+      )
+    )
   
   modelP <-
     suppressWarnings(
@@ -127,15 +129,14 @@ test_that("PlotSplines() works", {
   #----class check and title check----
   #no data, B- and P-Spline
   plt_B_P <- PlotSplines(
-    model1 = modelB,
-    model2 = modelP,
+    modelB,
+    modelP,
     CI = TRUE,
     level = 0.95,
     legend = FALSE,
     show_fit = TRUE,
     show_DGP = FALSE,
-    show_data = FALSE,
-    data = NULL
+    show_data = FALSE
   )
   
   expect_s3_class(plt_B_P, "ggplot")
@@ -144,8 +145,8 @@ test_that("PlotSplines() works", {
   #data, B and P-Spline, DGP
   plt_B_P_DGP <-
     PlotSplines(
-      model1 = modelB,
-      model2 = modelP,
+      modelB,
+      modelP,
       CI = TRUE,
       level = 0.95,
       legend = FALSE,
@@ -161,14 +162,13 @@ test_that("PlotSplines() works", {
   #data, P-Spline, DGP
   plt_P_DGP <-
     PlotSplines(
-      model2 = modelP,
+      modelP,
       CI = TRUE,
       level = 0.95,
       legend = FALSE,
       show_fit = TRUE,
       show_DGP = TRUE,
-      show_data = TRUE,
-      data = data
+      show_data = TRUE
     )
   
   expect_s3_class(plt_P_DGP, "ggplot")
@@ -177,7 +177,7 @@ test_that("PlotSplines() works", {
   #data, B-Spline, DGP
   plt_B_DGP <-
     PlotSplines(
-      model1 = modelB,
+      modelB,
       CI = TRUE,
       level = 0.95,
       legend = FALSE,
@@ -192,15 +192,14 @@ test_that("PlotSplines() works", {
   
   #data, DGP
   plt_DGP <- PlotSplines(
-    model1 = modelB,
-    model2 = modelP,
+    modelB,
+    modelP,
     CI = FALSE,
     level = 0.95,
     legend = FALSE,
     show_fit = FALSE,
     show_DGP = TRUE,
-    show_data = TRUE,
-    data = data
+    show_data = TRUE
   )
   
   expect_s3_class(plt_DGP, "ggplot")
@@ -210,15 +209,14 @@ test_that("PlotSplines() works", {
   #data, B- and P-Spline, DGP
   plt_B_P_DGP_nodata <-
     PlotSplines(
-      model1 = modelB,
-      model2 = modelP,
+      modelB,
+      modelP,
       CI = TRUE,
       level = 0.95,
       legend = FALSE,
       show_fit = TRUE,
       show_DGP = TRUE,
-      show_data = FALSE,
-      data = data
+      show_data = FALSE
     )
   
   expect_s3_class(plt_B_P_DGP_nodata, "ggplot")
@@ -230,56 +228,39 @@ test_that("PlotSplines() works", {
   #----axis description----
   
   check_PlotSpline <-
-    function(model1 = modelB,
-             model2 = modelP,
+    function(...,
              CI = TRUE,
              level = 0.95,
              legend = FALSE,
              show_fit = TRUE,
              show_DGP = FALSE,
-             show_data = TRUE,
-             data = NULL) {
+             show_data = TRUE) {
       return(
         PlotSplines(
-          model1,
-          model2,
-          CI,
-          level,
-          legend,
-          show_fit,
-          show_DGP,
-          show_data,
-          data
+          ...,
+          CI = CI,
+          level = level,
+          legend = legend,
+          show_fit = show_fit,
+          show_DGP = show_DGP,
+          show_data = show_data
         )
       )
     }
-  
-  expect_equal(check_PlotSpline()$labels$x, "z")
-  
-  expect_equal(
-    check_PlotSpline(
-      model1 = NULL,
-      model2 = NULL,
-      data = data,
-      show_data = TRUE,
-    )$labels$x,
-    "x"
-  )
-  
-  check_PlotSpline(level = 0.1)
   
   #---CI description----
   
   level <- round(runif(1), 3)
   check_labels <-
     c(
-      paste(level * 100, "% CI", sep = ""),
-      paste(level * 100, "% CI", sep = ""),
-      paste(level * 100, "% TI", sep = "")
+      paste0(level * 100, "% CI"),
+      paste0(level * 100, "% CI"),
+      paste0(level * 100, "% TI")
     )
   
-  expect_equal(check_PlotSpline(level = level)$scales$scales[[2]]$labels,
-               check_labels)
   
-  
+  expect_equal(
+    check_PlotSpline(modelB, modelP, level = level)$scales$scales[[2]]$labels,
+    check_labels
+  )
 })

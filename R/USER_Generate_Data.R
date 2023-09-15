@@ -48,19 +48,19 @@
 #' # Generate random data for x and y
 #' set.seed(4)
 #' data <- GenerateData(n = 300, min = 0, max = 25)
-#' PlotSplines(data = data)
+#' PlotSplines(data)
 #' params <- attributes(data)$DGP_parameters
 #' params
 #' # Generate random data for y dependent on a vector for x 
 #' my_x <- c(0:10, 12, 15, 17, 19:25)
 #' data2 <- GenerateData(x = my_x, params = params)
-#' PlotSplines(data = data2)
+#' PlotSplines(data2)
 #' # Generate function values of the DGP within interval [min, max].
 #' data3 <- GenerateData(n = 800, min = 0, max = 25, randomness = FALSE, params = params)
-#' PlotSplines(data = data3)
+#' PlotSplines(data3)
 #' # Note: You do not have to simulate function values when you want to plot the DGP behind a Spline. 
 #' # Just provide some random data or a fitted "SplineEstimation" model and set "show_DGP = TRUE".
-#' PlotSplines(data = data2, show_DGP = TRUE)
+#' PlotSplines(data2, show_DGP = TRUE)
 #' 
 #' @import stats
 #' @export GenerateData
@@ -176,14 +176,14 @@ GenerateData <- function(n = NULL,
 #' print(param_list)
 #' # Generate and print random data based on parameter list
 #' data <- GenerateData(n = 100, param_list = param_list)
-#' PlotSplines(data = data)
+#' PlotSplines(data)
 #' @return A list of the randomly generated parameters \code{a} to \code{h}.
 #' @import stats
 #' @keywords internal
 #' @noRd
 GenerateParameter <- function() {
   # Data generating process:
-  # a*x*sin(b*x) + c*x + d
+  # a * x * sin(b * x) + c * x + d
   # + random_part(n, sd = exp(e * cos(f * (x - g)) + h))
   
   # random generation of the parameters needed in the DGP

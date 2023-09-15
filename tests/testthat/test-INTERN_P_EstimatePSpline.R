@@ -17,22 +17,22 @@ test_that("EstimatePSpline() works", {
       max = 25,
       sorted = TRUE
     )
-  z <- data$x
+  x <- data$x
   y <- data$y
   # Set parameters: ----
-  a <- min(z) # left border; recommended to set min(z)
-  b <- max(z) # right border; recommended to set max(z)
+  a <- min(x) # left border; recommended to set min(z)
+  b <- max(x) # right border; recommended to set max(z)
   m <- 5 # number of knots
   l <- 3 # degree of the Basis Functions
   
   # Creation of basis matrix: ----
-  Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
+  Z <- CreateBasis(z = x, a, b, m, l, quantile_based = FALSE)
   #----------------------
   
   
   
-  lower <- min(z) # Lower bound of basis functions
-  upper <- max(z) # Upper bound of basis functions
+  lower <- a # Lower bound of basis functions
+  upper <- b # Upper bound of basis functions
   knots <- m # number of knots
   degree <- l # degree of basis function
   quantile_based = FALSE # If FALSE, equidistant knots are created
@@ -57,7 +57,7 @@ test_that("EstimatePSpline() works", {
   for (i in 1:5) {
     res <- suppressWarnings(
       EstimatePSpline(
-        z,
+        x,
         y,
         knots = m,
         degree,
@@ -83,7 +83,7 @@ test_that("EstimatePSpline() works", {
   
   ##DIFFERENT INPUT
   res <- EstimatePSpline(
-    z = z,
+    x = x,
     y = y,
     quantile_based = quantile_based,
     knots = knots,
@@ -107,7 +107,7 @@ test_that("EstimatePSpline() works", {
   expect_s3_class(res, "SplineEstimation")
   
   res <- EstimatePSpline(
-    z,
+    x = x,
     y = y,
     quantile_based = quantile_based,
     knots = knots,
@@ -131,7 +131,7 @@ test_that("EstimatePSpline() works", {
   expect_s3_class(res, "SplineEstimation")
   
   res <- EstimatePSpline(
-    z,
+    x = x,
     y = y,
     quantile_based = quantile_based,
     knots = knots,
@@ -156,7 +156,7 @@ test_that("EstimatePSpline() works", {
   
   expect_error(
     EstimatePSpline(
-      z,
+      x = x,
       y = y,
       init_method = init_method[2],
       estimation_result = estimation_result,
@@ -178,7 +178,7 @@ test_that("EstimatePSpline() works", {
   
   expect_error(
     EstimatePSpline(
-      z,
+      x = x,
       y = y[1:100],
       init_method = init_method[4],
       estimation_result = estimation_result,

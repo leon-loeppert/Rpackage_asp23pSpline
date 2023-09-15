@@ -139,7 +139,8 @@ data <- GenerateData(n = 500, min = 0, max = 25)
 # Estimation of B-Spline
 modelB <- 
  EstimateSplines(
-   x = data$x, y = data$y, 
+   x = data$x, 
+   y = data$y, 
    penalized = FALSE,
    knots = 30, degree = 3,
    trace = FALSE
@@ -147,7 +148,7 @@ modelB <-
 summary(modelB)
 plotB <- 
  PlotSplines(
-   model1 = modelB,
+   modelB,
    CI = TRUE, level = 0.95, 
    legend = TRUE
    )
@@ -155,7 +156,8 @@ plotB
 # Estimation of P-Spline
 modelP <-
  EstimateSplines(
-   x = data$x, y = data$y, 
+   x = data$x, 
+   y = data$y, 
    penalized = TRUE,
    knots = 30, degree = 3,
    lambda_criterion = "GAIC",
@@ -164,7 +166,7 @@ modelP <-
 summary(modelP)
 plotP <- 
  PlotSplines(
-   model1 = modelP, 
+   modelP, 
    CI = TRUE, 
    level = 0.95, 
    legend = TRUE

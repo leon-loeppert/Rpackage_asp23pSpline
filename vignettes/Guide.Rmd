@@ -53,7 +53,7 @@ data <- GenerateData(
   sorted = TRUE
 )
 
-z <- data$x 
+x <- data$x 
 y <- data$y
 ```
 
@@ -63,7 +63,7 @@ y <- data$y
 We can visualize the generated data using the following plot function:
 
 ```{r VisualizeData, fig.width = 6, fig.height = 4}
-PlotSplines(data = data)
+PlotSplines(data)
 ```
 
 
@@ -75,14 +75,14 @@ PlotSplines(data = data)
 
 Before we proceed, we need to set some parameters for the basis functions. We want to estimate our Splines over the full width of the data. Further, we decide for an intial value of `m` = 30 knots. Using such a high number for knots might lead to overfitting in the B-Spline but this problem will be solved in the smoothing procedure of the P-Spline optimization. Lastly, it is common practice to use basis functions of degree 3.
 
-* a: left border, recommended to set to min(z)
-* b: right border, recommended to set to max(z)
+* a: left border, default is min(x) (recommended not to change!)
+* b: right border, default is max(x) (recommended not to change!)
 * m: number of knots
 * l: degree of the basis functions
 
 ```{r SetParams}
-a <- min(z)
-b <- max(z)
+a <- min(x)
+b <- max(x)
 m <- 30
 l <- 3
 ```
@@ -93,7 +93,7 @@ l <- 3
 Now, let's create the basis matrix using the specified parameters and equidistant knots:
 
 ```{r CreateBasis}
-Z <- CreateBasis(z, a, b, m, l, quantile_based = FALSE)
+Z <- CreateBasis(z = x, a, b, m, l, quantile_based = FALSE)
 
 print(Z[1:10, 1:5])
 ```
@@ -119,7 +119,7 @@ Next, we'll estimate the B-Spline with location and scale components and get an 
 ```{r B_Est}
 modelB <- 
   EstimateSplines(
-    z, y, 
+    x, y, 
     penalized = FALSE,
     knots = m, 
     degree = l,
@@ -182,7 +182,7 @@ You can visualize the B-Splines with confidence intervals:
 ```{r plotB, fig.width = 7, fig.height = 6}
 plotB <-   
   PlotSplines(
-    model1 = modelB,
+    modelB,
     CI = TRUE, 
     level = 0.95, 
     legend = TRUE
@@ -204,7 +204,7 @@ Now, let's estimate the P-Spline with location and scale components and show an 
 ```{r P_Est}
 modelP <-       
   EstimateSplines(
-    z, y,
+    x, y,
     penalized = TRUE,
     knots = m,
     degree = l,                      
@@ -253,10 +253,12 @@ Visualize the P-Spline with confidence intervals:
 
 ```{r plotP, fig.width = 8.5, fig.height = 6}
 plotP <-   
-  PlotSplines(model2 = modelP,
-              CI = TRUE, 
-              level = 0.95, 
-              legend = TRUE)
+  PlotSplines(
+    modelP,
+    CI = TRUE, 
+    level = 0.95, 
+    legend = TRUE
+    )
 plotP
 ```
 
@@ -282,22 +284,26 @@ Due to overfitting, the AIC of the B-Spline estimation might be slightly higher.
 Finally, let's compare estimated location and scale of B- and P-Splines:
 
 ```{r VisCompareBP, fig.width = 8.5, fig.height = 6}
-PlotSplines(model1 = modelB,
-            model2 = modelP, 
-            CI = TRUE, level = 0.95, 
-            legend = TRUE,
-            show_DGP = FALSE,
-            show_data = TRUE) 
+PlotSplines(
+  modelB,
+  modelP, 
+  CI = TRUE, level = 0.95, 
+  legend = TRUE,
+  show_DGP = FALSE,
+  show_data = TRUE
+  ) 
 ```
 
 Since our data is generated from the `GenerateData()` function, we know the underlying data generating process of our Splines. You can easily compare the estimated P-Spline's location and scale with the function values and tolerance interval of the underlying DGP:
 
 ```{r VisComparePDGP, fig.width = 8.5, fig.height = 6}
-PlotSplines(model1 = modelP, 
-            CI = TRUE, level = 0.95, 
-            legend = TRUE,
-            show_DGP = TRUE,
-            show_data = TRUE) 
+PlotSplines(
+  modelP, 
+  CI = TRUE, level = 0.95, 
+  legend = TRUE,
+  show_DGP = TRUE,
+  show_data = TRUE
+  ) 
 ```
 
 What a fantastic fit!
