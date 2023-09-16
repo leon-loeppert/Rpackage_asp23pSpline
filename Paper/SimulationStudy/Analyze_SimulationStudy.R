@@ -229,22 +229,52 @@ metarray <- list(metrics_func1,metrics_func2,metrics_func3,metrics_func4,
       metrics_func5,metrics_func6,metrics_func7,metrics_func8,
       metrics_func9,metrics_func10)
 
-met_t <- metarray
-for (i in 1:length(metarray)) {
-  met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
-    select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
-  met_t[[i]] <- t(met_data)
-}
-met_t
-
 #generate the Output for the latex file
-latex_text <- ""
-for(i in 1:length(met_t)) {
+# 100,800,1500
+#bias, ese,mse
+# mu or sigma
+
+latex_output_performance_measurement <- function(interest) {
   
+for(i in 1:length(metarray)) {
+  if(i == 1) {
+    latex_text = ""
+  }
+  
+  if(interest == "P_mu") {
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
+  } 
+  else if( interest == "B_mu"){
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_B_mu, avg_ese_B_mu,avg_mse_B_mu)
+  }
+  else if (interest == "P_sigma") {
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_P_sigma, avg_ese_P_sigma,avg_mse_P_sigma)
+  }
+  else if (interest == "B_sigma") {
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_B_sigma, avg_ese_B_sigma,avg_mse_B_sigma)
+  }
+  
+  met_t[[i]] <- t(met_data)
   latex_text <-
   paste0(latex_text,
          i," & ", round(met_t[[i]][2,1],2)," & ", round(met_t[[i]][2,2],2)," & ", round(met_t[[i]][2,3],2)," & ",
          round(met_t[[i]][3,1],2)," & ", round(met_t[[i]][3,2],2)," & ", round(met_t[[i]][3,3],2)," & ",
-         round(met_t[[i]][4,1],2)," & ", round(met_t[[i]][4,2],2)," & ", round(met_t[[i]][4,3],2), " //")
+         round(met_t[[i]][4,1],2)," & ", round(met_t[[i]][4,2],2)," & ", round(met_t[[i]][4,3],2), " // ")
   
 }
+return(latex_text)
+
+}
+
+interest_vec <- c("P_mu","B_mu","P_sigma","B_sigma")
+for(i in 1:length(interest_vec)) {
+  interest = interest_vec[i]
+cat(latex_output_performance_measurement(interest), 
+    file = paste(sep="","./Paper/PerformanceMeasurement/performance_measurement_",interest,".txt"))
+}
+
+
