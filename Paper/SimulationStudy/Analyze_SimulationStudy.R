@@ -225,8 +225,162 @@ ggsave("./Paper/Graphics/5_Simstudy/PerformanceMeasurements/performance_sigma_mu
 
 #############################
 # analyse the metrices
+metarray <- list(metrics_func1,metrics_func2,metrics_func3,metrics_func4,
+      metrics_func5,metrics_func6,metrics_func7,metrics_func8,
+      metrics_func9,metrics_func10)
 
-met_data <- metrics_func1%>% filter(n == 100 | n == 800 | n == 1500) %>%
-  select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
-t(met_data)
+#generate the Output for the latex file
+# 100,800,1500
+#bias, ese,mse
+# mu or sigma
+
+latex_output_performance_measurement <- function(interest) {
+  
+for(i in 1:length(metarray)) {
+  if(i == 1) {
+    latex_text = ""
+  }
+  
+  if(interest == "P_mu") {
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
+  } 
+  else if( interest == "B_mu"){
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_B_mu, avg_ese_B_mu,avg_mse_B_mu)
+  }
+  else if (interest == "P_sigma") {
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_P_sigma, avg_ese_P_sigma,avg_mse_P_sigma)
+  }
+  else if (interest == "B_sigma") {
+    met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      select(n, avg_bias_B_sigma, avg_ese_B_sigma,avg_mse_B_sigma)
+  }
+  
+  met_t[[i]] <- t(met_data)
+  latex_text <-
+  paste0(latex_text,
+         i," & ", round(met_t[[i]][2,1],2)," & ", round(met_t[[i]][2,2],2)," & ", round(met_t[[i]][2,3],2)," & ",
+         round(met_t[[i]][3,1],2)," & ", round(met_t[[i]][3,2],2)," & ", round(met_t[[i]][3,3],2)," & ",
+         round(met_t[[i]][4,1],2)," & ", round(met_t[[i]][4,2],2)," & ", round(met_t[[i]][4,3],2), " \\\\ ")
+  
+}
+return(latex_text)
+
+}
+
+interest_vec <- c("P_mu","B_mu","P_sigma","B_sigma")
+for(i in 1:length(interest_vec)) {
+  interest = interest_vec[i]
+cat(latex_output_performance_measurement(interest), 
+    file = paste(sep="","./Paper/PerformanceMeasurement/performance_measurement_",interest,".txt"))
+}
+
+#############################
+# Compare different estimation approaches
+
+set.seed(4)
+data <- GenerateData(params = attributes(metrics_func7)$DGP_parameters, n = 500,
+                     randomness = TRUE,
+                     min = 0, max = 25)
+PlotSplines(data)
+#7
+#----------------------lm----
+
+summary(lm(y ~ x, data))
+
+plotLM <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm') + 
+  labs(title = "Linear Model")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png", 
+       plot = plotLM, width = 3900, height = 3100, units = "px", bg = "white")
+
+#----------------------polynomial estimation (2)-----
+
+summary(lm(y ~ x + x^2, data))
+
+plotPM2 <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,2)) + 
+  labs(title = "Polynomial Model (2)")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM2_plot.png", 
+       plot = plotPM2, width = 3900, height = 3100, units = "px", bg = "white")
+#----------------------polynomial estimation (4)-----
+
+summary(lm(y ~ x+x^2+x^3+x^4, data))
+
+plotPM4 <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,4)) + 
+  labs(title = "Polynomial Model (4)")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM4_plot.png", 
+       plot = plotPM4, width = 3900, height = 3100, units = "px", bg = "white")
+
+#----------------------polynomial estimation (8)----
+
+summary(lm(y ~ x+x^2+x^3+x^4+x5+x^7+x^8, data))
+
+plotPM8 <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,8)) + 
+  labs(title = "Polynomial Model (8)")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM8_plot.png", 
+       plot = plotPM8, width = 3900, height = 3100, units = "px", bg = "white")
+
+#----------------------B-Spline------
+x <- data$x
+y <- data$y
+a <- min(x) 
+b <- max(x)
+m <- 30 
+l <- 3 
+Z <- CreateBasis(z = x, a, b, m, l, quantile_based = FALSE)
+
+modelB <- 
+  EstimateSplines(
+    x, y, 
+    penalized = FALSE,
+    knots = m, degree = l,
+    init_method = "WLS",
+    quantile_based = FALSE,
+    trace = TRUE,
+    knot_reduction = TRUE
+  )
+
+summary(modelB)
+betas <- modelB$weights$location
+B_weighted_Z_loc <- modelB$weighted_basis$location
+plotB <-  PlotSplines(modelB, CI = TRUE,level = 0.95, legend = F, show_DGP = F,)
+plotB
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_B_plot.png", 
+       plot = plotB, width = 3900, height = 3100, units = "px", bg = "white")
+#----------------------P-Spline-----
+modelP <-
+  EstimateSplines(
+    x, y, 
+    penalized = TRUE,
+    knots = m, degree = l,
+    quantile_based = FALSE,
+    init_method = "PWLS",
+    lambda_criterion = "GAIC",
+    trace = TRUE,
+    knot_reduction = TRUE
+  ) 
+summary(modelP)
+
+P_penweighted_Z_loc <- modelP$weighted_basis$location # Weighted Penalized Basis Matrix for mu
+P_mu_hat <- fitted(modelP, "location") # P-Spline mu (predictions)
+P_sigma_hat <- fitted(modelP, "scale")
+plotP <-
+  PlotSplines(
+    modelP,
+    CI = TRUE,
+    level = 0.95,
+    legend = F
+  )
+plotP
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_P_plot.png", 
+       plot = plotP, width = 3900, height = 3100, units = "px", bg = "white")
+#############################
+
+combi_plot <- ggarrange(plot_LM,plot_PM4,plotB, plotP,
+         ncol = 2, nrow = 2)
 
