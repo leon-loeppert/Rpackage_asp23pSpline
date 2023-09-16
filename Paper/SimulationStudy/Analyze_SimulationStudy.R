@@ -277,4 +277,82 @@ cat(latex_output_performance_measurement(interest),
     file = paste(sep="","./Paper/PerformanceMeasurement/performance_measurement_",interest,".txt"))
 }
 
+#############################
+# Compare different estimation approaches
 
+set.seed(4)
+data <- GenerateData(params = attributes(metrics_func7)$DGP_parameters, n = 500,
+                     randomness = TRUE,
+                     min = 0, max = 25)
+PlotSplines(data)
+#7
+#----------------------
+#lm
+
+summary(lm(y ~ x, data))
+
+plotLM <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm') + 
+  labs(title = "Linear model estimation")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png", 
+       plot = plotLM, width = 2800, height = 3100, units = "px", bg = "white")
+
+#----------------------
+#polynomial estimation
+#----------------------
+#B-Spline
+x <- data$x
+y <- data$y
+a <- min(x) 
+b <- max(x)
+m <- 30 
+l <- 3 
+Z <- CreateBasis(z = x, a, b, m, l, quantile_based = FALSE)
+
+modelB <- 
+  EstimateSplines(
+    x, y, 
+    penalized = FALSE,
+    knots = m, degree = l,
+    init_method = "WLS",
+    quantile_based = FALSE,
+    trace = TRUE,
+    knot_reduction = TRUE
+  )
+
+summary(modelB)
+betas <- modelB$weights$location
+B_weighted_Z_loc <- modelB$weighted_basis$location
+plotB <-  PlotSplines(modelB, CI = TRUE,level = 0.95, legend = F, show_DGP = F,)
+plotB
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_B_plot.png", 
+       plot = plotB, width = 2800, height = 3100, units = "px", bg = "white")
+#----------------------
+#P-Spline
+modelP <-
+  EstimateSplines(
+    x, y, 
+    penalized = TRUE,
+    knots = m, degree = l,
+    quantile_based = FALSE,
+    init_method = "PWLS",
+    lambda_criterion = "GAIC",
+    trace = TRUE,
+    knot_reduction = TRUE
+  ) 
+summary(modelP)
+
+P_penweighted_Z_loc <- modelP$weighted_basis$location # Weighted Penalized Basis Matrix for mu
+P_mu_hat <- fitted(modelP, "location") # P-Spline mu (predictions)
+P_sigma_hat <- fitted(modelP, "scale")
+plotP <-
+  PlotSplines(
+    modelP,
+    CI = TRUE,
+    level = 0.95,
+    legend = F
+  )
+plotP
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_P_plot.png", 
+       plot = plotP, width = 2800, height = 3100, units = "px", bg = "white")
+#############################
