@@ -286,8 +286,7 @@ data <- GenerateData(params = attributes(metrics_func7)$DGP_parameters, n = 500,
                      min = 0, max = 25)
 PlotSplines(data)
 #7
-#----------------------
-#lm
+#----------------------lm----
 
 summary(lm(y ~ x, data))
 
@@ -297,8 +296,7 @@ plotLM <- PlotSplines(data) +
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png", 
        plot = plotLM, width = 3900, height = 3100, units = "px", bg = "white")
 
-#----------------------
-#polynomial estimation (2)
+#----------------------polynomial estimation (2)-----
 
 summary(lm(y ~ x + x^2, data))
 
@@ -307,30 +305,27 @@ plotPM2 <- PlotSplines(data) +
   labs(title = "Polynomial Model (2)")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM2_plot.png", 
        plot = plotPM2, width = 3900, height = 3100, units = "px", bg = "white")
-#----------------------
-#polynomial estimation (4)
+#----------------------polynomial estimation (4)-----
 
-summary(lm(y ~ x^4, data))
+summary(lm(y ~ x+x^2+x^3+x^4, data))
 
 plotPM4 <- PlotSplines(data) +
   geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,4)) + 
-  labs(title = "Polynomial Model (3)")
+  labs(title = "Polynomial Model (4)")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM4_plot.png", 
        plot = plotPM4, width = 3900, height = 3100, units = "px", bg = "white")
 
-#----------------------
-#polynomial estimation (8)
+#----------------------polynomial estimation (8)----
 
-summary(lm(y ~ x^8, data))
+summary(lm(y ~ x+x^2+x^3+x^4+x5+x^7+x^8, data))
 
 plotPM8 <- PlotSplines(data) +
   geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,8)) + 
-  labs(title = "Polynomial Model (3)")
+  labs(title = "Polynomial Model (8)")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM8_plot.png", 
        plot = plotPM8, width = 3900, height = 3100, units = "px", bg = "white")
 
-#----------------------
-#B-Spline
+#----------------------B-Spline------
 x <- data$x
 y <- data$y
 a <- min(x) 
@@ -357,8 +352,7 @@ plotB <-  PlotSplines(modelB, CI = TRUE,level = 0.95, legend = F, show_DGP = F,)
 plotB
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_B_plot.png", 
        plot = plotB, width = 3900, height = 3100, units = "px", bg = "white")
-#----------------------
-#P-Spline
+#----------------------P-Spline-----
 modelP <-
   EstimateSplines(
     x, y, 
@@ -386,3 +380,7 @@ plotP
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_P_plot.png", 
        plot = plotP, width = 3900, height = 3100, units = "px", bg = "white")
 #############################
+
+combi_plot <- ggarrange(plot_LM,plot_PM4,plotB, plotP,
+         ncol = 2, nrow = 2)
+
