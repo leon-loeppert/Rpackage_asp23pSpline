@@ -225,8 +225,26 @@ ggsave("./Paper/Graphics/5_Simstudy/PerformanceMeasurements/performance_sigma_mu
 
 #############################
 # analyse the metrices
+metarray <- list(metrics_func1,metrics_func2,metrics_func3,metrics_func4,
+      metrics_func5,metrics_func6,metrics_func7,metrics_func8,
+      metrics_func9,metrics_func10)
 
-met_data <- metrics_func1%>% filter(n == 100 | n == 800 | n == 1500) %>%
-  select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
-t(met_data)
+met_t <- metarray
+for (i in 1:length(metarray)) {
+  met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+    select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
+  met_t[[i]] <- t(met_data)
+}
+met_t
 
+#generate the Output for the latex file
+latex_text <- ""
+for(i in 1:length(met_t)) {
+  
+  latex_text <-
+  paste0(latex_text,
+         i," & ", round(met_t[[i]][2,1],2)," & ", round(met_t[[i]][2,2],2)," & ", round(met_t[[i]][2,3],2)," & ",
+         round(met_t[[i]][3,1],2)," & ", round(met_t[[i]][3,2],2)," & ", round(met_t[[i]][3,3],2)," & ",
+         round(met_t[[i]][4,1],2)," & ", round(met_t[[i]][4,2],2)," & ", round(met_t[[i]][4,3],2), " //")
+  
+}
