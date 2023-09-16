@@ -46,7 +46,8 @@ The functions denoted as $f(\cdot)$ may encompass (i) \emph{variable transformat
 
 
 % ab hier Heinke
- ab hier Heinke
+ ab hier Heinke 
+ - ??? -- Heinke hat hier so gut wie gar nichts merh geschrieben. Bis auf die EInleitung hab ich alles geschrieben
 
 As already mentioned, splines are a very attractive alternative to the standard linear regression model when the assumption of linearity in the data no longer holds. To overcome this, linear regression replaces x with a fixed basis function $B(x)$ to establish a linear linkage between y and $b(x)$. These basis functions are pre-determined and remain constant. Through the use of the basis function, the connection between y and %b_j(x)% remains linear. The regression is then fitted using $f(x) = $$
 
@@ -114,7 +115,7 @@ The issue with B-Splines is that the result highly depends on the chosen degree 
 
 \subsection{Penalization of splines}
 
-To cope with these issues is the use of P-Splines \cite{fahrmeir2013regression}. The general idea is to estimate a spline that definitely over-fits the data and then penalize flexibility. The starting point behind this approach is that splines are smooth, if the neighboring points are similar. Similarity can be determined with the derivative of the function: the smaller their values the more similar the data points. 
+To cope with these issues is the use of P-Splines (\cite{Fahrmeir.2013}). The general idea is to estimate a spline that definitely over-fits the data and then penalize flexibility. The starting point behind this approach is that splines are smooth, if the neighboring points are similar. Similarity can be determined with the derivative of the function: the smaller their values the more similar the data points. 
 For B-Splines the derivatives are known, thus we can use its derivative to examine whether neighbouring points are similar. By penalizing high values, it is possible to prevent large jumps in the spline and thereby over-fitting.
 In short, the goal is to firstly characterise flexibility with derivatives and secondly penalize flexibility. 
 Firstly, to characterise flexibility, we use the second derivative. This gives us the curvature of the spline and thereby tells us whether the spline is rather wiggly or rather smooth. 
