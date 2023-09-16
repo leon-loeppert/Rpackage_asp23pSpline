@@ -295,7 +295,7 @@ plotLM <- PlotSplines(data) +
   geom_smooth(aes(data$x,data$y),method='lm') + 
   labs(title = "Linear model estimation")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png", 
-       plot = plotLM, width = 2800, height = 3100, units = "px", bg = "white")
+       plot = plotLM, width = 3900, height = 3100, units = "px", bg = "white")
 
 #----------------------
 #polynomial estimation
@@ -326,7 +326,7 @@ B_weighted_Z_loc <- modelB$weighted_basis$location
 plotB <-  PlotSplines(modelB, CI = TRUE,level = 0.95, legend = F, show_DGP = F,)
 plotB
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_B_plot.png", 
-       plot = plotB, width = 2800, height = 3100, units = "px", bg = "white")
+       plot = plotB, width = 3900, height = 3100, units = "px", bg = "white")
 #----------------------
 #P-Spline
 modelP <-
@@ -354,5 +354,5 @@ plotP <-
   )
 plotP
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_P_plot.png", 
-       plot = plotP, width = 2800, height = 3100, units = "px", bg = "white")
+       plot = plotP, width = 3900, height = 3100, units = "px", bg = "white")
 #############################
