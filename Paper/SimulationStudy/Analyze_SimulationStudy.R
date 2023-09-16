@@ -293,12 +293,42 @@ summary(lm(y ~ x, data))
 
 plotLM <- PlotSplines(data) +
   geom_smooth(aes(data$x,data$y),method='lm') + 
-  labs(title = "Linear model estimation")
+  labs(title = "Linear Model")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png", 
        plot = plotLM, width = 3900, height = 3100, units = "px", bg = "white")
 
 #----------------------
-#polynomial estimation
+#polynomial estimation (2)
+
+summary(lm(y ~ x + x^2, data))
+
+plotPM2 <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,2)) + 
+  labs(title = "Polynomial Model (2)")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM2_plot.png", 
+       plot = plotPM2, width = 3900, height = 3100, units = "px", bg = "white")
+#----------------------
+#polynomial estimation (4)
+
+summary(lm(y ~ x^4, data))
+
+plotPM4 <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,4)) + 
+  labs(title = "Polynomial Model (3)")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM4_plot.png", 
+       plot = plotPM4, width = 3900, height = 3100, units = "px", bg = "white")
+
+#----------------------
+#polynomial estimation (8)
+
+summary(lm(y ~ x^8, data))
+
+plotPM8 <- PlotSplines(data) +
+  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,8)) + 
+  labs(title = "Polynomial Model (3)")
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM8_plot.png", 
+       plot = plotPM8, width = 3900, height = 3100, units = "px", bg = "white")
+
 #----------------------
 #B-Spline
 x <- data$x
