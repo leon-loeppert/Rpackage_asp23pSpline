@@ -347,6 +347,7 @@ RunSimulationStudy <-
           time_elapsed_minutes <- floor(as.numeric(time_elapsed, unit = "mins"))
           
           message(paste0(" Time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]\n"))
+          beep(10)
         }
       
       # Store simulation parameters and results in attributes of metrics data frame
@@ -361,7 +362,7 @@ RunSimulationStudy <-
         metrics,
         envir = .GlobalEnv
       )
-      
+      beep(1)
       message("\n")
     }
     message("##################################")

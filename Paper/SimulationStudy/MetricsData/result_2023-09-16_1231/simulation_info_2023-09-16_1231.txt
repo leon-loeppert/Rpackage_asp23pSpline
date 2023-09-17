@@ -1,0 +1,9 @@
+##############################
+Simulation run:2023-09-16_1231
+##############################
+
+n vector: c(50, 150, 300, 500, 1000, 2000)
+simulation runs: 200
+number of functions: 10
+Study B: yes
+Study P: yes

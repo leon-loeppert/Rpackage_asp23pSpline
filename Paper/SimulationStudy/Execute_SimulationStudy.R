@@ -9,8 +9,8 @@ library(beepr)
 source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
 # Study parameters 
-n_vec <- c(50, 100, 250, 500, 800, 1200, 1500)
-simulation_runs <- 400
+n_vec <- c(50, 150, 300, 500, 1000, 2000)
+simulation_runs <- 200
 n_functions <- 10
 
 study_B <- TRUE
