@@ -27,8 +27,8 @@ combined_data$Source <- factor(source_names)
 
 ############################# analyse the metrices and latex output------
 metarray <- list(metrics_func1,metrics_func2,metrics_func3,metrics_func4,
-                 metrics_func5,metrics_func6,metrics_func7,metrics_func8,
-                 metrics_func9,metrics_func10)
+                 metrics_func5,metrics_func6)#,metrics_func7,metrics_func8,
+                 #metrics_func9,metrics_func10)
 
 #generate the Output for the latex file
 # 100,800,1500
@@ -496,7 +496,7 @@ RunEstimationApproaches <-
     attr(metrics, "DGP_parameters") <- params
     attr(metrics, "sim_runs") <- n_sim
     attr(metrics, "n_vec") <- n_vec
-    attr(metrics, "n_vec") <- n_vec
+    attr(metrics, "estimation_approach") <- paste0(estimation_approach[1], ", degree: ", poly_degree)
     
     
     colnames(metrics) <- metrics_names
@@ -540,23 +540,70 @@ params = attributes(metrics_func6)$DGP_parameters
 estimation_approach = c("PM","B-Spline","P-Spline")
 
 
-# Run simulation study with parallelization ----
-n_cores <- detectCores()
-cl <- makeCluster(n_cores)
-registerDoParallel(cl)
+list_save <- vector(mode = 'list', length = 8)
+for (poly_degree in 1:8) {
+  message("########################################")
+  message(paste0("---",estimation_approach[1]," degree: ", poly_degree,"--------"))
+  message("########################################")
+  list_save[[poly_degree]] <- RunEstimationApproaches(z, m, l, d, n_vec, n_sim = 10, 
+                                    study_B, study_P, estimation_approach[1], 
+                                    poly_degree = poly_degree)
+}
 
-save <- RunEstimationApproaches(z, m, l, d, n_vec, n_sim = 10, 
-                                study_B, study_P, estimation_approach[1], 
-                                poly_degree = 2)
+#----------------------
+# plot metric
+plot_metric_estimation_approaches <-
+  function(what, type, param, look_at, data) {
+    ylab <-
+      if (param == "mu") {
+        substitute(what ~ "for" ~ hat(mu))
+      } else if (param == "sigma") {
+        substitute(what ~ "for" ~ hat(sigma))
+      }
+    
+    plt <-
+      ggplot(data, aes(
+        x = n,
+        y = look_at,
+        #color = factor(Source)
+      )) +
+      geom_hline(yintercept = 0, linetype = "dashed") +
+      geom_line() +
+      labs(
+        color = "Function",
+        title = paste0(
+          "Change in ",
+          what,
+          " over n (Polynomial model of degree: ",
+          type,")"
+        ),
+        x = "n",
+        y = ylab
+      ) +
+      theme_minimal()
+    return(plt)
+  }
 
-beep(3)
-Sys.sleep(3)
-beep(4)
-
-env <- foreach:::.foreachGlobals
-rm(list=ls(name=env), pos=env)
-stopCluster(cl)
-
-
-
+#----------------------
+poly_degree = 4
+plot_metric_estimation_approaches("bias", type = poly_degree, 
+                                  look_at = list_save[[poly_degree]]$avg_bias_mu,
+                                  param = "mu", list_save[[poly_degree]])
+plot_metric_estimation_approaches("mse", type = poly_degree,
+                                  look_at = list_save[[poly_degree]]$avg_mse_mu,
+                                  param = "mu", list_save[[poly_degree]])
+plot_metric_estimation_approaches("ese", type = poly_degree, 
+                                  look_at = list_save[[poly_degree]]$avg_ese_mu,
+                                  param = "mu", list_save[[poly_degree]])
+#----------------------
+poly_degree = 8
+plot_metric_estimation_approaches("bias", type = poly_degree, 
+                                  look_at = list_save[[poly_degree]]$avg_bias_mu,
+                                  param = "mu", list_save[[poly_degree]])
+plot_metric_estimation_approaches("mse", type = poly_degree, 
+                                  look_at = list_save[[poly_degree]]$avg_mse_mu,
+                                  param = "mu", list_save[[poly_degree]])
+plot_metric_estimation_approaches("ese", type = poly_degree, 
+                                  look_at = list_save[[poly_degree]]$avg_ese_mu,
+                                  param = "mu", list_save[[poly_degree]])
 
