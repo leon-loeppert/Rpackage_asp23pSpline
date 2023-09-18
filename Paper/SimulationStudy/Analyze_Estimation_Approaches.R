@@ -79,6 +79,40 @@ for(i in 1:length(interest_vec)) {
 }
 
 #############################
+
+plot_EstimationApproaches <- function(col1,col2,poly_degree,title,data) {
+  
+  model <- lmls(y ~ poly(x, poly_degree), ~ x, data)
+  
+  mu <- predict(model, type = "response", predictor = "location")
+  sigma <- predict(model, type = "response", predictor = "scale")
+  upper <- mu + 1.96 * sigma
+  lower <- mu - 1.96 * sigma
+  
+  plot <- PlotSplines(data) +
+    geom_line(aes(y = mu), linewidth = 1.2,  col = col1) +
+    geom_line(aes(y = upper), linetype = "dashed", col = col2) +
+    geom_line(aes(y = lower), linetype = "dashed", col = col2) + 
+    labs(x = "z",
+         y = "" ~ hat(mu)~ "") +
+    geom_ribbon(
+      aes(
+        y = mu,
+        ymin = lower,
+        ymax = upper,
+        linetype = "dashed"
+      ),
+      fill = col2,
+      color = col2,
+      alpha = 0.1,
+      outline.type = "both",
+      data = data.frame(x = x, y = mu)
+    ) +
+    labs(title = title)
+  
+ return(plot) 
+}
+
 #############################
 ############################# Compare different estimation approaches------
 
@@ -89,61 +123,40 @@ data <- GenerateData(params = attributes(metrics_func6)$DGP_parameters, n = 500,
 PlotSplines(data)
 #----------------------lm----
 
-summary(lm(y ~ x, data))
-model <- lmls(y ~ poly(x, 1), ~ x, data)
-model <- lmls(y ~ x, ~x, data)
-summary(model)
-mu <- predict(model, type = "response", predictor = "location")
-sigma <- predict(model, type = "response", predictor = "scale")
-upper <- mu + 1.96 * sigma
-lower <- mu - 1.96 * sigma
+plotLM <- plot_EstimationApproaches("darkgreen","lightgreen",
+                                    poly_degree = 1,"Linear Model", data)
 
-ggplot(data, aes(x, y)) +
-  geom_point(color = "darkgray", size = 1) +
-  geom_line(aes(y = mu), linewidth = 0.7, col = "red") +
-  geom_line(aes(y = upper), linewidth = 0.3, linetype = "dashed", col = "purple") +
-  geom_line(aes(y = lower), linewidth = 0.3, linetype = "dashed", col = "purple") +
-  xlab("mu") +
-  ylab("z")
-
-
-
-
-plotLM <- PlotSplines(data) +
-  geom_smooth(aes(data$x,data$y),fill = "lightgreen", col = "darkgreen",method='lm') + 
-  labs(title = "Linear Model")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png", 
-       plot = plotLM, width = 3900, height = 3100, units = "px", bg = "white")
+       plot = plotLM,bg = "white",unit = "px", width = 3900, height = 2800)
 
 #----------------------polynomial estimation (2)-----
 
-#lmls(y ~ poly(x, 2), ~ x, data = abdom)
-summary(lm(y ~ x + x^2, data))
+plotPM2 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
+                                     poly_degree = 2, "Polynomial Model (2)", data)
 
-plotPM2 <- PlotSplines(data) +
-  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,2)) + 
-  labs(title = "Polynomial Model (2)")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM2_plot.png", 
-       plot = plotPM2, width = 3900, height = 3100, units = "px", bg = "white")
-#----------------------polynomial estimation (4)-----
-
-summary(lm(y ~ x+x^2+x^3+x^4, data))
-
-plotPM4 <- PlotSplines(data) +
-  geom_smooth(aes(data$x,data$y),fill = "darkorchid1",col = "darkorchid4", method='lm',formula = y ~ poly(x,4)) + 
-  labs(title = "Polynomial Model (4)")
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM4_plot.png", 
-       plot = plotPM4, width = 3900, height = 3100, units = "px", bg = "white")
-
+       plot = plotPM2, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (3)----
 
-summary(lm(y ~ x+x^2+x^3, data))
+plotPM3 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
+                                     poly_degree = 3, "Polynomial Model (3)", data)
 
-plotPM3 <- PlotSplines(data) +
-  geom_smooth(aes(data$x,data$y),method='lm',formula = y ~ poly(x,3)) + 
-  labs(title = "Polynomial Model (3)")
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM3_plot.png", 
-       plot = plotPM3, width = 3900, height = 3100, units = "px", bg = "white")
+       plot = plotPM3, bg = "white",unit = "px", width = 3900, height = 2800)
+#----------------------polynomial estimation (4)-----
+
+plotPM4 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
+                                     poly_degree = 4, "Polynomial Model (4)", data)
+
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM4_plot.png", 
+       plot = plotPM4, bg = "white",unit = "px", width = 3900, height = 2800)
+#----------------------polynomial estimation (8)----
+
+plotPM8 <- plot_EstimationApproaches("darkorchid4","darkorchid",#
+                                     poly_degree = 8, "Polynomial Model (8)", data)
+
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM8_plot.png", 
+       plot = plotPM8, bg = "white",unit = "px", width = 3900, height = 2800)
 
 #----------------------B-Spline------
 x <- data$x
@@ -168,10 +181,10 @@ modelB <-
 summary(modelB)
 betas <- modelB$weights$location
 B_weighted_Z_loc <- modelB$weighted_basis$location
-plotB <-  PlotSplines(modelB, CI = TRUE,level = 0.95, legend = F, show_DGP = F,)
+plotB <-  PlotSplines(modelB, CI = TRUE,level = 0.95, legend = F, show_DGP = F)
 plotB
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_B_plot.png", 
-       plot = plotB, width = 3900, height = 3100, units = "px", bg = "white")
+       plot = plotB, width = 3900, height = 2800, units = "px", bg = "white")
 #----------------------P-Spline-----
 modelP <-
   EstimateSplines(
@@ -198,13 +211,13 @@ plotP <-
   )
 plotP
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_P_plot.png", 
-       plot = plotP, width = 3900, height = 3100, units = "px", bg = "white")
+       plot = plotP, width = 3900, height = 2800, units = "px", bg = "white")
 #############################
 
-combi_plot <- ggarrange(plotLM,plotPM3,plotB, plotP,
+combi_plot <- ggarrange(plotLM,plotPM4,plotB, plotP,
                         ncol = 2, nrow = 2)
 
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combiplot2.png", , 
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combiplot.png", , 
        plot = combi_plot, width = 2800, height = 3100, units = "px", bg = "white")
 
 #############################
