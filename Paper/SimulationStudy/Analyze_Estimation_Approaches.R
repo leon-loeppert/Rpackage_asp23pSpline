@@ -224,24 +224,18 @@ ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combiplot.png", ,
 library(foreach)
 
 RunEstimationApproaches <- 
-  function(z, m, l, d, n_vec, n_sim = 400, study_B = TRUE, study_P = TRUE, estimate, poly_degree) {
+  function(n_vec, n_sim = 400, poly_degree) {
     # Record start time for the simulation study
     start_time <- Sys.time()
     time_elapsed <- NA
     
-    # Input validation
-    if(!(study_B | study_P)) 
-    {stop("One of \"study_B\" or \"study_P\" must be TRUE.")}
-    
     # Functions for calculating real values of mu and sigma:
-    RealMu <- 
-      function(x, params) {
+    RealMu <- function(x, params) {
         mu <- asp23pSpline::GenerateData(x = x, params = params, #sorted = TRUE, 
                                          randomness = FALSE)$y
         return(mu)
       }
-    RealSigma <- 
-      function(x, params) {
+    RealSigma <- function(x, params) {
         sigma <- asp23pSpline::GenerateData(x = x, params = params, #sorted = TRUE, 
                                             dgp_scale_only = TRUE, randomness = FALSE)$y
         return(sigma)
@@ -265,15 +259,13 @@ RunEstimationApproaches <-
     
     
     # Setting up main simulation function
-    run_sim <- function(z, params, m, l, estimate, poly_degree) {
+    run_sim <- function(params, poly_degree, data) {
       
+      # Save estimates for mu and sigma and append them to matrices
       while(TRUE) {
         # Generate data
         y <- data$y
         
-        # Estimate Linear Model ----
-        if(estimate  == "PM")  {
-          
           # Estimate linear Model ---
           model <- lmls(y ~ poly(x,poly_degree), ~x, data = data)
           summary_model <- summary(model)
@@ -296,72 +288,14 @@ RunEstimationApproaches <-
           # sigma_values[i] <- coefficients_summary$scale["(Intercept)"]
           #
           
-          mu_values <- predict(model, type = "response", predictor = "location")
-          sigma_values <- predict(model, type = "response", predictor = "scale")
+          mu_values <- model$fitted$location
+          sigma_values <- modelP$fitted$scale
           
-        }
-        # Estimate P-Spline ----
-        if(estimate == "P-Spline") {
-          modelP <-
-            try({
-              asp23pSpline::EstimateSplines(
-                z, y, 
-                knots = m, degree = l,
-                penalized = TRUE,
-                quantile_based = FALSE,
-                init_method = "WLS",
-                lambda_criterion = "GAIC",
-                trace = FALSE
-              )
-            }, silent = TRUE)
-          
-          # Rerun current simulation run on numerical computation error 
-          # Instead of imputing NA, we deal with this by generating new data from the same DGP
-          # However, this problem does not really occur in our simulation.
-          if(inherits(modelP, "try-error")) { 
-            next
-          }
-          
-          # If estimation of P-Spline was run beforehand and number of knots were reduced,
-          # due to penalization this the resulting number of knots sets an upper bound for the B-Spline optimization
-          m <- modelP$basis_matrix$knots$m
-        }
-        # Estimate B-Spline ----
-        if(estimate == "B-Spline") {
-          modelB <- NA
-          while(!inherits(modelB, "SplineEstimation"))
-            modelB <- 
-              try({asp23pSpline::EstimateSplines(x = z, y = y, 
-                                                 penalized = FALSE,
-                                                 init_method = "WLS",
-                                                 knots = m, degree = l,
-                                                 trace = FALSE)},
-                  silent = TRUE)
-          
-          # Rerun current simulation run on numerical computation error 
-          # Instead of imputing NA, we deal with this by generating new data from the same DGP
-          # However, this problem does not really occur in our simulation.
-          if(inherits(modelB, "try-error")) { 
-            next 
-          }
-        }
+        
         
         break
       } 
-      # Save estimates for mu and sigma and append them to matrices
-      if(study_B) {
-        # Mu
-        mu_values <- modelB$fitted$location
-        # Sigma
-        sigma_values <- modelB$fitted$scale
-      }
       
-      if(study_P) {
-        # Mu
-        mu_values <- modelP$fitted$location
-        # Sigma
-        sigma_values <- modelP$fitted$scale
-      }
       
       output <- cbind(mu_values, sigma_values)
       return(output)
@@ -381,7 +315,7 @@ RunEstimationApproaches <-
     
     # Generate a set of random function parameters; Setting seed for reproducability
     
-    message(paste("Generated Parameters:"))
+    message(paste("Our Parameters for the choosen function:"))
     message(paste("Location:"))
     message(paste0("  a: ", round(params[1], 2),
                    ", b: ", round(params[2], 2),
@@ -424,7 +358,7 @@ RunEstimationApproaches <-
       # Run predefined number of simulation runs per function and n value ----
       # Running parallelized runs independent. Seed does not depend on running device (workers) 
       #registerDoRNG(n)
-      results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim(z, params, m, l, estimate, poly_degree)
+      results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim( params, poly_degree, data)
       
       # Assign the extracted vector to the appropriate matrix column based on i
       matrix_mu_values <- results[, seq(1, dim(results)[2], by = 4)]
@@ -525,14 +459,7 @@ RunEstimationApproaches <-
 
 #############################
 
-# Spline parameters 
-m <- 30
-l <- 3 
-d <- m + l - 1
-#----------------------
 z = data$x
-study_P = TRUE
-study_B = TRUE
 n_vec = c(50, 100, 250, 500, 800, 1200, 1500)
 simulation_runs = 400
 n_functions = 1
@@ -545,8 +472,7 @@ for (poly_degree in 1:8) {
   message("########################################")
   message(paste0("---",estimation_approach[1]," degree: ", poly_degree,"--------"))
   message("########################################")
-  list_save[[poly_degree]] <- RunEstimationApproaches(z, m, l, d, n_vec, n_sim = 10, 
-                                    study_B, study_P, estimation_approach[1], 
+  list_save[[poly_degree]] <- RunEstimationApproaches(n_vec, n_sim = 40,
                                     poly_degree = poly_degree)
 }
 
@@ -565,12 +491,11 @@ plot_metric_estimation_approaches <-
       ggplot(data, aes(
         x = n,
         y = look_at,
-        #color = factor(Source)
+        color = "darkgreen",
       )) +
       geom_hline(yintercept = 0, linetype = "dashed") +
       geom_line() +
       labs(
-        color = "Function",
         title = paste0(
           "Change in ",
           what,
@@ -580,7 +505,8 @@ plot_metric_estimation_approaches <-
         x = "n",
         y = ylab
       ) +
-      theme_minimal()
+      theme_minimal() +
+      theme(legend.position="none")
     return(plt)
   }
 
@@ -594,7 +520,7 @@ plot_metric_estimation_approaches("mse", type = poly_degree,
                                   param = "mu", list_save[[poly_degree]])
 plot_metric_estimation_approaches("ese", type = poly_degree, 
                                   look_at = list_save[[poly_degree]]$avg_ese_mu,
-                                  param = "mu", list_save[[poly_degree]])
+                                  param = "mu", data = list_save[[poly_degree]])
 #----------------------
 poly_degree = 8
 plot_metric_estimation_approaches("bias", type = poly_degree, 
@@ -606,4 +532,57 @@ plot_metric_estimation_approaches("mse", type = poly_degree,
 plot_metric_estimation_approaches("ese", type = poly_degree, 
                                   look_at = list_save[[poly_degree]]$avg_ese_mu,
                                   param = "mu", list_save[[poly_degree]])
+#----------------------
 
+combined_data <- do.call(rbind, list_save)
+source_names <- rep(paste0("degree", 1:length(list_save)), each = nrow(list_save[[1]]))
+combined_data$Source <- factor(source_names)
+
+
+
+compare_metrics <-
+  function(what, param, data = combined_data) {
+    
+    title <- 
+      if (param == "mu") {
+        substitute(
+          "Performance of multiple polynom functions in terms of" ~
+            what ~ "for" ~ hat(mu)
+        )
+      } else if (param == "sigma") {
+        substitute(
+          "Performance of multiple polynom functions in terms of" ~
+            what ~ "for" ~ hat(sigma)
+        )
+      }
+    
+    interest <- data[, paste0("avg_",what,"_",param)]
+    
+    plt <-
+      ggplot(data, aes(x = n, y = interest, col = Source) )+ #, fill = Source)) +
+      geom_line(size =1) +
+      geom_hline(yintercept = 0, linetype = "dashed") +
+      labs(
+        title = title,
+        legend = "Polyome mit Grad",
+        x = "n",
+        y = ""
+      ) + 
+      scale_color_discrete(name = "polynoms") +
+      theme_minimal( )
+    return(plt)
+  }
+
+comp_poly <- compare_metrics("bias","mu",combined_data)
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combipoly_bias_mu.png", , 
+       plot = comp_poly, width = 2800, height = 3100, units = "px", bg = "white")
+
+compare_metrics("bias","sigma",combined_data)
+
+comp_poly <- compare_metrics("mse","mu",combined_data)
+ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combipoly_mse_mu.png", , 
+       plot = comp_poly, width = 2800, height = 3100, units = "px", bg = "white")
+compare_metrics("mse","mu",combined_data)
+
+compare_metrics("ese","mu",combined_data)
+compare_metrics("ese","sigma",combined_data)
