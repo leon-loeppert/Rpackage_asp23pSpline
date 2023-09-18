@@ -221,11 +221,10 @@ ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combiplot.png", ,
        plot = combi_plot, width = 2800, height = 3100, units = "px", bg = "white")
 
 #############################
-install.packages("foreach")
 library(foreach)
 
 RunEstimationApproaches <- 
-  function(z, m, l, d, n_vec, n_sim = 400, study_B = TRUE, study_P = TRUE, estimate) {
+  function(z, m, l, d, n_vec, n_sim = 400, study_B = TRUE, study_P = TRUE, estimate, poly_degree) {
     # Record start time for the simulation study
     start_time <- Sys.time()
     time_elapsed <- NA
@@ -266,17 +265,17 @@ RunEstimationApproaches <-
     
     
     # Setting up main simulation function
-    run_sim <- function(z, params, m, l, estimate) {
+    run_sim <- function(z, params, m, l, estimate, poly_degree) {
       
       while(TRUE) {
         # Generate data
         y <- data$y
         
         # Estimate Linear Model ----
-        if(estimate  == "LM")  {
+        if(estimate  == "PM")  {
           
           # Estimate linear Model ---
-          model <- lm(y ~ x, data = data)
+          model <- lmls(y ~ poly(x,poly_degree), ~x, data = data)
           summary_model <- summary(model)
           coefficients_summary <- coef(summary_model)
           
@@ -286,73 +285,21 @@ RunEstimationApproaches <-
           sigma_values <- numeric(length(x_values))
           
           # Calculate mu and sigma for each x value
-          for (i in 1:length(x_values)) {
-            x_i <- x_values[i]
-            mu_values[i] <- coefficients_summary["(Intercept)", "Estimate"] + coefficients_summary["x", "Estimate"] * x_i
-            sigma_values[i] <- coefficients_summary["(Intercept)", "Std. Error"]
-          }
+          #for (i in 1:length(x_values)) {
+          # x_i <- x_values[i]
+          # for (w in 1:poly_degree) {
+          #   coefficients_summary$location
+          # }
+          # 
+          # 
+          # mu_values[i] <- coefficients_summary$location["(Intercept)"] + coefficients_summary$location["x"] * x_i
+          # sigma_values[i] <- coefficients_summary$scale["(Intercept)"]
+          #
+          
+          mu_values <- predict(model, type = "response", predictor = "location")
+          sigma_values <- predict(model, type = "response", predictor = "scale")
+          
         }
-        
-        # Estimate Polynomial Model (2)----
-        if(estimate  == "PM2")  {
-          
-          model <- lm(y ~ poly(x,2), data = data)
-          summary_model <- summary(model)
-          coefficients_summary <- coef(summary_model)
-          
-          x_values <- sort(data$x)
-          
-          mu_values <- numeric(length(x_values))
-          sigma_values <- numeric(length(x_values))
-          
-          # Calculate mu and sigma for each x value
-          for (i in 1:length(x_values)) {
-            x_i <- x_values[i]
-            mu_values[i] <- coefficients_summary["(Intercept)", "Estimate"] + coefficients_summary["x", "Estimate"] * x_i
-            sigma_values[i] <- coefficients_summary["(Intercept)", "Std. Error"]
-          }
-        }
-        
-        # Estimate Polynomial Model (3)----
-        if(estimate  == "PM3")  {
-          
-          model <- lm(y ~ poly(x,3), data = data)
-          summary_model <- summary(model)
-          coefficients_summary <- coef(summary_model)
-          
-          x_values <- sort(data$x)
-          
-          mu_values <- numeric(length(x_values))
-          sigma_values <- numeric(length(x_values))
-          
-          # Calculate mu and sigma for each x value
-          for (i in 1:length(x_values)) {
-            x_i <- x_values[i]
-            mu_values[i] <- coefficients_summary["(Intercept)", "Estimate"] + coefficients_summary["x", "Estimate"] * x_i
-            sigma_values[i] <- coefficients_summary["(Intercept)", "Std. Error"]
-          }
-        }
-        
-        # Estimate Polynomial Model (4)----
-        if(estimate  == "PM4")  {
-          
-          model <- lm(y ~ poly(x,4), data = data)
-          summary_model <- summary(model)
-          coefficients_summary <- coef(summary_model)
-          
-          x_values <- sort(data$x)
-          
-          mu_values <- numeric(length(x_values))
-          sigma_values <- numeric(length(x_values))
-          
-          # Calculate mu and sigma for each x value
-          for (i in 1:length(x_values)) {
-            x_i <- x_values[i]
-            mu_values[i] <- coefficients_summary["(Intercept)", "Estimate"] + coefficients_summary["x", "Estimate"] * x_i
-            sigma_values[i] <- coefficients_summary["(Intercept)", "Std. Error"]
-          }
-        }
-        
         # Estimate P-Spline ----
         if(estimate == "P-Spline") {
           modelP <-
@@ -379,7 +326,6 @@ RunEstimationApproaches <-
           # due to penalization this the resulting number of knots sets an upper bound for the B-Spline optimization
           m <- modelP$basis_matrix$knots$m
         }
-        
         # Estimate B-Spline ----
         if(estimate == "B-Spline") {
           modelB <- NA
@@ -478,7 +424,7 @@ RunEstimationApproaches <-
       # Run predefined number of simulation runs per function and n value ----
       # Running parallelized runs independent. Seed does not depend on running device (workers) 
       #registerDoRNG(n)
-      results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim(z, params, m, l, estimate)
+      results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim(z, params, m, l, estimate, poly_degree)
       
       # Assign the extracted vector to the appropriate matrix column based on i
       matrix_mu_values <- results[, seq(1, dim(results)[2], by = 4)]
@@ -590,8 +536,8 @@ study_B = TRUE
 n_vec = c(50, 100, 250, 500, 800, 1200, 1500)
 simulation_runs = 400
 n_functions = 1
-params = attributes(metrics_func7)$DGP_parameters
-estimation_approach = c("LM","PM2","PM2","PM3","PM4","B-Spline","P-Spline")
+params = attributes(metrics_func6)$DGP_parameters
+estimation_approach = c("PM","B-Spline","P-Spline")
 
 
 # Run simulation study with parallelization ----
@@ -599,7 +545,9 @@ n_cores <- detectCores()
 cl <- makeCluster(n_cores)
 registerDoParallel(cl)
 
-save <- RunEstimationApproaches(z, m, l, d, n_vec, n_sim = 10, study_B, study_P, estimation_approach[1])
+save <- RunEstimationApproaches(z, m, l, d, n_vec, n_sim = 10, 
+                                study_B, study_P, estimation_approach[1], 
+                                poly_degree = 2)
 
 beep(3)
 Sys.sleep(3)
