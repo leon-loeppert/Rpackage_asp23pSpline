@@ -159,7 +159,7 @@ EstimateSplines <-
            maxit_inner_sigma = 50,
            lambda_criterion = "GAIC",
            init_lambda_mu = 0.1,
-           init_lambda_sigma = 500,
+           init_lambda_sigma = 200,
            order_penalty_matrix = 2,
            trace = TRUE) {
 
@@ -185,6 +185,10 @@ EstimateSplines <-
     }
     if(!penalized & init_method == "B") {
       stop("B-Spline can not be initialized B-Spline. Please change \"init_method\".")
+    }
+    
+    if(knots < 2) {
+      stop("Less than two knots are not allowed.")
     }
     
     # To be consistent with all other scripts and the teaching books, rename variables to shorter book notation
