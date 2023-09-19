@@ -78,18 +78,18 @@ indBasis <- function(z, m, knots, j) {
 #' PenaltyMatrix function generates a penalty matrix for regularization in spline smoothing.
 #' The penalty matrix helps control the smoothness of the estimated spline function.
 #'
-#' @param k number of parameters (basis matrices) or size of the difference matrix.
+#' @param d number of parameters (basis matrices) or size of the difference matrix.
 #' @param order specified order of difference matrix. For P-Splines usually order = 2 is used.
 #' @return penalty matrix used for regularization in spline smoothing.
 #' @keywords internal
 #' @noRd
 
-PenaltyMatrix <- function(k, order = 2) {
+PenaltyMatrix <- function(d, order = 2) {
   # Input validation
-  if(k < 0) {stop("The number of parameters need to be positive (k > 0).")}
+  if(d < 0) {stop("The number of parameters need to be positive (d > 0).")}
   if(order < 0) {stop("The order of the penalty matrix needs to be positive (order > 0)")}
   # Calculate the difference matrix with specified order
-  D <- diff(diag(k), diff = order)
+  D <- diff(diag(d), diff = order)
   # Calculate the penalty matrix by taking the cross product of the difference matrix
   K <- crossprod(D)
   return(K)
