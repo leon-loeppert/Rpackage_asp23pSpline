@@ -16,13 +16,13 @@ A function underlying the generation of the data for the simulation study is as 
 \end{equation}
 where 
 \begin{equation}
- \epsilon \sim \mathcal{N}(0,\text{ }\exp(s(x))^2)
+ \epsilon \sim \mathcal{N}(0,\text{ }\exp(S(x))^2)
  \label{formula_datageneration_2}
 \end{equation}
 and
  \begin{equation}
  \label{formula_datageneration_3}
-     s(x) = e * \cos(f * (x - g)) + h)
+     S(x) = e * \cos(f * (x - g)) + h)
  \end{equation}
 
 where the different variables are random but fixed numbers from defined intervals:
@@ -75,15 +75,23 @@ We look at the quality of performance using the following measurements:
 
 
 \subsection{Results}
+%%%%%
+With the function \mintinline{latex}{RunSimulationStudy()} which takes the vector of the sample sizes, the number of simulation runs, and number of different randomly generated functions as in (\ref{formula_datageneration_1}) defined, we simulate different scenarios to test our package. In the beginning of this process, we carefully define the spline parameters - number of knots and degree of the basis functions.
 
-With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs, and number of different randomly generated functions as in (\ref{formula_datageneration_1}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions.
-
-\begin{figure}[H]
+\begin{figure} [H]
 	\centering
  \setlength{\textfloatsep}{2pt}
 	\includegraphics[width = 0.95\textwidth]{Graphics/6_SimStudy/performance_sigma_mu_B_P.png}
  \caption[Performance measurements bias and mse for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-Splines]{Results of the simulation study for 5 B-Splines and P-Splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
 \end{figure}
+
+The graphic offers an overview over our performance measurements for B- and P-Spline. Comparing the different highlighted Spline approaches the superiority of the performance of the P-Splines is visible. While investigating six different functions we can see that by increasing the number of simulated data points $n$ the performance metrics for all spline estimations gradually converges towards zero. 
+Nevertheless, the following should be emphasised that P-Splines achieve this convergence faster than the B-Spline counterpart. The penalised spline tend to have a lower bias, estimated standard error and mean square error for the scale parameter $\sigma$. The bias for the location parameter $\mu$ alternates for both B- and P-Spline around zero and converges slowert towards zero.
+
+These figures collectively depict the convergence of the performance measurements by increasing $n$:
+$ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This shows the efficacy of the performance of our implemented P-Spline estimation-
+
+
 
 %\begin{figure}[H]
 %  \centering
@@ -125,15 +133,30 @@ With the function \mintinline{latex}{RunSimulationStudy()} which needs the vecto
 \multicolumn{1}{l}{} & \multicolumn{9}{c}{\textbf{Performance measurements for $\mu$ in P-Splines}}                    \\ \cline{2-10} 
 \multicolumn{1}{l}{} & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
 \cline{2-3}  \cline{4-6} \cline{7-10}
-\textbf{Function}    & \textbf{100}   & \textbf{800}   & \textbf{1500}     & \textbf{100}   & \textbf{800}   & \textbf{1500}      & \textbf{100}   & \textbf{800}   & \textbf{1500}     \\ \hline
-1 & -0.07 & -0.07 & 0.02 & 9.31 & 3.26 & 2.53 & 91.19 & 11.84 & 6.98 \\ 2 & -0.44 & 0.07 & 0.05 & 13.52 & 4.9 & 3.56 & 202.35 & 27.4 & 14.22 \\ 3 & -0.13 & 0.08 & 0.08 & 9.98 & 3.62 & 2.64 & 106.1 & 14.47 & 7.65 \\ 4 & -0.35 & -0.06 & 0.1 & 11.94 & 4.38 & 3.23 & 160.78 & 23.08 & 12.48 \\ 5 & 0.01 & 0.1 & 0 & 10.12 & 3.71 & 2.78 & 109.57 & 15.26 & 8.55 \\ 6 & 0 & 0.02 & 0.07 & 13.11 & 4.9 & 3.67 & 186.02 & 26.45 & 14.91 \\ 7 & -0.07 & 0.02 & 0.04 & 8.34 & 3.01 & 2.26 & 81.17 & 11.63 & 6.67 \\ 8 & -0.14 & -0.07 & -0.05 & 7.91 & 2.71 & 1.99 & 74.56 & 9.58 & 5.22 \\ 9 & -0.08 & 0 & 0.01 & 5.09 & 1.67 & 1.26 & 29.48 & 3.57 & 2.1 \\ 10 & 0.02 & -0.07 & 0 & 6.89 & 2.42 & 1.82 & 55.41 & 7.72 & 4.51 \\  \hline
+\textbf{Function}    & \textbf{150}   & \textbf{1000}   & \textbf{2000}     & \textbf{150}   & \textbf{1000}   & \textbf{2000}       & \textbf{150}   & \textbf{1000}   & \textbf{2000}    \\ \hline
+1 & 0.16 & 0.1 & 0.03 & 7.21 & 2.9 & 2.18 & 55.4 & 9.2 & 5.33 \\ 
+2 & -0.1 & -0.09 & -0.16 & 10.47 & 4.29 & 3.11 & 122.61 & 20.51 & 10.79 \\ 
+3 & 0.03 & 0.07 & -0.09 & 7.91 & 3.16 & 2.4 & 68.63 & 11.19 & 6.38 \\ 
+4 & 0.42 & -0.06 & -0.03 & 9.61 & 3.78 & 2.95 & 104.84 & 18.11 & 10.13 \\ 
+5 & 0.35 & 0.07 & -0.16 & 8.46 & 3.36 & 2.54 & 77.6 & 12.29 & 7 \\ 
+6 & 0.22 & -0.01 & -0.06 & 10.57 & 4.34 & 3.28 & 120.69 & 21.27 & 12.02 \\   \hline
 \end{tabular}
 \end{table}  
 
-\begin{figure}[H]
+\textbf{Hier sind die gleichen funktionen werte wie in figure 7 drin. Wollen wir hier doch 10 Funktionen darstellen?}
+
+Additionally, in the context of this simulation study we
+looked at different model estimation approaches to get a better understanding of the performance and the benefits of the P-spline approach.
+for the estimation of models. The figure~\ref{estimation_approach} illustrates the comparison of these approaches. The representation makes it visible that a linear model is unsuitable for the given data. The next approach is a more flexible approach - a polynomial model of degree 4. However, even this higher-degree polynomial model struggles to fit a proper model to the dataset.
+Even a polynomial model of degree 4 fails to e-properly estimate the data. 
+
+
+
+
+\begin{figure}[H]\label{estimation_approach}
 	\centering
  \caption[Difference in different estimations approaches]{Difference in different estimations approaches}
-	\includegraphics[width = \textwidth, height = \textwidth]{Graphics/6_SimStudy/Estimations/Estimation_combiplot.png}
+	\includegraphics[width = \textwidth]{Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png}
 \end{figure}
 
 
