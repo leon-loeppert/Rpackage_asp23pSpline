@@ -22,3 +22,8 @@ ggplot(data = data, aes(x = x, y = y)) +
   geom_line(aes(y = mu_poly3 + 1.96*sigma_poly3), linetype = "dashed") +
   geom_line(aes(y = mu_poly3 - 1.96*sigma_poly3), linetype = "dashed")
 
+modelB <- EstimateSplines(x, y, FALSE)
+PlotSplines(modelB)
+
+modelP <- EstimateSplines(x, y, TRUE)
+PlotSplines(modelP)
