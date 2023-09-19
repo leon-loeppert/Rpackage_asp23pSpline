@@ -37,25 +37,27 @@ metarray <- list(metrics_func1,metrics_func2,metrics_func3,metrics_func4,
 
 latex_output_performance_measurement <- function(interest) {
   
+  met_t <- list()
+  
   for(i in 1:length(metarray)) {
     if(i == 1) {
       latex_text = ""
     }
     
     if(interest == "P_mu") {
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
         select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
     } 
     else if( interest == "B_mu"){
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
         select(n, avg_bias_B_mu, avg_ese_B_mu,avg_mse_B_mu)
     }
     else if (interest == "P_sigma") {
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
         select(n, avg_bias_P_sigma, avg_ese_P_sigma,avg_mse_P_sigma)
     }
     else if (interest == "B_sigma") {
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 100 | n == 800 | n == 1500) %>%
+      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
         select(n, avg_bias_B_sigma, avg_ese_B_sigma,avg_mse_B_sigma)
     }
     
@@ -75,7 +77,7 @@ interest_vec <- c("P_mu","B_mu","P_sigma","B_sigma")
 for(i in 1:length(interest_vec)) {
   interest = interest_vec[i]
   cat(latex_output_performance_measurement(interest), 
-      file = paste(sep="","./Paper/PerformanceMeasurement/performance_measurement_",interest,".txt"))
+      file = paste(sep="","./Paper/Tables/PerformanceMeasurement/performance_measurement_",interest,".txt"))
 }
 
 #############################
