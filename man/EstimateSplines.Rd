@@ -21,7 +21,7 @@ EstimateSplines(
   maxit_inner_sigma = 50,
   lambda_criterion = "GAIC",
   init_lambda_mu = 0.1,
-  init_lambda_sigma = 500,
+  init_lambda_sigma = 200,
   order_penalty_matrix = 2,
   trace = TRUE
 )
