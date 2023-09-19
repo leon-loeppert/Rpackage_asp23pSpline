@@ -98,9 +98,9 @@ test_that("indBasis() works", {
 })
 
 test_that("PenaltyMatrix() works", {
-  k <- 9
+  d <- 9
   order <- 2
-  penmat <- PenaltyMatrix(k = k, order = order)
+  penmat <- PenaltyMatrix(d = d, order = order)
   
   #ouput class
   expect_equal(is.matrix(penmat), TRUE)
@@ -108,21 +108,21 @@ test_that("PenaltyMatrix() works", {
   #output structure
   passed_number <- FALSE
   count <- 0
-  for (i in 1:k) {
+  for (i in 1:d) {
     if (penmat[1, i]) {
       count <- count + 1
       passed_number <- TRUE
     }
     if (passed_number == TRUE) {
-      i <- k
+      i <- d
     }
   }
   expect_equal(count, order + 1)
   
   ##DIFFERENT INPUT
   #error messages
-  expect_error(PenaltyMatrix(k = -4, order = order))
-  expect_error(PenaltyMatrix(k = 4, order = 0))
-  expect_error(PenaltyMatrix(k = k, order = -3))
+  expect_error(PenaltyMatrix(d = -4, order = order))
+  expect_error(PenaltyMatrix(d = 4, order = 0))
+  expect_error(PenaltyMatrix(d = d, order = -3))
   
 })
