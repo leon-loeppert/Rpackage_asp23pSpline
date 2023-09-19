@@ -108,7 +108,7 @@ plot_EstimationApproaches <- function(col1,col2,poly_degree,title,data) {
       color = col2,
       alpha = 0.1,
       outline.type = "both",
-      data = data.frame(x = x, y = mu)
+      data = data.frame(x = data$x, y = mu)
     ) +
     labs(title = title)
   
@@ -128,7 +128,7 @@ PlotSplines(data)
 plotLM <- plot_EstimationApproaches("darkgreen","lightgreen",
                                     poly_degree = 1,"Linear Model", data)
 
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png", 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_LM_plot.png", 
        plot = plotLM,bg = "white",unit = "px", width = 3900, height = 2800)
 
 #----------------------polynomial estimation (2)-----
@@ -136,28 +136,28 @@ ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_LM_plot.png",
 plotPM2 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
                                      poly_degree = 2, "Polynomial Model (2)", data)
 
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM2_plot.png", 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM2_plot.png", 
        plot = plotPM2, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (3)----
 
 plotPM3 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
                                      poly_degree = 3, "Polynomial Model (3)", data)
 
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM3_plot.png", 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM3_plot.png", 
        plot = plotPM3, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (4)-----
 
 plotPM4 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
                                      poly_degree = 4, "Polynomial Model (4)", data)
 
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM4_plot.png", 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM4_plot.png", 
        plot = plotPM4, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (8)----
 
 plotPM8 <- plot_EstimationApproaches("darkorchid4","darkorchid",#
                                      poly_degree = 8, "Polynomial Model (8)", data)
 
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_PM8_plot.png", 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM8_plot.png", 
        plot = plotPM8, bg = "white",unit = "px", width = 3900, height = 2800)
 
 #----------------------B-Spline------
@@ -185,7 +185,7 @@ betas <- modelB$weights$location
 B_weighted_Z_loc <- modelB$weighted_basis$location
 plotB <-  PlotSplines(modelB, CI = TRUE,level = 0.95, legend = F, show_DGP = F)
 plotB
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_B_plot.png", 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_B_plot.png", 
        plot = plotB, width = 3900, height = 2800, units = "px", bg = "white")
 #----------------------P-Spline-----
 modelP <-
@@ -212,15 +212,15 @@ plotP <-
     legend = F
   )
 plotP
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_P_plot.png", 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_P_plot.png", 
        plot = plotP, width = 3900, height = 2800, units = "px", bg = "white")
 #############################
 
 combi_plot <- ggarrange(plotLM,plotPM4,plotB, plotP,
                         ncol = 2, nrow = 2)
 
-ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combiplot.png", , 
-       plot = combi_plot, width = 2800, height = 3100, units = "px", bg = "white")
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png", , 
+       plot = combi_plot, width = 3900, height = 2800, units = "px", bg = "white")
 
 #############################
 library(foreach)
@@ -539,7 +539,6 @@ plot_metric_estimation_approaches("ese", type = poly_degree,
 combined_data <- do.call(rbind, list_save)
 source_names <- rep(paste0("degree", 1:length(list_save)), each = nrow(list_save[[1]]))
 combined_data$Source <- factor(source_names)
-
 
 
 compare_metrics <-
