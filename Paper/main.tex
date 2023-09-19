@@ -1,12 +1,12 @@
 \documentclass[12pt, a4paper, oneside]{article}
-%die Pakete werden hier durch den Include-Befehl separat eingelesen
-\include{Pakete}
-\geometry{ % Rand
-  left=1in,
-  right=1in,
-  top=1in,
-  bottom=1in,
-}
+\input{Packages}
+
+%\geometry{ % Rand
+%  left=1in,
+%  right=1in,
+%  top=1in,
+%  bottom=1in,
+%}
 
 \lstset{language=R}
 
@@ -21,8 +21,23 @@ basicstyle=\small}
   {ö}{{\"o}}1
 }
 
+\makeatletter
+\newcommand{\setappendix}{Appendix~\thesection:~}
+\newcommand{\setsection}{\thesection~}
+\titleformat{\section}{\bfseries\LARGE}{%
+  \ifnum\pdfstrcmp{\@currenvir}{appendices}=0
+    \setappendix
+  \else
+    \setsection
+  \fi}{0.2em}{} % Abstand zwischen Section Zahl und Titel
+\makeatother
+
+\makeatletter
+\renewcommand{\@pnumwidth}{2em}% 1.55em
+\makeatother
+
 \setlength{\parindent}{0cm} %keine Einrückung
-\linespread{1.5} 
+\linespread{1.5} % Zeilenabstand
 \setlength{\parskip}{6pt} % Abstand zwischen Absätzen
 \titlespacing*{\section}{0pt}{12pt}{8pt} % Abstand nach Überschriften
 
@@ -30,12 +45,6 @@ basicstyle=\small}
 \addto\captionsngerman{\renewcommand\tablename{Table}}
 
 \acsetup{first-style=short}
-\newpage
-\newpage
-
-\newpage
-\newpage
-%in alphabetischer Reihenfolge
 
 \newcounter{SeitenzahlSpeicher}
 \begin{document}
@@ -62,38 +71,39 @@ basicstyle=\small}
 \listoftables
 \newpage
 \section*{List of Symbols and Abbreviations} 
-
-\input{ListOfSymbols} 
-
-
+\input{0B_ListOfSymbols} 
 \newpage
-\clearpage
+
+% Sections
 \setcounter{SeitenzahlSpeicher}{\value{page}}
 \pagenumbering{arabic}
-\newpage
-\pagenumbering{arabic}
 
-\section{Introduction} 
-\label{1:Introduction} 
-\input{1_Introduction.tex}
-
-\section{Model and Theoretical Foundations}
-\label{2:Theoretical_Background}
-\input{2_Theoretical_Framework.tex}
-
-\section{Optimization and Initialising?} 
-\label{3:Optimization}
-\input{3_Optimization_Algorithms.tex}
-\input{formulas.tex}
+\section{Introduction} \label{1:Introduction} 
+\input{1_Introduction}
 \newpage
 
-\section{Implementation} \label{4:Implementation} 
-\input{4_Implementation.tex}
-\section{Simulation Study} \label{5:SimulationStudy} 
-\input{5_SimulationStudy.tex}
+\section{Model} \label{2:Model}
+\input{2_Model}
 \newpage
-\section{Conclusion and Outlook} \label{6:Conclusion_and_Outlook} 
-\input{6_Conclusion_and_Outlook.tex}
+
+\section{Modelling Non-Linear Covariate Effects} \label{3:NonLinear}
+\input{3_Modelling_NonLinear}
+\newpage
+
+\section{Optimization Algorithms} \label{4:Optimization}
+\input{4_Optimization_Algorithms}
+\newpage
+
+\section{Implementation} \label{5:Implementation} 
+\input{5_Implementation}
+\newpage
+
+\section{Simulation Study} \label{6:SimulationStudy} 
+\input{6_SimulationStudy}
+\newpage
+
+\section{Conclusion and Outlook} \label{7:Conclusion_Outlook} 
+\input{7_Conclusion_Outlook}
 
 
 \newpage
@@ -104,54 +114,23 @@ basicstyle=\small}
 
 
 % References
-\bibliographystyle{apa-good}
-\bibliography{bibliotheque}
+\bibliographystyle{Bibliography/apa-good}
+\bibliography{Bibliography/bibliotheque}
 
-\newpage
+% Appendix
+\begin{appendices}
+    \setcounter{figure}{0}
+    \renewcommand{\thefigure}{A.\arabic{figure}}
+    \setcounter{table}{0}
+    \renewcommand{\thetable}{B.\arabic{table}}
+    \include{Apx_A_Figures}
+    \include{Apx_B_Tables}
+    \include{Apx_C_Math}
+    
+    \includepdf[scale=1,pages=1,pagecommand={\section{Package Manual}\label{manual}}]{Manual/asp23pSpline_1.0.0.pdf}
+    \includepdf[pages=2-,pagecommand={}]{Manual/asp23pSpline_1.0.0.pdf}
+\end{appendices}
 
-%Anhang
-\appendix
-\pagenumbering{arabic}
-\section{Appendix}
-\subsection{Figures}
-%
-\begin{figure} [H]
-    \centering
-        \caption{Ten data generating processes of simulation study}
-    \label{fig:functions_simstudy}
-    \includegraphics[width=0.8\textwidth]{Graphics/5_SimStudy/SimStudy_Functions.png} % Replace 'your_graphic_filename' with the actual filename of your graphic
-
-\end{figure}
-%
-\newpage
-%fig
-
-%
-%\subsection{Items}
-\subsection{Mathematical Derivations} \label{A:2:Mathematical_Derivations}
-\input{Appendix_2.tex}
-\newpage
-
-\includepdf[scale=0.8,pages=1,pagecommand=\subsection{Package Manual}]
-{Manual/asp23pSpline_1.0.0.pdf}
-\includepdf[pages=2-,pagecommand={}]{Manual/asp23pSpline_1.0.0.pdf}
-
-\newpage
-
-\section{Affidativ}
-We hereby declare that we have authored the present paper without using other aids than those listed. All passages that have been adopted, either in a sense or literally, have been marked as such. Further, the code for our \texttt{R} package is completely written on our own. We have taken into account the guidelines for good scientific practice of the University of Göttingen and are aware that any violation will result in a failure of the examination.
-
-Göttingen, September 15, 2023
-
-\vspace{50pt}
-\begin{center}
-\rule{5cm}{0.4pt} \\
-\vspace{-8pt}
-Laura Böhme \\
-\vspace{40pt}
-\rule{5cm}{0.4pt} \\
-\vspace{-8pt}
-Leon Löppert
-\end{center}
+\include{Affidativ}
 
 \end{document}

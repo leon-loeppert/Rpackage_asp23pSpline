@@ -1,0 +1,125 @@
+%This section provides the tools for the estimation of the parameters in $\bm{\theta}_p$ of Gaussian Additive Location and Scale Model. We present optimization algorithms for both B- and P-splines. For the latter we illustrate how an additional optimization of the penalty term $\lambda_p$ can take place.
+
+\subsection{Maximum-Likelihood Estimation}
+A standard approach in \textsc{Glm}s is to use frequentist \emph{Maximum-Likelihood Estimation} (\textsc{Mle}) for the estimation of the unknown parameters in $\bm{\theta}_p$. We aim to find them in a way such that they maximize the likelihood of the present data belonging to a given distribution. It is usually more convenient to maximize the log-likelihood, which is as follows for a normally distributed variable $y_i$ (see Appendix~\ref{Appendix_DerriveLogLik} for derivation):
+\begin{equation} \label{eq_LogLik}
+    l = -\frac{n}{2}\ln2\pi - \sum_{i=1}^{n}\ln{\sigma_i} - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2}.
+\end{equation}
+The maximum-likelihood estimates are the solution of setting the gradient of the log-likelihood with respect to the parameter vector $\bm{\theta}$ to zero\footnote{Note: For the sake of clarity, we drop subscript $p$ when not necessarily needed.}:
+\begin{equation}
+    s(\bm{\theta}) \equiv \frac{\partial l}{\partial\bm{\theta}} \overset{!} = 0.
+\end{equation}
+
+We refer to this gradient as the score function $s(\bm{\theta})$. However, due to non-linearity, solving the optimization problem requires numerical methods, typically involving iterative algorithms such as the \emph{Newton-Raphson} or \emph{Fisher Scoring} method~\citep{Fahrmeir.2013}. To get an updated value for the parameter estimates $\hat{\bm{\theta}}^{\text{new}}$, we require the parameter vector from the previous iteration $\hat{\bm{\theta}}^{\text{old}}$, the score function $s(\bm{\theta})$ and the Fisher Information $F(\bm{\theta})$:
+\begin{equation}
+    \hat{\bm{\theta}}^{\text{new}} = \hat{\bm{\theta}}^{\text{old}} + F(\bm{\theta})^{-1}s(\bm{\theta}).
+\end{equation}
+Usually, the Fisher Information represents the expected value of the negative second partial derivatives of the likelihood with respect to the parameters in $\bm{\theta}$. However, due to numerical merits and easier availability, \citet{Stasinopoulos.2017} recommend approximating the Fisher Information with the of the score function:
+\begin{equation}
+    F(\bm{\theta})^{-1} \approx \left(s(\bm{\theta})\right)^2 = \left(\frac{\partial l}{\partial \bm{\theta}}\right) \circ
+     \left(\frac{\partial l}{\partial \bm{\theta}}\right),
+\end{equation}
+leading a \emph{Quasi-Newton scoring algorithm}:
+\begin{equation}
+    \hat{\bm{\theta}}^{\text{new}} = \hat{\bm{\theta}}^{\text{old}} + s(\bm{\theta})^{-1}
+\end{equation}
+In the upcoming section, we will introduce optimization algorithms for estimating B- and P-Splines that build on these building blocks.
+
+\subsection{B-Splines: Quasi-Newton Scoring}
+
+\subsection{P-Splines: RS-Algorithm}
+
+\newpage
+
+
+\textbf{Complete algorithm (lmls)}
+
+\begin{equation} \label{eq_estimateBetaOLS}
+   \bm{\hat{\beta}}^{(OLS)} = (\bm{X}'\bm{X})^{-1}\bm{X}'\bm{y}
+\end{equation}
+
+\begin{equation} \label{eq_gamma_init}
+    \bm{\hat{\gamma}}^{(0)} = (\bm{Z}'\bm{Z})^{-1}\bm{Z}'\bm{\hat{s}} \text{ where } \bm{\hat{s}} = [\hat{s_i}] = \log |y_i - \bm{x_i}^{'} \bm{\hat{\beta}}^{(OLS)}| + 0.635
+\end{equation}
+
+\begin{equation} \label{eq_beta_init}
+   \bm{\hat{\beta}}^{(0)} = (\bm{X}'\bm{\hat{W}}\bm{X})^{-1}\bm{X}'\bm{\hat{W}}^{(0)}\bm{y} \text{, where } \bm{\hat{W}}^{(0)} \text{ is the weight matrix for }  \bm{\hat{\gamma}}^{(0)}
+\end{equation}
+
+\textbf{Flexible regression and Smoothing: Using \textsc{Gamlss} in R - 68}
+
+\begin{equation} \label{eq_current_iteration_Fit}
+    \eta_n = \phi\eta_f + (1-\phi)\eta_o
+\end{equation}
+
+$\eta_n = (\eta_f + \eta_o)/2$
+
+\textbf{66}
+\begin{equation}
+    \bm{u}_k = \frac{\partial l}{\partial \bm{\eta}_k} 
+    = \left(\frac{\partial l}{\partial \bm{\theta}_k}\right) \circ 
+    \left(\frac{d\theta_k}{d\eta_k}\right)
+\end{equation}
+
+\begin{equation}
+    \bm{w}_k = \bm{-f}_k \circ \left(\frac{d\bm{\theta_k}}{d\bm{\eta_k}}\right) \circ \left(\frac{d\bm{\theta_k}} {d\bm{\eta_k}}\right)
+\end{equation}
+
+\textbf{inner iteration GLM}
+
+\begin{equation} \label{eq_inner_iteration_GLM}
+    \bm{z}_k = \bm{\eta}_k + \bm{w}^{-1}_k \circ \bm{u}_k
+\end{equation}
+
+\textbf{Log}
+
+
+
+\textbf{score function}
+
+\begin{equation}
+    {u}_{ki}  = \left(\frac{\partial l}{\partial {\theta}_{ki}}\right) \circ 
+    \left(\frac{d\theta_{ki}}{d\eta_{ki}}\right)
+\end{equation}
+
+\begin{equation}
+    u_{\mu_i}  = \left(\frac{\partial l}{\partial \mu_i}\right) \circ 
+    \left(\frac{d\mu_i}{d\mu_i}\right)
+    = \frac{\partial}{\partial \mu_i} \left( - \frac{(y_i - \mu_i)^2}{2\sigma^2_i}\right)*1
+    = \frac{y_i - \mu_i}{\sigma^2_i}
+\end{equation}
+
+\begin{equation}
+    {u}_{\sigma_i}   = \left(\frac{\partial l}{\partial \sigma_i}\right) \circ 
+    \left(\frac{d\sigma_i}{d\log(\sigma_i)}\right)
+    = \frac{\partial}{\partial \sigma_i} \left( - \log(\sigma_i) - \frac{(y_i - \mu_i)^2}{2\sigma^2_i}\right)*\sigma_i
+    = \frac{(y_i - \mu_i)^2 - \sigma^2_i}   {\sigma^2_i}
+\end{equation}
+The smoother matrix
+is defined as follows for the classical linear model by\\
+$\bm{S} = \bm{Z}(\bm{Z}'\bm{W}\bm{Z})^{-1}\bm{Z}'\bm{W}$.\\ In our case we need the least squares estimate with the \textsc{Pls} estimate $\bm{\hat{\gamma}}$, therefore we obtain: 
+\begin{equation}
+   \bm{S} = \bm{Z}(\bm{Z}'\bm{Z} + \lambda\bm{K})^{-1}\bm{Z}'
+\end{equation}
+
+
+Generalized Cross Validation criterion ($G_{CV}$) :
+\begin{equation}
+    G_{CV} = \frac{1}{n} \sum_{i = 1}^n \left( \frac{y_i - \hat{f}(z_i) }{1 - tr(\bm{S})/n}\right)^2 
+\end{equation}
+The following quantity is minimized by the local $G_{CV}$ with respect to $\lambda$.
+\begin{equation}
+    V_g = \frac{n || \sqrt{\bm{w}} \circ (\bm{\epsilon} - \bm{Z}\bm{\hat{\gamma}})||^2 }{[n - \text{tr}(\bm{S})]^2}
+\end{equation}
+
+Akaike's information criterion (\textsc{Aic}):
+\begin{equation}
+    AIC = n*\log{\hat{\sigma}^2} + 2(df + 1)
+\end{equation}
+this approach includes the amount of parameter which need to be estimated and as in a linear model, $\hat{\sigma}^2$ refers to the \textsc{Ml} estimate for the error variance.
+
+Generalized Akaike information criterion ($G_{AIC}$):
+The local $G_{AIC}$ minimizes the following quantity with respect to $\lambda$ and for given penalty $\kappa$:
+\begin{equation}
+    G_{AIC} = || \sqrt{\bm{w}} \circ (\bm{\epsilon} - \bm{Z}\bm{\hat{\gamma}})||^2 + \kappa \text{ tr}(\bm{S})
+\end{equation}

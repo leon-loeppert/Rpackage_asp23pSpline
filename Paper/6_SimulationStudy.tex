@@ -2,7 +2,7 @@ Performing a simulation study during package development is invaluable. It verif
 
 \subsection{Study design}
 
-Therefore we generate random data based on the ADEMP approach \cite{ADEMP_Morris}. This approached from Morris et al. considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
+Therefore we generate random data based on the ADEMP approach \citep{Morris.2019}. This approach considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
 
 \textbf{Aim: } \\ 
 The aim of our simulation study is to verify the correctness of our algorithm while testing different scenarios. We look at different sample sizes and different data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements.
@@ -12,7 +12,7 @@ A function underlying the generation of the data for the simulation study is as 
 
 \begin{equation}
 \label{formula_datageneration_1}
-    \textbf{a} *  x * \sin(\textbf{b}*x) + \textbf{c}*x + \textbf{d} 
+    \bm{a} *  x * \sin(\bm{b}*x) + \bm{c}*x + \bm{d} 
 \end{equation}
 where 
 \begin{equation}
@@ -30,81 +30,85 @@ where the different variables are random but fixed numbers from defined interval
 \renewcommand{\arraystretch}{1.5}
 \begin{table} [H]
     \begin{tabular}{l|llllll}  
-    \textbf{parameters within }\\
-    the function  & a $\in$ [1.50, 5.00] & b $\in$ [0.20, 0.60] & c $\in$ [-1.00, 3.00] & d $\in$ [-30.0, 50.0]  \\
-    the std. derivation & e $\in$ [0.30, 0.80] & f $\in$ [0.10, 0.15] & g $\in$  [0.00, 100.0] & h $\in$ [3.00, 3.50]  \\
+    \textbf{parameters}\\
+    function  & a $\in$ [1.5, 5.0] & b $\in$ [0.2, 0.6] & c $\in$ [-1.0, 3.0] & d $\in$ [-30.0, 50.0]  \\
+    std. derivation & e $\in$ [0.3, 0.8] & f $\in$ [0.10, 0.15] & g $\in$  [0.0, 100.0] & h $\in$ [3.0, 3.5]  \\
     \end{tabular}
     \label{interval_datageneration_4}
 \end{table}
 By defining these intervals, we ensure the generated data covers different interesting edge cases as well as data that could be found in real-life scenarios.
 The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
-Furthermore, we look at different data sample sizes $n = \{100, 200, 500, 800, 1500, 2000\}$.
+Furthermore, we look at different data sample sizes $n = \{50, 100, 200, 500, 800, 1500\}$.
 
 \textbf{Estimands and other targets: }\\
 The estimands we are looking at are $\boldsymbol{\hat{\mu}} = (\hat{\mu_{1}}, \dots, \hat{\mu_n})$ and $\boldsymbol{\hat{\sigma}} = (\hat{\sigma_{1}}, \dots, \hat{\sigma_n})$
 
 \textbf{Methods: }\\
-We calculated the $\mu$ and $\sigma$ with the implemented RS-Algorithm. These is realized in the function \mintinline{latex}{EstimateSplines()} (as described in Ch. \ref{Implementation_chapter}). 
+We calculated the $\mu$ and $\sigma$ with the implemented RS-Algorithm. This is realized in the function \mintinline{latex}{EstimateSplines()} (as described in Ch. \ref{5:Implementation}). 
 
 
 \textbf{Performance measurements: } \\
-To evaluate the performance we calculate the measurements for bias, empirical standard deviation and mean squared error for mu $\mu$, while looking at different number of observations. Furthermore, we want to compare the behavior of B- and P-Spline in forms of the named measurements.  
+To evaluate the performance, we calculate the measurements for bias, empirical standard error and mean squared error for mu \bm{$\mu$}, while looking at different numbers of observations. Furthermore, we want to compare the behavior of B- and P-Spline in the terms of the named measurements.  
 We look at the quality of performance using the following measurements:
 
 \renewcommand{\arraystretch}{2}
+
+
+
 \begin{table}[H]
     \centering
-    \begin{tabular}{|l|l|l|}
+    \caption{Simulation study performance metrics}
+    \noindent\makebox[\textwidth]{
+    \hspace{2pt}\begin{tabular}{|l|l|l|}
     \hline
-         \textbf{Metric} & \textbf{Estimation for $\mu$} & \textbf{Estimation for $\sigma$} \\
+         \textbf{Metric} & \textbf{Estimation for \bm{$\mu$}} & \textbf{Estimation for \bm{$\sigma$}} \\
          \hline 
          \hline
          Bias &  $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\mu}_\text{is} - \mu_i\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\sigma}_\text{is} - \sigma_i\right)$ \\
-         Emp. SE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \bar{\hat{\mu}}_{i\cdot})^2}\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \bar{\hat{\sigma}}_{i\cdot})^2}\right)$ \\
+         ESE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \bar{\hat{\mu}}_{i\cdot})^2}\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \bar{\hat{\sigma}}_{i\cdot})^2}\right)$ \\
          MSE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \mu_i)^2\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \sigma_i)^2\right)$ \\
          \hline
     \end{tabular}
-    \caption{Simulation study performance metrics}
+    }
     \label{tab:formulas_metrics}
 \end{table}
 
 
-
 \subsection{Results}
 
-With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs and number of different random generated functions as in (\ref{formula_datageneration_1}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions. \\
+With the function \mintinline{latex}{RunSimulationStudy()} which needs the vector of the sample sizes, the number of simulation runs, and number of different randomly generated functions as in (\ref{formula_datageneration_1}) defined, we simulate different scenarios to test our package. Additionally, we define the spline parameters - number of knots and degree of the basis functions.
 
 \begin{figure}[H]
 	\centering
  \setlength{\textfloatsep}{2pt}
-	\includegraphics[width = 0.95\textwidth]{Graphics/5_SimStudy/plot_compare_B_P.png}
+	\includegraphics[width = 0.95\textwidth]{Graphics/6_SimStudy/performance_sigma_mu_B_P.png}
  \caption[Performance measurements bias and mse for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-Splines]{Results of the simulation study for 5 B-Splines and P-Splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \begin{minipage}[b]{0.49\textwidth}
-    \includegraphics[width=\textwidth,height = 0.62\textwidth]{Graphics/5_SimStudy/plot_bias_B_mu_5functions.png}
-    \caption[Performance measurement bias for $\hat{\mu}$ for B-Splines]{Bias of $\hat{\mu}$ for B-Splines of 5 functions over $n$.}
-  \end{minipage}
-  \hfill
-  \begin{minipage}[b]{0.49\textwidth}
-    \includegraphics[width=\textwidth]{Graphics/5_SimStudy/plot_bias_P_mu_5functions.png}
-    \caption[Performance measurement bias for $\hat{\mu}$ for P-Splines]{Bias of $\hat{\mu}$ for P-Splines of 5 functions over $n$}
-  \end{minipage}
-\end{figure}
+%\begin{figure}[H]
+%  \centering
+%  \begin{minipage}[b]{0.49\textwidth}
+%    \includegraphics[width=\textwidth,height = 0.62\textwidth]{Graphics/5_SimStudy/plot_bias_B_mu_5functions.png}
+%    \caption[Performance measurement bias for $\hat{\mu}$ for B-Splines]{Bias of $\hat{\mu}$ for B-Splines of 5 functions over $n$.}
+%  \end{minipage}
+%  \hfill
+%  \begin{minipage}[b]{0.49\textwidth}
+%    \includegraphics[width=\textwidth]{Graphics/5_SimStudy/plot_bias_P_mu_5functions.png}
+%    \caption[Performance measurement bias for $\hat{\mu}$ for P-Splines]{Bias of $\hat{\mu}$ for P-Splines of 5 functions over $n$}
+%  \end{minipage}
+%\end{figure}
 
 
-\textbf{INCLUDE HERE GRAPHICS OF 10 SIMSTUDY RESULTS} 
+%\textbf{INCLUDE HERE GRAPHICS OF SIMSTUDY RESULTS} 
 
-\textbf{Bias:}\\
-Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration. 
-
-\textbf{Empirical standard deviation} (\textsc{Ese}) \textbf{:} \\
-Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the \textsc{Ese} for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the \textsc{Ese} of the splines cross in the end and therefore indicates that the \textsc{Ese} of the B-Spline is closer to zero whereas the \textsc{Ese} of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small \textsc{Ese} is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here.
-
-\textbf{Mean Squared Error} (\textsc{Mse}) \textbf{:} \\
-In the case of \textsc{Mse} the B-Spline starts at a higher level and increases at the beginning. When looking at the \textsc{Mse} from P-Spline, there are also cases where the function is alternating but still running towards zero. Both splines approaching zero with increasing amount of observations. 
+%\textbf{Bias:}\\
+%Looking at the plotted metrices for the bias of mu it can be seen that after a marked change the bias approaches with increasing observation number (n) closer to zero. Whereas the P-Spline is approaching zero more directly in both cases B- and P-Spline the bias are clearly tending towards zero with increasing $n$. The bias of the B-spline is slightly lower for numbers of observations towards infinity. This can hint at the overfitting of the B-Spline, so a tradeoff between bias and the possibility of generalisation needs to be taken into consideration. 
+%
+%\textbf{Empirical standard deviation} (\textsc{Ese}) \textbf{:} \\
+%Again, the measurement for B-Spline and P-Spline both are approximately zero with a high number of observations, even though the \textsc{Ese} for the P-Spline does not start at a high level as the B-Spline does. It may be possible that the function of the \textsc{Ese} of the splines cross in the end and therefore indicates that the \textsc{Ese} of the B-Spline is closer to zero whereas the \textsc{Ese} of the P-Spline increases. This can be attributed to the overfitting of the B-Spline. While a small \textsc{Ese} is good the B-Spline can be hardly fitted to general cases. A tradeoff between bias and generalisation needs to be considered here.
+%
+%\textbf{Mean Squared Error} (\textsc{Mse}) \textbf{:} \\
+%In the case of \textsc{Mse} the B-Spline starts at a higher level and increases at the beginning. When looking at the \textsc{Mse} from P-Spline, there are also cases where the function is alternating but still running towards zero. Both splines approaching zero with increasing amount of observations. 
 
 
 
@@ -124,5 +128,12 @@ In the case of \textsc{Mse} the B-Spline starts at a higher level and increases 
 \textbf{Function}    & \textbf{100}   & \textbf{800}   & \textbf{1500}     & \textbf{100}   & \textbf{800}   & \textbf{1500}      & \textbf{100}   & \textbf{800}   & \textbf{1500}     \\ \hline
 1 & -0.07 & -0.07 & 0.02 & 9.31 & 3.26 & 2.53 & 91.19 & 11.84 & 6.98 \\ 2 & -0.44 & 0.07 & 0.05 & 13.52 & 4.9 & 3.56 & 202.35 & 27.4 & 14.22 \\ 3 & -0.13 & 0.08 & 0.08 & 9.98 & 3.62 & 2.64 & 106.1 & 14.47 & 7.65 \\ 4 & -0.35 & -0.06 & 0.1 & 11.94 & 4.38 & 3.23 & 160.78 & 23.08 & 12.48 \\ 5 & 0.01 & 0.1 & 0 & 10.12 & 3.71 & 2.78 & 109.57 & 15.26 & 8.55 \\ 6 & 0 & 0.02 & 0.07 & 13.11 & 4.9 & 3.67 & 186.02 & 26.45 & 14.91 \\ 7 & -0.07 & 0.02 & 0.04 & 8.34 & 3.01 & 2.26 & 81.17 & 11.63 & 6.67 \\ 8 & -0.14 & -0.07 & -0.05 & 7.91 & 2.71 & 1.99 & 74.56 & 9.58 & 5.22 \\ 9 & -0.08 & 0 & 0.01 & 5.09 & 1.67 & 1.26 & 29.48 & 3.57 & 2.1 \\ 10 & 0.02 & -0.07 & 0 & 6.89 & 2.42 & 1.82 & 55.41 & 7.72 & 4.51 \\  \hline
 \end{tabular}
-\label{tab:simstudy_functions_params}
 \end{table}  
+
+\begin{figure}[H]
+	\centering
+ \caption[Difference in different estimations approaches]{Difference in different estimations approaches}
+	\includegraphics[width = \textwidth, height = \textwidth]{Graphics/6_SimStudy/Estimations/Estimation_combiplot.png}
+\end{figure}
+
+

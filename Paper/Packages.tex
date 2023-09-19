@@ -1,4 +1,4 @@
-\usepackage{geometry}
+\usepackage[margin=1in]{geometry}
 \usepackage{minted}
 \usepackage{multirow}
 \usepackage{bbm}
@@ -11,59 +11,43 @@
 \usepackage{lmodern}
 \usepackage{esvect}
 \usepackage{bm}
-\usepackage[nodisplayskipstretch]{setspace}
+\usepackage[nodisplayskipstretch, onehalfspacing]{setspace}
 \setstretch{1.25}
 \usepackage[round]{natbib}  
-\bibliographystyle{plainnat}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[titletoc]{appendix}
+\usepackage[%
+        labelfont={normalsize,bf},%
+        font={normalsize,it}]{caption}
+\usepackage{pdfpages}
+\usepackage{graphicx}
 
 % These are from the Uni Gö sample
 \usepackage[utf8]{inputenc}
 \usepackage{amsfonts}
-%\usepackage{mathptmx} %times new roman
-%\usepackage[T1]{fontenc} %vollen Zeichensatz ]
 \usepackage{amssymb}
-\usepackage{graphicx}
 \usepackage{microtype} %besserer Randausgleich
 \usepackage{footnote}
 \usepackage{blindtext}
 \usepackage{etoolbox}
-\usepackage{lettrine}%\usepackage{geometry}
+\usepackage{lettrine}
 \newcommand{\ricardo}[1]{\colorbox{ForestGreen}{\color{white}   \textsf{\textbf{Ricardo}}} \textcolor{ForestGreen}{#1}}
 \usepackage[pdfborderstyle={/S/U/W 1}]{hyperref} % Für interaktive Refernzierung im PDF
 \usepackage{csquotes}
 \usepackage{acro}
-\usepackage[onehalfspacing]{setspace}
-
-%Zeilenabstand 1.5
-% \usepackage{picins} % Das Umfließen einer Grafik im Text kann mit dem Paket PicIns erreicht werden.
-%\usepackage{fontspec} 
-
-%\usepackage[utf8]{inputenc}
 \usepackage{blindtext}
 \usepackage{epsfig}
-\usepackage{acronym}
 \usepackage{longtable}
-%\usepackage{showframe}
 \usepackage{dcolumn}%benötigt für stargaze
 \usepackage{here}%lädt das Paket zum Erzwinge n der Grafikposition
 \usepackage{floatflt}%Bilder im Fließtext
-%\usepackage{fontspec}
-%\usepackage{fontenc}
-%\setsansfont[Ligatures=TeX]{Arial}
-%\renewcommand{\familydefault}{\sfdefault}
-%\usepackage{times}
+
 \usepackage{graphicx}
 \usepackage{epstopdf}
 
 \usepackage{xcolor}
 \usepackage{listings}
-
-\usepackage{lipsum}
-
-\usepackage[%
-        labelfont={small,bf},%
-        font={small,it}]{caption}
-
 
 \usepackage{listings}
 \usepackage{xcolor}
@@ -94,16 +78,4 @@
 
 \lstset{style=mystyle}
 
-\usepackage{amssymb}
 
-\usepackage{pdfpages}
-
-%
-%\titlecontents{section}[2.2em]{\Large\bfseries\addvspace{15pt}}
-%    {\contentslabel[\thecontentslabel]{1.35em}}
-%    {}
-%    {\titlerule*[1pc]{.}\contentspage}[\addvspace{0.6ex}]
-%\titlecontents{subsection}[3.55em]{\large\bfseries}
-%    {\contentslabel[{\thecontentslabel}]{1em}\hskip5mm}
-%    {}
-%    {\titlerule*[1pc]{.}\contentspage}[\addvspace{0.6ex}]
