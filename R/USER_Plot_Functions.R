@@ -457,7 +457,7 @@ PlotSplines <-
     # add data
     if (show_data) {
       plt <- plt +
-        geom_point(aes(y = f), alpha = 0.4)
+        geom_point(aes(y = f), alpha = 0.2)
     }
     
     # add DGP
