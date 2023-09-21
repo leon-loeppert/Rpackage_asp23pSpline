@@ -2,12 +2,6 @@
 Our package \texttt{asp23pSpline} delivers the whole way from the random data generation to the P-Spline calculation. This includes the estimation of the basis function and basis matrix, B-Splines as well as the optimizing of the penalisation parameter for the P-Spline. \\
 Using the function \texttt{GenerateData()}, we create with randomly generated parameters (detailed in the Simulation Study from formulas (\ref{formula_datageneration_1}) - (\ref{formula_datageneration_3})). 
 
-\begin{tiny}
-\begin{lstlisting}
-#Generate the data
-data <-  GenerateData(n = 500, randomness = TRUE, min = 0, max = 25)
-\end{lstlisting}
-\end{tiny}
 With the function \texttt{CreateBasis()} we implemented the calculation of a basis matrix~(\ref{eq_basis_matrix}) for a given setting. The function takes several parameters: \texttt{z} (data values), \texttt{a} (start of the interval), \texttt{b} (end of the interval), \texttt{m} (number of knots), \texttt{l} (degree of basis functions) and \texttt{knots\_vec} (the vector of the knots), which can be either quantile-based or equidistant and are estimated via \texttt{CreateKnots()}.
 The computation of the basis matrix is based on the recursive formula~(\ref{eq_basis_curves_recursive_formula}) and indicator function  (\ref{eq_indicator_function}).
 The basis matrix computation relies on the recursive formula (\ref{eq_basis_curves_recursive_formula}) and the indicator function \texttt{indBasis()} (\ref{eq_indicator_function}). The resulting basis matrix Z is provided with several attributes, including information about the interval, degree, knots, number of basis functions, and more.
