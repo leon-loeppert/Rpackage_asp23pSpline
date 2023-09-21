@@ -28,8 +28,8 @@
 #' @param original_run logical. Is it the original run (\code{TRUE}) or a recursive run (\code{FALSE})? Internal use only. Do not change.
 #' @param knots_vec vector of the knots. Internal use only. Do not specify.
 #' @return A matrix object of dimensions \eqn{n \times d}. With \code{attributes(object)} you can access information about the creation of the basis matrix like \code{degree, knots, knots_vec, number_basis_functions, z, n}, and possible \code{transformation}s.
-#' @references Fahrmeir, L., Kneib, T., Lang, S., and Marx, B. D. (2015). Regression: Models, Methods
-#' and Applications. Springer, Berlin, softcover re-print edition
+#' @references Eilers, P. H., & Marx, B. D. (2021). Practical Smoothing: The Joys of P-splines. Cambridge: Cambridge University Press.
+#' @references Fahrmeir, L., Kneib, T., Lang, S., & Marx, B. (2013). Regression: Models, Methods and Applications. SpringerLink Bücher. Berlin, Heidelberg: Springer.
 #' @examples 
 #' library(asp23pSpline)
 #' # Generate Data

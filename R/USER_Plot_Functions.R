@@ -15,6 +15,7 @@
 #' @return A \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
 #' The title and caption contain information about possible transformations that have been applied as well as the knots and degree of the basis function.
 #' @import cowplot
+#' @references Fahrmeir, L., Kneib, T., Lang, S., & Marx, B. (2013). Regression: Models, Methods and Applications. SpringerLink Bücher. Berlin, Heidelberg: Springer.
 #' @examples
 #' library(asp23pSpline)
 #' # Generate Data

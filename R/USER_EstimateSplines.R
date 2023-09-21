@@ -16,8 +16,9 @@
 #' Stasinopoulos et al. (2017).
 #' After initialitation (e.g., PWLS, OLS, sample statistics, ...) within outer iterations, 
 #' two inner optimization iterations for the location \eqn{\mu} and the scale parameter \eqn{\sigma} take place, respectively.
-#' The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017) via Quasi-Fisher-Scoring and backfitting while the other parameter is held constant.
-#' After the convergence of each inner optimization the optimal smoothness penalty parameter \eqn{\lambda} is found based on the minimization of a chosen target function. These are based on in-sample goodness of fit criteria like \emph{GAIC} or \emph{GCV/MSE}.
+#' The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017) via Iteratively Reweighted Least Squares, Quasi-Newton-Scoring and backfitting of one parameter while the other parameter is held constant, respectively.
+#' After the convergence of each inner optimization the optimal smoothness penalty parameter \eqn{\lambda} is found based on the minimization of a chosen target function. The implemented target functions are based on in-sample goodness of fit criteria like \emph{GAIC} or \emph{GCV/MSE}.
+#' The optimization of the smoothness term is performed with an \emph{BFGS} algorithm using the \code{optim()} function.
 #' The algorithm stops when the global deviance between two outer iterations converges, i.e. the penalized maximum-likelihood estimates are found for 
 #' \eqn{\bold{\beta}}, \eqn{\bold{\gamma}}, \eqn{\mu}, and \eqn{\sigma}. 
 #' Note that \eqn{\sigma_i} is log-linked to the linear predictor \eqn{\bold{z_i'\gamma}}.
@@ -86,8 +87,11 @@
 #' @note 
 #' The \code{SplineEstimation} object works with the following generic functions: 
 #' \code{summary()}, \code{fitted()}, \code{predict()}, \code{coef()}, \code{residuals()}, \code{AIC()}, \code{logLik()}, \code{deviance()}
+#' @references Broyden, C. G. (1970). The convergence of a class of double-rank minimization algorithms 1. general considerations. IMA Journal of Applied Mathematics, 6 (1), 76–90.
+#' @references Eilers, P. H., & Marx, B. D. (2021). Practical Smoothing: The Joys of P-splines. Cambridge: Cambridge University Press.
+#' @references Fahrmeir, L., Kneib, T., Lang, S., & Marx, B. (2013). Regression: Models, Methods and Applications. SpringerLink Bücher. Berlin, Heidelberg: Springer.
 #' @references Riebl, H., (2022) Location-Scale Regression and the \emph{lmls} Package, CRAN
-#' @references Stasinopoulos D. M., Rigby R.A., Heller G., Voudouris V., and De Bastiani F., (2017) Flexible Regression and Smoothing: Using GAMLSS in R, Chapman and Hall/CRC.
+#' @references Stasinopoulos, M. D., Rigby, R. A., Heller, G. Z., Voudouris, V., & de Bastiani, F. (2017). Flexible Regression and Smoothing: Using GAMLSS in R. New York: Chapman and Hall/CRC, 1 ed.
 #' @examples 
 #' library(asp23pSpline)
 #' # Generating data

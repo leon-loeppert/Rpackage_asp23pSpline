@@ -260,7 +260,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.30s]
+#> Time elapsed: [0.28s]
 
 summary(modelB)
 #> ==================================================================
@@ -605,7 +605,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4527.8853 
 #> ========================================================================
-#> Time elapsed: [1.52s]
+#> Time elapsed: [1.78s]
 
 summary(modelP)
 #> ==================================================================
@@ -858,3 +858,21 @@ and programming tasks with the help of our package. Have fun playing
 around with its functionalities!
 
 Laura Böhme, Leon Löppert
+
+     
+
+#### References
+
+Eilers, P. H., & Marx, B. D. (2021). *Practical Smoothing: The Joys of
+P-splines*. Cambridge: Cambridge University Press.  
+Fahrmeir, L., Kneib, T., Lang, S., & Marx, B. (2013). *Regression:
+Models, Methods and Applications*. SpringerLink Bücher. Berlin,
+Heidelberg: Springer.  
+Riebl, H. (2022). Location-scale regression and the lmls package. URL
+<https://cran.r-project.org/web/packages/lmls/vignettes/lmls.pdf>  
+Rigby, R. A., & Stasinopoulos, D. M. (2005). Generalized additive models
+for location, scale and shape. *Journal of the Royal Statistical
+Society: Series C (Applied Statistics)*, 54 (3), 507–554.  
+Stasinopoulos, M. D., Rigby, R. A., Heller, G. Z., Voudouris, V., & de
+Bastiani, F. (2017). *Flexible Regression and Smoothing: Using GAMLSS in
+R*. New York: Chapman and Hall/CRC, 1 ed.
