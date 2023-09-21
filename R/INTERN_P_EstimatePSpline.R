@@ -104,7 +104,7 @@ EstimatePSpline <-
     S_mu <- Z %*% chol2inv(chol(tZW_mu %*% Z + lambda_mu * K)) %*% tZW_mu
     trS_mu <- sum(diag(S_mu))
       # Sigma
-    u_sigma <- SigmaScore(y, mu, sigma)
+    u_sigma <- LogSigmaScore(y, mu, sigma)
     w_sigma <- u_sigma ^ 2
     W_sigma <- diag(c(w_sigma))
     tZW_sigma <- tZ %*% W_sigma
