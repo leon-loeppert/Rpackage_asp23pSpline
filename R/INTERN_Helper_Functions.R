@@ -124,12 +124,12 @@ MuScore <- function(y, mu, sigma) {
   return(result)
 }
 
-# Definition of score function for sigma
+# Definition of score function for log sigma
 #' 
-#' Returns the Score function values for Sigma (normal distribution) dependent on y, mu, and sigma
+#' Returns the Score function values for log sigma (normal distribution) dependent on y, mu, and sigma
 #' @noRd
 #' @keywords internal
-SigmaScore <- function(y, mu, sigma) {
+LogSigmaScore <- function(y, mu, sigma) {
   
   result <- ((y - mu)/sigma)^2 - 1
   return(result)

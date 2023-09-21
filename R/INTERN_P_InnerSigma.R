@@ -30,9 +30,9 @@ InnerSigmaP <-
     # Unpack additional arguments
     list2env(list(...), envir = environment())
     
-    # Initialize iterator value i and step size phi
+    # Initialize iterator value i and step size psi
     i <- 1
-    phi <- 1
+    psi <- 1
     
     
     # Calculate constants
@@ -40,8 +40,8 @@ InnerSigmaP <-
     
     # Starting optimization loop ----
     while (TRUE) {
-      # Calculate score for sigma
-      u_sigma <- SigmaScore(y, mu, sigma)
+      # Calculate score for log sigma
+      u_sigma <- LogSigmaScore(y, mu, sigma)
       
       # Calculate sigma iterative weights and weight matrix for sigma
       w_sigma <- u_sigma ^ 2
@@ -57,7 +57,7 @@ InnerSigmaP <-
       
       # Recalculate sigma
         # To avoid overshooting of max. LLH, the new sigma is a weighted average of old and new
-      sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
+      sigma <- psi * exp(Z %*% gamma) + (1 - psi) * sigma
       
       # Check for plausibility of global deviance ----
         # When global deviance shoots up, there might be a numerical error.
@@ -122,10 +122,10 @@ InnerSigmaP <-
       i <- i + 1
       
       # To avoid overshooting, the Sigma is a weighted avg. of old and new value ----
-      # Phi halves every iteration (up to 5 times)
+      # psi halves every iteration (up to 5 times)
       # i.e., the new recalculated Sigma gets a lower weight
       if (i < 6) {
-        phi <- phi / 2
+        psi <- psi / 2
       }
     }
     

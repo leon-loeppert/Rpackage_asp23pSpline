@@ -31,9 +31,9 @@ InnerMuP <-
     # Unpack additional arguments
     list2env(list(...), envir = environment())
 
-    # Initialize iterator value i and step size phi
+    # Initialize iterator value i and step size psi
     i <- 1
-    phi <- 1
+    psi <- 1
 
     
     # Calculate constants
@@ -58,7 +58,7 @@ InnerMuP <-
       
       # Recalculate mu
         # To avoid overshooting of max. LLH, the new mu is a weighted average of old and new
-      mu <- phi * (Z %*% beta) + (1 - phi) * mu
+      mu <- psi * (Z %*% beta) + (1 - psi) * mu
       
       # Check for plausibility of global deviance ----
         # When global deviance shoots up, there might be a numerical error.
@@ -122,10 +122,10 @@ InnerMuP <-
       i <- i + 1
       
       # To avoid overshooting, the Mu is a weighted avg. of old and new value ----
-        # Phi halves every iteration (up to 5 times)
+        # psi halves every iteration (up to 5 times)
         # i.e., the new recalculated Sigma gets a lower weight
       if (i < 6) {
-        phi <- phi / 2
+        psi <- psi / 2
       }
     }
     

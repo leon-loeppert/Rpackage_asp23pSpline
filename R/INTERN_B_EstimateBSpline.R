@@ -69,7 +69,7 @@ EstimateBSpline <-
     
       # Initialize parameters
       i <- 1
-      phi <- 1
+      psi <- 1
       miny <- min(y)
       maxy <- max(y)
       
@@ -107,22 +107,20 @@ EstimateBSpline <-
         }
         
         # Update sigma with Fisher Scoring ----
-          # Calculate score for sigma
-        u_sigma <- SigmaScore(y, mu, sigma)
+          # Calculate score for log sigma
+        u_sigma <- LogSigmaScore(y, mu, sigma)
         
           # Calculate weights and weight matrix for sigma
         w_sigma <- u_sigma ^ 2
         W_sigma <- diag(c(w_sigma))
-        
           # Calculate working variable via Fisher Scoring
         z_sigma <- log(sigma) + 1/u_sigma 
-        
           # Update gamma and sigma via WLS including new weight matrix + backfitting
         tZW_sigma <- tZ %*% W_sigma
         gamma <-
           chol2inv(chol(tZW_sigma %*% Z)) %*% tZW_sigma %*% z_sigma
-        sigma <- phi * exp(Z %*% gamma) + (1 - phi) * sigma
-        
+        sigma <- psi * exp(Z %*% gamma) + (1 - psi) * sigma
+
         # Calculate global deviance
         global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
 
@@ -164,7 +162,7 @@ EstimateBSpline <-
         tZW_mu <- tZ %*% W_mu
         beta <-
           chol2inv(chol(tZW_mu %*% Z)) %*% tZW_mu %*% y
-        mu <- phi * (Z %*% beta) + (1 - phi) * mu
+        mu <- psi * (Z %*% beta) + (1 - psi) * mu
         
         # Calculate global deviance ---
         global_deviance_new <- -2 * LogLikelihood(y, mu, sigma)
@@ -216,7 +214,7 @@ EstimateBSpline <-
         }
         # Lower learning rate; maximum 100 times
         if (i < 101) {
-          phi <- phi / 1.01
+          psi <- psi / 1.01
         }
         
         global_deviance_outer_old <- global_deviance_new
