@@ -6,7 +6,7 @@ y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \dots + \beta_k x_{ik} + \epsi
 The linear additive term of covariates $\bm{x}_i' \bm{\beta}$ is also referred to as the \emph{linear predictor} for the dependent variable $y_i$. One of the simplifying assumptions within this model is that the random error terms $\epsilon_i$ are independent and identically drawn (\emph{i.i.d.}) with mean $E[\epsilon_i]= 0$ and variance $Var[\epsilon_i] = \sigma^2$. Since the assumption of constant variance is often not met in practical situations, the next section will introduce an alternative model designed to address this limitation. \citep{Fahrmeir.2013}
 
 \subsection{Gaussian Additive Model for Location and Scale} \label{2.2:GAMLS}
-Emerging from the class of \emph{Generalized Linear Models} (\textsc{Glm}), we refer to as \emph{Additive Models for Location and Scale} when both the expected value $\bm{\mu}$ and the standard deviation $\bm{\sigma}$ of the response variable are modeled as linear additive terms of explanatory variables. Under the reasonable assumption for continuous variables, the resulting distribution of the response is as follows:
+Emerging from the class of \emph{Generalized Linear Models} (GLM), we refer to as \emph{Additive Models for Location and Scale} when both the expected value $\bm{\mu}$ and the standard deviation $\bm{\sigma}$ of the response variable are modeled as linear additive terms of explanatory variables. Under the reasonable assumption for continuous variables, the resulting distribution of the response is as follows:
 \begin{equation} \label{eq_LSmodel}
     y_i \overset {i.i.d.} \sim \mathcal{N} \left( \smash[b]{\underbrace{\bm{x}_i' \bm{\beta}}_{\mu_i},\underbrace{\exp{(\bm{z}_i' \bm{\gamma)}}^2}_{\sigma_i^2}}\right) 
 \end{equation}
@@ -14,7 +14,7 @@ Emerging from the class of \emph{Generalized Linear Models} (\textsc{Glm}), we r
 We denote $\bm{x}_i$ and $\bm{z}_i$ as the vectors of covariates for the location and scale functions with $\bm{\beta}$ and $\bm{\gamma}$ being their respective weights \citep{Fahrmeir.2013}. 
 To maintain consistency with the notation used by \citet{Rigby.2005}, we designate $\bm{\theta}_p$ as the parameter vector with components $\bm{\theta}_1 = \bm{\mu}$ for location and $\bm{\theta}_2 = \bm{\sigma}$ for scale.
 In generalized models, the $p$th distribution parameter is connected to the linear predictor through a link function: $g_p(\bm{\theta}_p) = \bm{\eta}_p$. For $\bm{\mu}$, a direct association is established with its linear predictor using the \emph{identity link}. However, in the case of $\bm{\sigma}$, the exponential function is applied to the linear predictor of $\bm{\sigma}$, resulting in a \emph{log-link}. The latter assures that strictly positive values for the standard deviation are obtained. To summarize, the resulting predictors for location and scale are of the following form:
-\begin{gather}
-    \mu_i = \eta_{1i} = \bm{x}_i' \bm{\beta} \\
-    \log{\sigma_i} = \eta_{2i} = \bm{z}_i' \bm{\gamma}.
-\end{gather}
+\begin{align}
+    \eta_{1i} &\coloneqq \mu_i = \bm{x}_i' \bm{\beta} \\
+    \eta_{2i} &\coloneqq \log{\sigma_i} = \bm{z}_i' \bm{\gamma}.
+\end{align}

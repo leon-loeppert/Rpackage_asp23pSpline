@@ -20,10 +20,22 @@
 \usepackage[%
         labelfont={normalsize,bf},%
         font={normalsize,it}]{caption}
+
 \usepackage{pdfpages}
 \usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage[indLines=true, noEnd=true]{algpseudocodex}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+\algnewcommand{\algorithmicand}{\textbf{ and }}
+\algnewcommand{\algorithmicor}{\textbf{ or }}
+\algnewcommand{\OR}{\algorithmicor}
+\algnewcommand{\AND}{\algorithmicand}
+\newcommand{\BreakWhile}{\State \textbf{break while} }
+\algnewcommand{\var}{\texttt}
+\usepackage[titles]{tocloft}
 
-% These are from the Uni Gö sample
+ %These are from the Uni Gö sample
 \usepackage[utf8]{inputenc}
 \usepackage{amsfonts}
 \usepackage{amssymb}
@@ -32,7 +44,6 @@
 \usepackage{blindtext}
 \usepackage{etoolbox}
 \usepackage{lettrine}
-\newcommand{\ricardo}[1]{\colorbox{ForestGreen}{\color{white}   \textsf{\textbf{Ricardo}}} \textcolor{ForestGreen}{#1}}
 \usepackage[pdfborderstyle={/S/U/W 1}]{hyperref} % Für interaktive Refernzierung im PDF
 \usepackage{csquotes}
 \usepackage{acro}
@@ -43,39 +54,31 @@
 \usepackage{here}%lädt das Paket zum Erzwinge n der Grafikposition
 \usepackage{floatflt}%Bilder im Fließtext
 
-\usepackage{graphicx}
 \usepackage{epstopdf}
 
-\usepackage{xcolor}
 \usepackage{listings}
-
-\usepackage{listings}
-\usepackage{xcolor}
-
-\definecolor{codegreen}{rgb}{0,0.6,0}
-\definecolor{codegray}{rgb}{0.5,0.5,0.5}
-\definecolor{codepurple}{rgb}{0.58,0,0.82}
-\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
-
-\lstdefinestyle{mystyle}{
-    backgroundcolor=\color{backcolour},   
-    commentstyle=\color{codegreen},
-    keywordstyle=\color{magenta},
-    numberstyle=\tiny\color{codegray},
-    stringstyle=\color{codepurple},
-    basicstyle=\ttfamily\footnotesize,
-    breakatwhitespace=false,         
-    breaklines=true,                 
-    captionpos=b,                    
-    keepspaces=true,                 
-    numbers=left,                    
-    numbersep=5pt,                  
-    showspaces=false,                
-    showstringspaces=false,
-    showtabs=false,                  
-    tabsize=2
+\lstset{
+  language=R,
+  basicstyle=\ttfamily,
+  numbers=left,
+  numberstyle=\tiny,
+  stepnumber=1,
+  numbersep=5pt,
+  backgroundcolor=\color{white},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  %frame=single,
+  rulecolor=\color{black},
+  tabsize=2,
+  captionpos=b,
+  breaklines=true,
+  breakatwhitespace=false,
+  title=\lstname,
+  escapeinside={},
+  keywordstyle=\color{blue},
+  commentstyle=\color{green},
+  stringstyle=\color{purple},
+  morekeywords={},
+  deletekeywords={}
 }
-
-\lstset{style=mystyle}
-
-

@@ -1,4 +1,4 @@
-\section{Mathematical Derivations} \label{A3:Mathematical_Derivations}
+\section{Mathematical Derivations and Formulae} \label{A3:Mathematical_Derivations}
 \subsection{First Derivatives and Higher-Order Derivatives of B-Splines}
 \label{FirstAndHigherOrderDerivativesSplines}
 We start with the first derivative, one individual basis function of degree $l = 2$:
@@ -58,21 +58,81 @@ Resulting in the following matrix product for the second derivative:
 \end{equation}
 \citep{Fahrmeir.2013}.
 
-\subsection{Derivation of ln-Likelihood for Normal Distribution} \label{Appendix_DerriveLogLik}
-The probability density function (\textsc{Pdf}) of a normally distributed random variable $Y$ with realizations $\{y_1,\dots,y_n\}$ is given by:
+\subsection{Derivation of Log-Likelihood for Normal Distribution} \label{Appendix_DerriveLogLik}
+The probability density function (PDF) of a normally distributed random variable $Y$ with realizations $\{y_1,\dots,y_n\}$ is given by:
 \begin{equation}
 f_Y(y_i) = \frac{1}{\sigma_i \sqrt{2\pi}} \exp{{-\frac{(y_i - \mu_i)^2}{2\sigma_i^2}}}.
 \end{equation}
 
-Given parameters $\mu_i$ and $\sigma_i$ its corresponding likelihood function is defined as the product of the \textsc{Pdf} for each observation:
+Given parameters $\mu_i$ and $\sigma_i$ its corresponding likelihood function is defined as the product of the (PDF) for each observation:
 \begin{equation}
 \mathcal{L}(y_i \, | \, \mu_i, \sigma_i) = \prod_{i=1}^{n} f(y_i \, | \, \mu_i, \sigma_i)
 \end{equation}
 
-Finally, Taking the natural logarithm ($ln$) leads to the log-likelihood function:
+Finally, Taking the natural logarithm leads to the log-likelihood function:
 \begin{align}
-l = \ln\left(\mathcal{L}(y_i \, | \, \mu_i, \sigma_i)\right) &=   \ln\left(\prod_{i=1}^{n} f(y_i \, | \, \mu_i, \sigma_i)\right)  = \sum_{i=1}^{n} \ln\left(f(y_i \, | \, \mu_i, \sigma_i)\right) \\
-&= \sum_{i=1}^{n} \ln\left(\frac{1}{\sigma_i \sqrt{2\pi}} \exp{{-\frac{(y_i - \mu_i)^2}{2\sigma_i^2}}}\right) \notag \\
-&= \sum_{i=1}^{n}\ln\left(\frac{1}{\sqrt{2\pi}}\right) + \sum_{i=1}^{n}\ln\left(\frac{1}{\sigma_i}\right) - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2} \notag \\
-&= -\frac{n}{2}\ln2\pi - \sum_{i=1}^{n}\ln{\sigma_i} - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2}
+l = \log\left(\mathcal{L}(y_i \, | \, \mu_i, \sigma_i)\right) &=   \log\left(\prod_{i=1}^{n} f(y_i \, | \, \mu_i, \sigma_i)\right)  = \sum_{i=1}^{n} \log\left(f(y_i \, | \, \mu_i, \sigma_i)\right) \\
+&= \sum_{i=1}^{n} \log\left(\frac{1}{\sigma_i \sqrt{2\pi}} \exp{{-\frac{(y_i - \mu_i)^2}{2\sigma_i^2}}}\right) \notag \\
+&= \sum_{i=1}^{n}\log\left(\frac{1}{\sqrt{2\pi}}\right) + \sum_{i=1}^{n}\log\left(\frac{1}{\sigma_i}\right) - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2} \notag \\
+&= -\frac{n}{2}\log2\pi - \sum_{i=1}^{n}\log{\sigma_i} - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2}
+\end{align}
+
+\subsection{Derivation of Score Functions} \label{apx_derive_score}
+The score function for the predictor of the $p$th parameter can be calculated using the chain rule \citep{Stasinopoulos.2017}:
+\begin{equation}
+    \bm{u}_p \coloneq s_p(\bm{\theta}) = \frac{\partial l}{\partial \bm{\eta}_p} = \left(\frac{\partial l}{\partial \bm{\theta}_p}\right) \circ  \left(\frac{\partial \bm{\theta}_p}{\partial \bm{\eta}_p}\right)
+\end{equation}
+The operator "$\circ$" represents elementwise multiplication (Hadamard product). For the $i$th contribution of the likelihood this results in:
+\begin{equation}
+    u_{pi} = \frac{\partial l_i}{\partial \eta_{pi}} =  \frac{\partial l_i}{\partial \theta_{pi}} \cdot \frac{\partial \theta_{pi}}{\partial \eta_{pi}}
+\end{equation}
+
+\subsubsection{Score Function for Location}
+For $\theta_{1i} = \mu_i$ and $\eta_{1i} = \mu_i$ we get:
+\begin{align}
+    u_{1i} = \frac{\partial l_i}{\partial \eta_{1i}} &= \frac{\partial l_i}{\partial \mu_i} \cdot \frac{\partial \mu_i}{\partial \mu_i} = \frac{\partial l_i}{\partial \mu_i} \cdot 1 \\
+    &= \frac{\partial}{\partial \mu_i} \left(-\frac{1}{2} \frac{(y_i - \mu_i)^2}{\sigma_i^2} \right) \\
+    &= 2 \cdot\left(-\frac{1}{2} \frac{\left(y_i - \mu_i\right)}{\sigma^2_i}\right) \cdot (-1) \\
+    &= \frac{\left(y_i - \mu_i\right)}{\sigma^2_i}
+\end{align}
+In matrix notation:
+\begin{equation}
+     \bm{u}_1 \coloneqq s_1(\bm{\theta}) = (\bm y - \bm \mu) \circ \bm{\sigma}^{-2}
+\end{equation}
+
+
+\subsubsection{Score Function for Scale}
+For $\theta_{2i} = \sigma_i$ and $\eta_{2i} = \log{(\sigma_i)}$, using the quotient rule, we get:
+\begin{align}
+    u_{2i} = \frac{\partial l_i}{\partial \eta_{2i}} &= \frac{\partial l_i}{\partial \sigma_i} \cdot \frac{\partial \sigma_i}{\partial \log{(\sigma_i)}} = \frac{\partial l_i}{\partial \sigma_i} \cdot \sigma_i \\
+    &= \frac{\partial}{\partial \sigma_i} \left(-\log{(\sigma_i)} -\frac{1}{2} \frac{(y_i - \mu_i)^2}{\sigma_i^2}\right)\cdot \sigma_i\\
+    &= \left(-\frac{1}{\sigma_i} + \frac{1}{2} \frac{\left(y_i - \mu_i\right)^2\cdot 2\sigma_i}{\sigma^4_i} \right) \cdot \sigma_i \\
+    &= \frac{\left(y_i - \mu_i\right)^2}{\sigma^2_i} - 1
+\end{align}
+
+In matrix notation:
+\begin{equation}
+\bm{u}_2 \coloneqq s_2(\bm{\theta}) = (\bm y - \bm \mu)^2 \circ \bm{\sigma}^{-2} - \bm{1}_n,
+\end{equation}
+where $\bm{1}_n$ denotes a vector of ones with length $n$.
+
+\subsection{Other Initialization Methods} \label{apx_init_methods}
+\subsubsection{Ordinary Least Squares}
+An initial estimate for $\bm{\eta}_1$ can be obtained using the fitted values from a simple OLS mean regression:
+\begin{equation}
+    \hat{\bm{\eta}}_1^{(0)} = \hat{\bm{\mu}}^{(0)} = \left(\bm{Z'Z}\right)^{-1}\bm{Z'y},
+\end{equation}
+where $\bm{Z}$ is the basis matrix of dimensions $n \times d$ and $\bm{y}$ the vector of the response variable. As an estimation for the predictor of the scale parameter, we simply take the residual $\hat{\bm{e}}^{(0)} = \bm y - \hat{\bm{\mu}}^{(0)}$ and calculate the standard error of the regression through formulae \citep{Fahrmeir.2013}:
+\begin{align}
+    \hat{\bm{\sigma}}^{(0)} &= \frac{\hat{\bm{e}}^{(0)}' \hat{\bm{e}}^{(0)}}{n - d}\\
+    \hat{\bm{\eta}}_2^{(0)} &= \log\left(\hat{\bm{\sigma}}^{(0)}\right).
+\end{align}
+
+\subsubsection{Sample Statistics}
+This method straightforwardly uses the constant arithmetic mean and standard deviation of the dependent variable as an initialization for the location und scale parameters:
+\begin{align}
+    \bar{y} = \frac{1}{n}\sum^n_{i = 1} y_i &\text{ and } sd = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (y_i - \bar{y})^2} \\
+    &\hat{\bm{\eta}}_1^{(0)} = \hat{\bm{\mu}}^{(0)} = [\bar y]_{n \times 1} \\
+    &\hat{\bm{\sigma}}^{(0)} = [sd]_{n \times 1}\\
+    &\hat{\bm{\eta}}_2^{(0)} = \log\left(\hat{\bm{\sigma}}^{(0)}\right).
 \end{align}

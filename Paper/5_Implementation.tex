@@ -1,10 +1,10 @@
 
 Our package \texttt{asp23pSpline} delivers the whole way from the random data generation to the P-Spline calculation. This includes the estimation of the basis function and basis matrix, B-Splines as well as the optimizing of the penalisation parameter for the P-Spline. \\
-Using the function \texttt{GenerateData()}, we create with randomly generated parameters (detailed in the Simulation Study from formulas (\ref{formula_datageneration_1}) - (\ref{formula_datageneration_3})). 
+Using the function \texttt{GenerateData()}, we create with randomly generated parameters (detailed in the Simulation Study from formulae \eqref{formula_datageneration_1} to \eqref{formula_datageneration_3}. 
 
-With the function \texttt{CreateBasis()} we implemented the calculation of a basis matrix~(\ref{eq_basis_matrix}) for a given setting. The function takes several parameters: \texttt{z} (data values), \texttt{a} (start of the interval), \texttt{b} (end of the interval), \texttt{m} (number of knots), \texttt{l} (degree of basis functions) and \texttt{knots\_vec} (the vector of the knots), which can be either quantile-based or equidistant and are estimated via \texttt{CreateKnots()}.
-The computation of the basis matrix is based on the recursive formula~(\ref{eq_basis_curves_recursive_formula}) and indicator function  (\ref{eq_indicator_function}).
-The basis matrix computation relies on the recursive formula (\ref{eq_basis_curves_recursive_formula}) and the indicator function \texttt{indBasis()} (\ref{eq_indicator_function}). The resulting basis matrix Z is provided with several attributes, including information about the interval, degree, knots, number of basis functions, and more.
+With the function \texttt{CreateBasis()} we implemented the calculation of a basis matrix~\eqref{eq_basis_matrix} for a given setting. The function takes several parameters: \texttt{z} (data values), \texttt{a} (start of the interval), \texttt{b} (end of the interval), \texttt{m} (number of knots), \texttt{l} (degree of basis functions) and \texttt{knots\_vec} (the vector of the knots), which can be either quantile-based or equidistant and are estimated via \texttt{CreateKnots()}.
+The computation of the basis matrix is based on the recursive formula~\eqref{eq_basis_curves_recursive_formula} and indicator function  \eqref{eq_indicator_function}.
+The basis matrix computation relies on the recursive formula \eqref{eq_basis_curves_recursive_formula} and the indicator function \texttt{indBasis()} \eqref{eq_indicator_function}. The resulting basis matrix Z is provided with several attributes, including information about the interval, degree, knots, number of basis functions, and more.
 
 \begin{figure}[H]
 	\centering
@@ -12,8 +12,8 @@ The basis matrix computation relies on the recursive formula (\ref{eq_basis_curv
 	\includegraphics[width = 0.6\textwidth]{Graphics/5_Implementation/basis_functions.png}
 \end{figure}
 
-The final basis matrix $\mathbf{Z}$ is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
-To visualize these properties, you can use our implemented function \texttt{PlotBasisCurves()}. Afterward, we look at our data and calculate the weighted basis matrix as shown in formula~(\ref{eq_AdditiveModelBasisFunctions}) to~(\ref{eq_AdditiveModelBasisFunctions}).
+The final basis matrix $\bm{Z}$ is returned with several attributes indicating properties like interval, degree, knots, number of basis functions, and more.
+To visualize these properties, you can use our implemented function \texttt{PlotBasisCurves()}. Afterward, we look at our data and calculate the weighted basis matrix as shown in formula~\eqref{eq_AdditiveModelBasisFunctions} to~\eqref{eq_AdditiveModelBasisFunctions}.
 
 %\begin{figure}[H]
 %	\centering
@@ -27,12 +27,12 @@ With the given matrix, we use \texttt{EstimateSplines()} to calculate the Spline
 \begin{figure}[H]
   \centering
   \begin{minipage}[b]{0.49\textwidth}
-    \caption[Weighted basis function]{Weighted basis functions with ??? equidistant knots.}
+    \caption[Weighted basis function]{Weighted basis functions with ten equidistant knots.}
     \includegraphics[width=\textwidth]{Graphics/5_Implementation/weighted_basis.png}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.49\textwidth}
-    \caption[B-Spline with ?? knots and degree 3]{B-Spline with ?? knots and degree 3.}
+    \caption[B-Spline with 10 knots and degree 3]{B-Spline with ten knots and degree 3.}
     \includegraphics[width=\textwidth]{Graphics/5_Implementation/b_spline.png}
   \end{minipage}
 \end{figure}
@@ -45,8 +45,11 @@ With the given matrix, we use \texttt{EstimateSplines()} to calculate the Spline
 %\end{figure}
 
 
-For P-splines, we utilize the RS-algorithm implemented within our \texttt{EstimatePSpline()} function. Our process involves successive estimation of $\mu$ until global convergence. Subsequently, we calculate $\lambda$ using one of our criteria and update $\mu$. The $\sigma$ is re-estimated until global convergence. Lastly, we update the optimal lambda again via one of our criteria, and we recalculate the parameter again, and if a global deviance was achieved, the calculated estimates define our spline.
+For P-splines, we utilize the RS-algorithm implemented within our \texttt{EstimatePSpline()} function. Our process involves successive estimation of $\mu$ until global convergence. Subsequently, we calculate $\lambda$ using one of our criteria and update $\mu$. The $\sigma$ is as well re-estimated until global convergence. Lastly, we update the optimal lambda again via one of our criteria, and we recalculate the parameter again, and if a global deviance was achieved, the calculated estimates define our spline.
 
 Our \texttt{summary()} function provides an overview of the calculated spline model. We have also implemented the \texttt{PlotSplines()} function, offering a variety of plotting options, including plots of the splines, penalized splines and comparisons between the two. 
+
+
+
 
 \textbf{INCLUDE HERE GRAPHICS OF P-SPLINES AND COMPARISON}

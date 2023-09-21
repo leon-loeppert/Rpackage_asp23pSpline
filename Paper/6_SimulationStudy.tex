@@ -40,11 +40,11 @@ By defining these intervals, we ensure the generated data covers different inter
 The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
 Furthermore, we look at different data sample sizes $n = \{50, 100, 200, 500, 800, 1500\}$.
 
-\textbf{Estimands and other targets: }\\
-The estimands we are looking at are $\boldsymbol{\hat{\mu}} = (\hat{\mu_{1}}, \dots, \hat{\mu_n})$ and $\boldsymbol{\hat{\sigma}} = (\hat{\sigma_{1}}, \dots, \hat{\sigma_n})$
+\textbf{Estimates and other targets: }\\
+The estimates we are looking at are $\bm{\hat{\mu}} = \left[\hat{\mu_{1}}, \dots, \hat{\mu_n}\right]'$ and $\bm{\hat{\sigma}} = \left[\hat{\sigma_{1}}, \dots, \hat{\sigma_n}\right]'$
 
 \textbf{Methods: }\\
-We calculated the $\mu$ and $\sigma$ with the implemented RS-Algorithm. This is realized in the function \mintinline{latex}{EstimateSplines()} (as described in Ch. \ref{5:Implementation}). 
+We calculate $\bm{\hat{\mu}}$ and $\bm{\hat{\sigma}}$ with the implemented RS-Algorithm. This is realized in the function \mintinline{latex}{EstimateSplines()} (as described in Section \ref{5:Implementation}). 
 
 
 \textbf{Performance measurements: } \\
@@ -82,7 +82,7 @@ With the function \mintinline{latex}{RunSimulationStudy()} which takes the vecto
 	\centering
  \setlength{\textfloatsep}{2pt}
 	\includegraphics[width = 0.95\textwidth]{Graphics/6_SimStudy/performance_sigma_mu_B_P.png}
- \caption[Performance measurements bias and mse for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-Splines]{Results of the simulation study for 5 B-Splines and P-Splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
+ \caption[Performance measurements bias and mse for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-Splines]{Results of the simulation study for six B-Splines and P-Splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
 \end{figure}
 
 The graphic offers an overview over our performance measurements for B- and P-Spline. Comparing the different highlighted Spline approaches the superiority of the performance of the P-Splines is visible. While investigating six different functions we can see that by increasing the number of simulated data points $n$ the performance metrics for all spline estimations gradually converges towards zero. 
@@ -147,16 +147,16 @@ $ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This
 
 Additionally, in the context of this simulation study we
 looked at different model estimation approaches to get a better understanding of the performance and the benefits of the P-spline approach.
-for the estimation of models. The figure~\ref{estimation_approach} illustrates the comparison of these approaches. The representation makes it visible that a linear model is unsuitable for the given data. The next approach is a more flexible approach - a polynomial model of degree 4. However, even this higher-degree polynomial model struggles to fit a proper model to the dataset.
+for the estimation of models. Figure~\ref{fig_estimation_approach} illustrates the comparison of these approaches. The representation makes it visible that a linear model is unsuitable for the given data. The next approach is a more flexible approach - a polynomial model of degree 4. However, even this higher-degree polynomial model struggles to fit a proper model to the dataset.
 Even a polynomial model of degree 4 fails to e-properly estimate the data. 
 
 
 
 
-\begin{figure}[H]\label{estimation_approach}
-	\centering
- \caption[Difference in different estimations approaches]{Difference in different estimations approaches}
-	\includegraphics[width = \textwidth]{Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png}
+\begin{figure}[H]
+    \centering
+    \caption[Difference in different estimations approaches]{Difference in different estimations approaches} \label{fig_estimation_approach}
+    \includegraphics[width = \textwidth]{Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png}
 \end{figure}
 
 
