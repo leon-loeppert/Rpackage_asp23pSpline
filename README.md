@@ -31,18 +31,21 @@ data, it is possible and also desirable to upload your own data set.
 The main function of our package `EstimateSplines()` integrates these
 calculations and allows the user to fit a B-Spline or P-Spline model for
 the data provided. The optimization algorithm in the B-Spline fitting
-implements the *Fisher-Scoring algorithm* together with *Weighted Least
-Squares* also used by *Hannes Riebl’s* (<hriebl@uni-goettingen.de>)
-*lmls*-package (see [Riebl, H.,
-2022](https://cran.r-project.org/web/packages/lmls/vignettes/lmls.pdf)).
-Our P-Spline optimization algorithm is an adapted version of the so
-called *RS-algorithm* by [Stasinopoulos et al.;
-2017](https://doi.org/10.1201/b21973). Basically, this is an
-*iteratively reweighted least squares algorithm*, where the vector of
-$\mathbf{\mu}$ and $\mathbf{\sigma}$ are alternately optimized while the
-other parameter is held constant, respectively. After each of these so
-called *inner iterations* an additional optimization of the penalty
-parameter $\lambda$ is performed by minimizing target function
+implements a *Quasi-Newton Scoring algorithm* together with concepts
+from *Weighted Least Squares* and *Iteratively Reweighted Least Squares*
+(IRLS). In our implementation we combine procedures and derivations from
+*Hannes Riebl’s* (<hriebl@uni-goettingen.de>) implementation as part of
+his *lmls*-package (see [Riebl, H.,
+2022](https://cran.r-project.org/web/packages/lmls/vignettes/lmls.pdf))
+as well as IRLS and backfitting steps from the so called *RS-algorithm*
+by [Stasinopoulos et al.; 2017](https://doi.org/10.1201/b21973). Our
+P-Spline optimization algorithm is is completely based on the
+*RS-algorithm* by [Stasinopoulos et al.;
+2017](https://doi.org/10.1201/b21973). The vectors $\mathbf{\mu}$ and
+$\mathbf{\sigma}$ are alternately optimized using IRLS and backfitting
+while the other parameter is held constant, respectively. After each of
+these so called *inner iterations* an additional optimization of the
+penalty parameter $\lambda$ is performed by minimizing target function
 (*GCV*/*MSE* or *GAIC*). The maximum-likelihood optimization stops when
 the outer global deviance, based on the log-likelihood for the normal
 distribution, converges. The model outputs are of class
@@ -257,7 +260,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.53s]
+#> Time elapsed: [0.43s]
 
 summary(modelB)
 #> ==================================================================
@@ -602,7 +605,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4527.8853 
 #> ========================================================================
-#> Time elapsed: [1.29s]
+#> Time elapsed: [2.08s]
 
 summary(modelP)
 #> ==================================================================
