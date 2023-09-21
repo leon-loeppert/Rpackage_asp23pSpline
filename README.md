@@ -32,13 +32,13 @@ The main function of our package `EstimateSplines()` integrates these
 calculations and allows the user to fit a B-Spline or P-Spline model for
 the data provided. The optimization algorithm in the B-Spline fitting
 implements a *Quasi-Newton Scoring algorithm* together with concepts
-from *Weighted Least Squares* and *Iteratively Reweighted Least Squares*
-(IRLS). In our implementation we combine procedures and derivations from
-*Hannes Riebl’s* (<hriebl@uni-goettingen.de>) implementation as part of
-his *lmls*-package (see [Riebl, H.,
+from *Weighted Least Squares*, *Iteratively Reweighted Least Squares*
+(IRLS), and backfitting. It is conceptually build on the algorithm and
+derivations of *Hannes Riebl’s* (<hriebl@uni-goettingen.de>)
+implementation as part of his *lmls*-package (see [Riebl, H.,
 2022](https://cran.r-project.org/web/packages/lmls/vignettes/lmls.pdf))
-as well as IRLS and backfitting steps from the so called *RS-algorithm*
-by [Stasinopoulos et al.; 2017](https://doi.org/10.1201/b21973). Our
+but integrates elements from the so called *RS-algorithm* by
+[Stasinopoulos et al.; 2017](https://doi.org/10.1201/b21973). Our
 P-Spline optimization algorithm is is completely based on the
 *RS-algorithm* by [Stasinopoulos et al.;
 2017](https://doi.org/10.1201/b21973). The vectors $\mathbf{\mu}$ and
@@ -260,7 +260,7 @@ modelB <-
 #> Model converged after 10 iterations. 
 #> Final global deviance: 4481.8377 
 #> ==============================================================
-#> Time elapsed: [0.43s]
+#> Time elapsed: [0.30s]
 
 summary(modelB)
 #> ==================================================================
@@ -605,7 +605,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4527.8853 
 #> ========================================================================
-#> Time elapsed: [2.08s]
+#> Time elapsed: [1.52s]
 
 summary(modelP)
 #> ==================================================================
