@@ -63,6 +63,7 @@ PlotBasisCurves(Z)
 
 }
 \references{
-Fahrmeir, L., Kneib, T., Lang, S., and Marx, B. D. (2015). Regression: Models, Methods
-and Applications. Springer, Berlin, softcover re-print edition
+Eilers, P. H., & Marx, B. D. (2021). Practical Smoothing: The Joys of P-splines. Cambridge: Cambridge University Press.
+
+Fahrmeir, L., Kneib, T., Lang, S., & Marx, B. (2013). Regression: Models, Methods and Applications. SpringerLink Bücher. Berlin, Heidelberg: Springer.
 }

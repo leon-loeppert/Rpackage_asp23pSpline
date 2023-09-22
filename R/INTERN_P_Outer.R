@@ -113,7 +113,7 @@ outerP <-
           criterion = lambda_criterion,
           parameter = "mu",
           init_lambda = lambda_mu,
-          GAIC_kappa = 2, # To use GAIC. Use log(n) instead for SBC
+          GAIC_nu = 2, # To use GAIC. Use log(n) instead for SBC
           trace = trace,
           K = K, w = w_mu, W = W_mu, e = z_mu, tZ = tZ, Z = Z, n = n
         )
@@ -184,7 +184,7 @@ outerP <-
           criterion = lambda_criterion,
           parameter = "sigma",
           init_lambda = lambda_sigma,
-          GAIC_kappa = 2, # To use GAIC. Use log(n) instead for SBC
+          GAIC_nu = 2, # To use GAIC. Use log(n) instead for SBC
           trace = trace,
           K = K, w = w_sigma, W = W_sigma, e = z_sigma, tZ = tZ, Z = Z, n = n
         )

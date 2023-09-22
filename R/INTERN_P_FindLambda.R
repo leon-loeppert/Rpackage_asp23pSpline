@@ -18,7 +18,7 @@ FindLambda <-
   function(criterion = "GAIC",
            parameter,
            init_lambda,
-           GAIC_kappa,
+           GAIC_nu,
            trace,
            ...
            ) {
@@ -38,8 +38,7 @@ FindLambda <-
     tZWZ <- tZW %*% Z
     sqrt_w <- sqrt(w)
     sqrt_w_e <- sqrt_w * e
-    n2 <- n ^ 2
-    
+
     if (trace) {
       cat(
         " Initializing optimizer with lambda = ",
