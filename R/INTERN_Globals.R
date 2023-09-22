@@ -11,7 +11,7 @@ globalVariables(
     "P_CI_lower", "P_CI_upper",
     "tZWZ", "tZW",
     "sqrt_w_e", "sqrt_w",
-    "e", "GAIC_kappa",
+    "e", "GAIC_nu",
     "n2", "n", "N",
     "type",
     "algorithm",
