@@ -87,12 +87,12 @@ The operator "$\circ$" represents elementwise multiplication (Hadamard product).
     u_{pi} = \frac{\partial l_i}{\partial \eta_{pi}} =  \frac{\partial l_i}{\partial \theta_{pi}} \cdot \frac{\partial \theta_{pi}}{\partial \eta_{pi}}
 \end{equation}
 
-\subsubsection{Score Function for Location}
+\subsubsection*{Score Function for Location}
 For $\theta_{1i} = \mu_i$ and $\eta_{1i} = \mu_i$ we get:
 \begin{align}
     u_{1i} = \frac{\partial l_i}{\partial \eta_{1i}} &= \frac{\partial l_i}{\partial \mu_i} \cdot \frac{\partial \mu_i}{\partial \mu_i} = \frac{\partial l_i}{\partial \mu_i} \cdot 1 \\
-    &= \frac{\partial}{\partial \mu_i} \left(-\frac{1}{2} \frac{(y_i - \mu_i)^2}{\sigma_i^2} \right) \\
-    &= 2 \cdot\left(-\frac{1}{2} \frac{\left(y_i - \mu_i\right)}{\sigma^2_i}\right) \cdot (-1) \\
+    &= \frac{\partial}{\partial \mu_i} \left(-\frac{1}{2} \frac{(y_i - \mu_i)^2}{\sigma_i^2} \right) \notag \\
+    &= 2 \cdot\left(-\frac{1}{2} \frac{\left(y_i - \mu_i\right)}{\sigma^2_i}\right) \cdot (-1) \notag \\
     &= \frac{\left(y_i - \mu_i\right)}{\sigma^2_i}
 \end{align}
 In matrix notation:
@@ -101,12 +101,12 @@ In matrix notation:
 \end{equation}
 
 
-\subsubsection{Score Function for Scale}
+\subsubsection*{Score Function for Scale}
 For $\theta_{2i} = \sigma_i$ and $\eta_{2i} = \log{(\sigma_i)}$, using the quotient rule, we get:
 \begin{align}
-    u_{2i} = \frac{\partial l_i}{\partial \eta_{2i}} &= \frac{\partial l_i}{\partial \sigma_i} \cdot \frac{\partial \sigma_i}{\partial \log{(\sigma_i)}} = \frac{\partial l_i}{\partial \sigma_i} \cdot \sigma_i \\
-    &= \frac{\partial}{\partial \sigma_i} \left(-\log{(\sigma_i)} -\frac{1}{2} \frac{(y_i - \mu_i)^2}{\sigma_i^2}\right)\cdot \sigma_i\\
-    &= \left(-\frac{1}{\sigma_i} + \frac{1}{2} \frac{\left(y_i - \mu_i\right)^2\cdot 2\sigma_i}{\sigma^4_i} \right) \cdot \sigma_i \\
+    u_{2i} = \frac{\partial l_i}{\partial \eta_{2i}} &= \frac{\partial l_i}{\partial \sigma_i} \cdot \frac{\partial \sigma_i}{\partial \log{(\sigma_i)}} = \frac{\partial l_i}{\partial \sigma_i} \cdot \sigma_i \notag\\
+    &= \frac{\partial}{\partial \sigma_i} \left(-\log{(\sigma_i)} -\frac{1}{2} \frac{(y_i - \mu_i)^2}{\sigma_i^2}\right)\cdot \sigma_i \notag\\
+    &= \left(-\frac{1}{\sigma_i} + \frac{1}{2} \frac{\left(y_i - \mu_i\right)^2\cdot 2\sigma_i}{\sigma^4_i} \right) \cdot \sigma_i \notag\\
     &= \frac{\left(y_i - \mu_i\right)^2}{\sigma^2_i} - 1
 \end{align}
 
@@ -117,18 +117,18 @@ In matrix notation:
 where $\bm{1}_n$ denotes a vector of ones with length $n$.
 
 \subsection{Other Initialization Methods} \label{apx_init_methods}
-\subsubsection{Ordinary Least Squares}
+\subsubsection*{Ordinary Least Squares}
 An initial estimate for $\bm{\eta}_1$ can be obtained using the fitted values from a simple OLS mean regression:
 \begin{equation}
     \hat{\bm{\eta}}_1^{(0)} = \hat{\bm{\mu}}^{(0)} = \left(\bm{Z'Z}\right)^{-1}\bm{Z'y},
 \end{equation}
 where $\bm{Z}$ is the basis matrix of dimensions $n \times d$ and $\bm{y}$ the vector of the response variable. As an estimation for the predictor of the scale parameter, we simply take the residual $\hat{\bm{e}}^{(0)} = \bm y - \hat{\bm{\mu}}^{(0)}$ and calculate the standard error of the regression through formulae \citep{Fahrmeir.2013}:
 \begin{align}
-    \hat{\bm{\sigma}}^{(0)} &= \frac{\hat{\bm{e}}^{(0)}' \hat{\bm{e}}^{(0)}}{n - d}\\
+    \hat{\bm{\sigma}}^{(0)} &= \frac{\hat{\bm{e}}^{(0)\prime}  \hat{\bm{e}}^{(0)}}{n - d}\\
     \hat{\bm{\eta}}_2^{(0)} &= \log\left(\hat{\bm{\sigma}}^{(0)}\right).
 \end{align}
 
-\subsubsection{Sample Statistics}
+\subsubsection*{Sample Statistics}
 This method straightforwardly uses the constant arithmetic mean and standard deviation of the dependent variable as an initialization for the location und scale parameters:
 \begin{align}
     \bar{y} = \frac{1}{n}\sum^n_{i = 1} y_i &\text{ and } sd = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (y_i - \bar{y})^2} \\

@@ -1,0 +1,97 @@
+\subsection{GenerateData()}
+
+
+
+\subsection{CreateBasis()}
+
+
+
+\subsection{EstimateSplines()}
+
+
+
+\subsection{PlotSplines()}
+
+
+\subsection{Generic Functions}
+
+
+
+
+Our package \texttt{asp23pSpline} (manual in Appendix~\ref{manual}) delivers the whole way from the random data generation to the P-Spline calculation. This includes estimating the basis function and basis matrix, B-Splines, and optimizing the penalization parameter for the P-Spline. \\
+Using the function \texttt{GenerateData()}, we create with randomly generated parameters (detailed in the Simulation Study from formulae \eqref{formula_datageneration_1} to \eqref{formula_datageneration_3} our data. 
+
+With the function \texttt{CreateBasis()}, we implemented the calculation of a basis matrix~\eqref{eq_basis_matrix} for a given setting. The function takes several parameters: \texttt{z} (data values), \texttt{a} (start of the interval), \texttt{b} (end of the interval), \texttt{m} (number of knots), \texttt{l} (degree of basis functions) and \texttt{knots\_vec} (the vector of the knots), which can be either quantile-based or equidistant and are estimated via \texttt{CreateKnots()}.
+The computation of the basis matrix is based on the recursive formula~\eqref{eq_basis_curves_recursive_formula} and indicator function  \eqref{eq_indicator_function}. The resulting basis matrix 
+\textbf{\texttt{Z}} is provided with several attributes, including information about the interval, degree, knots, number of basis functions, and more.
+
+\begin{figure}[H] 
+	\centering
+  \caption[Basisfunctions with degree 0 - 3]{Basis function of degree 0 to 3 with 10 equidistant knots calculated with \texttt{CreateBasis()}, and visualized via \texttt{PlotBasisCurves()}}
+	\includegraphics[width = 0.6\textwidth]{Graphics/5_Implementation/basis_functions.png}
+ \label{basis_functions}
+\end{figure}
+
+To visualize these properties, you can use our implemented function \texttt{PlotBasisCurves()}, which requires the matrix \textbf{\texttt{Z}} with the named attributes. The figure~\ref{basis_functions} shows the difference of the basis functions when choosing different underlying degrees. Afterward, we look at our data and, based thereon, calculate the weighted basis matrix as shown in formula~\eqref{eq_AdditiveModelBasisFunctions} %to~\eqref{eq_AdditiveModelBasisFunctions}.
+
+%\begin{figure}[H]
+%	\centering
+% \setlength{\textfloatsep}{2pt}
+%	\includegraphics[width = 0.6\textwidth]{Graphics/weighted_basis.png}
+% \caption[Weighted basis function]{Basis function with quantile-based knots calculated with \texttt{CreateBasis()} and visualised via \texttt{PlotBasisCurves()}}
+%\end{figure}
+
+With the given weighted matrix, we use \texttt{EstimateSplines()} to calculate the Splines. This function accommodates both B-splines and P-splines, as it relies on the underlying functions \texttt{EstimateBSpline()} and \texttt{EstimatePSpline()}. The B-spline computation leverages the lmls-package.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.49\textwidth}
+    \caption[Weighted basis function]{Weighted basis functions} %with 10 equidistant knots.}
+    \includegraphics[width=\textwidth]{Graphics/5_Implementation/weighted_basis.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.49\textwidth}
+    \caption[B-Spline with 10 knots and degree 3]{B-Spline} %with 10 knots and degree 3.}
+    \includegraphics[width=\textwidth]{Graphics/5_Implementation/b_spline.png}
+  \end{minipage}
+\end{figure}
+
+%\begin{figure}[H]
+%	\centering
+% \setlength{\textfloatsep}{2pt}
+%	\includegraphics[width = 0.6\textwidth]{}
+% \caption[B-Spline]{B-Spline with ??-number of knots quantile-based knots calculated with \texttt{EstimateSpline()} and visualised via \texttt{PlotSplines()}}
+%\end{figure}
+
+
+We utilize the RS-algorithm implemented within our \texttt{EstimatePSpline()} function for P-splines.
+
+Our \texttt{summary()} (Appendix~\ref{A4:R_Code}) function provides an overview of the calculated spline model. We have also implemented the \texttt{PlotSplines()} function, offering various plotting options, including plots of the splines, penalized splines, and comparisons between the two. 
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.49\textwidth}
+    \caption[Penalized basis functions]{Penalized basis functions} %with 10 equidistant knots}
+    \includegraphics[width=\textwidth]{Graphics/5_Implementation/penalized_weighted_basis.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.49\textwidth}
+    \caption[P-Spline]{P-Spline} %with 10 knots and degree 3}
+    \includegraphics[width=\textwidth]{Graphics/5_Implementation/p_spline.png}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+    \caption[Comparison of B- and P-Spline]{Comparison of B- and P-Spline} %with 10 equidistant knots}
+    \includegraphics[width=\textwidth]{Graphics/5_Implementation/comparison_b_p_spline.png}
+\end{figure}
+
+Graphically, we compare the B-, P-Spline, and the underlying data-generating function. The figure~\ref{B_P_DGP_figure} makes it visible that the P-Spline function and the real underlying function strongly overlap, whereas the B-Spline differs slightly more. We can also add a confident interval; in this representation, a 95\% was chosen.
+
+\begin{figure}[H] 
+  \centering
+    \caption[Comparison of B- and P-Spline and real function]{Comparison of B- and P-Spline and real underlying function} %with 10 equidistant knots}
+    \includegraphics[width=\textwidth]{Graphics/5_Implementation/comparison_b_p_dgp_spline.png}
+    \label{B_P_DGP_figure}
+\end{figure}

@@ -1,3 +1,4 @@
+\usepackage[dvipsnames,table,xcdraw]{xcolor}
 \usepackage[margin=1in]{geometry}
 \usepackage{minted}
 \usepackage{multirow}
@@ -8,14 +9,16 @@
 \usepackage{lmodern}
 \usepackage{amsmath}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
 \usepackage{esvect}
 \usepackage{bm}
 \usepackage[nodisplayskipstretch, onehalfspacing]{setspace}
 \setstretch{1.25}
 \usepackage[round]{natbib}  
 \usepackage{amssymb}
+
 \usepackage{mathtools}
+\DeclareMathOperator{\tr}{tr}
+
 \usepackage[titletoc]{appendix}
 \usepackage[%
         labelfont={normalsize,bf},%
@@ -38,7 +41,6 @@
  %These are from the Uni Gö sample
 \usepackage[utf8]{inputenc}
 \usepackage{amsfonts}
-\usepackage{amssymb}
 \usepackage{microtype} %besserer Randausgleich
 \usepackage{footnote}
 \usepackage{blindtext}
@@ -47,38 +49,57 @@
 \usepackage[pdfborderstyle={/S/U/W 1}]{hyperref} % Für interaktive Refernzierung im PDF
 \usepackage{csquotes}
 \usepackage{acro}
-\usepackage{blindtext}
-\usepackage{epsfig}
 \usepackage{longtable}
 \usepackage{dcolumn}%benötigt für stargaze
 \usepackage{here}%lädt das Paket zum Erzwinge n der Grafikposition
 \usepackage{floatflt}%Bilder im Fließtext
 
 \usepackage{epstopdf}
-
 \usepackage{listings}
-\lstset{
-  language=R,
-  basicstyle=\ttfamily,
-  numbers=left,
-  numberstyle=\tiny,
-  stepnumber=1,
-  numbersep=5pt,
-  backgroundcolor=\color{white},
-  showspaces=false,
-  showstringspaces=false,
-  showtabs=false,
-  %frame=single,
-  rulecolor=\color{black},
-  tabsize=2,
-  captionpos=b,
-  breaklines=true,
-  breakatwhitespace=false,
-  title=\lstname,
-  escapeinside={},
-  keywordstyle=\color{blue},
-  commentstyle=\color{green},
-  stringstyle=\color{purple},
-  morekeywords={},
-  deletekeywords={}
-}
+%\lstset{
+%  language=R,
+%  basicstyle=\small\ttfamily,
+%  numbers=left,
+%  numberstyle=\tiny,
+%  stepnumber=1,
+%  numbersep=5pt,
+%  backgroundcolor=\color{white},
+%  showspaces=false,
+%  showstringspaces=false,
+%  showtabs=false,
+%  %frame=single,
+%  rulecolor=\color{black},
+%  tabsize=2,
+%  captionpos=b,
+%  breaklines=true,
+%  breakatwhitespace=false,
+%  title=\lstname,
+%  escapeinside={},
+%  %keywordstyle=\color{blue},
+%  commentstyle=\color{green},
+%  stringstyle=\color{purple},
+%  morekeywords={},
+%  deletekeywords={}
+%}
+\definecolor{light-gray}{gray}{0.95}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codegray}{rgb}{0.4,0.4,0.4}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codered}{rgb}{0.8,0.25,0.33}
+\definecolor{codeblue}{rgb}{0,0.58,0.71}
+\lstset{literate={\%}{{{\color{codepurple}\%}}}1}
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{white},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codegray},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codegray},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,    captionpos=b,                    
+    keepspaces=true, numbers=left,                    
+    numbersep=5pt, showspaces=false,                
+    showstringspaces=false, showtabs=false, tabsize=2}
+\lstset{style=mystyle}
+
+\usemintedstyle{autumn}

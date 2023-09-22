@@ -37,9 +37,10 @@ basicstyle=\small}
 \titlespacing*{\subsection}{0pt}{12pt}{4pt} % Abstand links/über/nach Überschriften (Subsection)
 \titlespacing*{\subsubsection}{0pt}{12pt}{0pt} % Abstand links/über/nach Überschriften (Subsubsection)
 
-% Spaces in LoF und LoT
+% Spaces in LoF und LoT, and TOC
 \setlength{\cftbeforefigskip}{8pt}
 \setlength{\cftbeforetabskip}{8pt}
+\setlength{\cftbeforesecskip}{8pt} 
 
 \addto\captionsngerman{\renewcommand\figurename{Graphic}}
 \addto\captionsngerman{\renewcommand\tablename{Table}}
@@ -51,25 +52,25 @@ basicstyle=\small}
 
 \include{0A_Titlepage}
 
-%\begin{spacing}{0.25}
+
 \pagenumbering{Roman}
 \setcounter{page}{1}
 \renewcommand\contentsname{Table of Contents}
 \tableofcontents
-%\end{spacing}
+
 
 \newpage
 
 \setlength{\cftfigindent}{0pt}  % remove indentation from figures in lof
 \setlength{\cfttabindent}{0pt}  % remove indentation from tables in lot
 
-\addcontentsline{toc}{section}{List of Figures}
-\listoffigures
+\phantomsection
+\listoffigures \addcontentsline{toc}{section}{List of Figures}
 
 \newpage
 
-\addcontentsline{toc}{section}{List of Tables} 
-\listoftables
+\phantomsection
+\listoftables \addcontentsline{toc}{section}{List of Tables} 
 
 \newpage
 
@@ -97,8 +98,8 @@ basicstyle=\small}
 \input{4_Optimization_Algorithms}
 \newpage
 
-\section{Implementation} \label{5:Implementation} 
-\input{5_Implementation}
+\section{Package Usage} \label{5:Package_Usage} 
+\input{5_Package_Usage}
 \newpage
 
 \section{Simulation Study} \label{6:SimulationStudy} 
@@ -117,8 +118,9 @@ basicstyle=\small}
 
 
 % References
+\phantomsection
 \bibliographystyle{Bibliography/apa-good}
-\bibliography{Bibliography/bibliotheque}
+\bibliography{Bibliography/bibliotheque} \addcontentsline{toc}{section}{References}
 
 % Appendix
 \begin{appendices}
@@ -135,6 +137,7 @@ basicstyle=\small}
     \includepdf[pages=2-,pagecommand={}]{Manual/asp23pSpline_1.0.0.pdf}
 \end{appendices}
 
-\include{Affidativ}
+\section*{Affidativ} \label{Affidativ}
+\input{Affidativ} 
 
 \end{document}

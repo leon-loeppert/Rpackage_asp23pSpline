@@ -1,6 +1,6 @@
 %This section provides the tools for the estimation of the parameters in $\bm{\theta}_p$ of Gaussian Additive Location and Scale Model. We present optimization algorithms for both B- and P-splines. For the latter we illustrate how an additional optimization of the penalty term $\lambda_p$ can take place.
 
-\subsection{Maximum-Likelihood Estimation}
+\subsection{Maximum-Likelihood Estimation} \label{4.1: MLE}
 A standard approach in GLMs is to use frequentist \emph{Maximum-Likelihood Estimation} (MLE) for the estimation of the unknown parameters in $\bm{\theta}_p$. We aim to find them in a way such that they maximize the likelihood of the present data belonging to a given distribution. It is usually more convenient to maximize the log-likelihood, which is as follows for a normally distributed variable $y_i$ (see Appendix~\ref{Appendix_DerriveLogLik} for derivation):
 \begin{equation} \label{eq_LogLik}
     l = -\frac{n}{2}\log2\pi - \sum_{i=1}^{n}\log{\sigma_i} - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2}.
@@ -15,8 +15,8 @@ We refer to this gradient as the score function $s(\bm{\theta})$. However, due t
 \end{equation}
 where the Fisher Information represents the expected value of the negative second partial derivatives of the likelihood with respect to the parameters in $\bm{\theta}$. 
 
-\subsection{Iteratively Reweighted Least Squares}
-One technique to estimate the location and scale parameters in a GLM is \emph{Iteratively Reweighted Least Squares}, as proposed by \citet{Stasinopoulos.2017}. It employs a scoring algorithm that involves computing a modified response variable, denoted as $\bm{z}_p$, for the $p$th parameter. This modified response variable is determined using the following formula:
+\subsection{Iteratively Reweighted Least Squares} \label{4.1.2:IRLS}
+One technique to estimate the location and scale parameters in a GLM is \emph{Iteratively Reweighted Least Squares} (IRLS), as proposed by \citet{Stasinopoulos.2017}. It employs a scoring algorithm that involves computing a modified response variable, denoted as $\bm{z}_p$, for the $p$th parameter. This modified response variable is determined using the following formula:
 \begin{equation}
     \bm{z}_p = \bm{\eta}_p + \bm{w}_p^{-1} \circ \bm{u}_p,
 \end{equation}
@@ -24,7 +24,7 @@ Similarly to Equation~\eqref{eq_Fisher_Scoring}, $\bm{u}_p$ represents the score
 \begin{equation}
     \bm{w}_p = \left(\frac{\partial l}{\partial \bm{\eta}_p}\right) \circ \left(\frac{\partial l}{\partial \bm{\eta}_p}\right) = \bm{u}_p^2
 \end{equation}
-This adjustment transforms the algorithm into a \emph{Quasi-Newton Scoring} procedure yielding a simplified formula for the iterative working variable:
+This adjustment transforms the algorithm into a \emph{Quasi-Newton Scoring} procedure, yielding a simplified formula for the iterative working variable:
 \begin{equation} \label{eq_IRLS_workingvar}
     \bm{z}_p = \bm{\eta}_p + \bm{u}_p^{-1}.
 \end{equation}
@@ -38,49 +38,48 @@ The steps in Equations~\eqref{eq_IRLS_workingvar} to \eqref{eq_IRLS_param} are i
 \left| \smash[b]{\underbrace{-2 \cdot l(\hat{\bm{\theta}}^{\text{new}})}_{GD^{\text{new}}} - \underbrace{(-2 \cdot l(\hat{\bm{\theta}}^{\text{old}}))}_{GD^{\text{old}}}} \right| \leq \epsilon.
 \end{equation}
 
-Here, $\epsilon$ represents the convergence tolerance, typically set as an infinitesimally small value~\citep{Stasinopoulos.2017}. The only things undefined by now are a proper initialization for the predictors $\hat{\bm{\eta}}_p$ and the corresponding score functions $\bm{u}_p \coloneqq s_p(\hat{\bm{\eta}})$. The rate of convergence and the likelihood of attaining a global optimum are significantly affected by the initialization method applied prior to the first iteration. In the context of Generalized Linear Models (GLMs), we recommend considering several potential initializations, such as OLS, WLS, PWLS, or sample statistics. Since the choice also depends on the estimation context, we will go into detail into the respective sections~\ref{421:init_b_spline_algorithm} and \ref{431:init_p_spline_algorithm}. For the score functions, we provide a detailed derivation in Appendix~\ref{apx_derive_score}. The results are given by:
+Here, $\epsilon$ represents the convergence tolerance, typically set as an infinitesimally small value~\citep{Stasinopoulos.2017}. Two elements that remain undefined at this point are the proper initialization of predictors $\hat{\bm{\eta}}_p$ and the corresponding score functions $\bm{u}_p \coloneqq s_p(\hat{\bm{\eta}})$. The effectiveness of the initialization method applied prior to the first iteration significantly influences the rate of convergence and the likelihood of achieving a global optimum. In the Generalized Linear Models (GLMs) context, we suggest several potential initialization methods, such as OLS, WLS, PWLS, or sample statistics. Since the particular choice depends on the estimation context, we will detail this in the respective sections~\ref{421:init_b_spline_algorithm} and \ref{431:init_p_spline_algorithm}. For the score functions, we provide a detailed derivation in Appendix~\ref{apx_derive_score}. The results are given by:
 \begin{align}
     \bm{u}_1 &\coloneqq s_1(\bm{\theta}) = (\bm y - \bm \mu) \circ \bm{\sigma}^{-2} \label{eq_score_location}\\
     \bm{u}_2 &\coloneqq s_2(\bm{\theta}) = (\bm y - \bm \mu)^2 \circ \bm{\sigma}^{-2} - \bm{1}_n \label{eq_score_scale}
 \end{align}
-%ggf nur im appendix lassen?
-Using the results from the current section as a groundwork, we can now illustrate how we implement algorithms for the estimation of location and scale parameters using B- and P-splines in our \texttt{R}-package.
+Using the results from the current section as a groundwork, in the following two subsections, we illustrate how we implement algorithms for estimating location and scale parameters using B- and P-splines in our \texttt{R}-package.
 
 
-\subsection{Implementation: B-Splines}
-Generally, we base ourselves on the approach of \citet{Riebl.2022} who updates the scale parameter $\hat{\bm{\gamma}}$ within a scoring algorithm, and then recalculates $\hat{\bm{\beta}}$ with WLS using the updated weight matrix. In order to transfer this approach to the context of GAMLS using B-splines, we combine it with the ideas of \citet{Stasinopoulos.2017} and aim for finding iterative estimates $\bm{\eta}_1 = \bm{\mu}$ and $\bm{\eta}_2 = \log(\bm{\sigma})$ instead of $\bm \theta$. 
+\subsection{Implementation: B-Splines} \label{4.3: Implementation B-splines}
+Generally, we base ourselves on the approach of \citet{Riebl.2022} who iteratively updates the scale parameters $\hat{\bm{\gamma}}$ and $\hat{\bm{\sigma}}$ within a scoring algorithm and recalculates $\hat{\bm{\beta}}$ with WLS using an updated weight matrix. In addition, we integrate methods like IRLS and backfitting, as depicted by \citet{Stasinopoulos.2017}, to transfer this approach to the context of GAMLS using B-splines. %and aim for finding iterative estimates $\bm{\eta}_1 = \bm{\mu}$ and $\bm{\eta}_2 = \log(\bm{\sigma})$ instead of $\bm \theta$. 
 
 \subsubsection{Initialization} \label{421:init_b_spline_algorithm}
-When it comes to initializing $\bm{\eta}_2$, \citet{Riebl.2022} has derived the following unbiased estimator:
+The initialization of $\bm{\theta}_2 = \bm{\sigma}$ involves four steps. First, an OLS regression is conducted to obtain the predictions $\hat{\bm{y}}^{\text{(OLS)}}$. Second, we calculate $\widehat{\log{(\bm{\sigma})}}^{(0)}$ by the following unbiased estimator, derived by \citet{Riebl.2022}:
 \begin{equation}
    \widehat{\log{(\bm{\sigma})}}^{(0)} = \log\left|\bm{y} -  \hat{\bm{y}}^{\text{(OLS)}}\right| + 0.635
 \end{equation}
-The predictions $\hat{\bm{y}}$ are obtained from a simple OLS regression. Next, we find the coefficient $\hat{\bm{\gamma}}^{(0)}$ via backfitting:
+Next, we find the coefficient $\hat{\bm{\gamma}}^{(0)}$ via backfitting:
 \begin{equation}
-    \hat{\bm{\gamma}}^{(0)} = (\bm{Z}'\bm{Z})^{-1}\bm{Z}'\hat{\bm{\eta}}_2^{(0)}.
+    \hat{\bm{\gamma}}^{(0)} = \left(\bm{Z}'\bm{Z}\right)^{-1}\bm{Z}'\hat{\bm{\eta}}_2^{(0)}. \label{eq_b_init_gamma}
 \end{equation}
-With the help of this coefficient for the scale parameter, we now get initial values for vectors $\hat{\bm{\eta}}_2^{(0)}$ and $\hat{\bm{\sigma}}^{(0)}$ through the formulae:
+Finally, weighting the basis matrix with the estimated scale coefficient gives us initial values for vectors $\hat{\bm{\eta}}_2^{(0)}$ and $\hat{\bm{\sigma}}^{(0)}$ through the formulae:
 \begin{align}
-    \hat{\bm{\sigma}}^{(0)} &= \exp{(\bm{Z}\hat{\bm{\gamma}}^{(0)})} \\
-    \hat{\bm{\eta}}_2^{(0)} &=  \log\left(\hat{\bm{\sigma}}^{(0)}\right).
+    \hat{\bm{\eta}}_2^{(0)} &=  (\bm{Z}\hat{\bm{\gamma}}^{(0)}) \\
+    \hat{\bm{\sigma}}^{(0)} &= \exp{\hat{\bm{\eta}}_2^{(0)}}.
 \end{align}
-We can now also initialize $\bm{\eta}_1$ using WLS:
+Using the previous results we initialize $\bm{\theta}_1 = \bm{\mu}$ using WLS:
 \begin{align}
-    \hat{\bm \beta}^{(0)} &= \left(\bm{Z}'\hat{\bm W}_1^{(0)}\bm{Z}\right)^{-1}\bm{Z}\hat{\bm W}_1^{(0)}\bm{y} \\
-    \hat{\bm{\eta}}_1^{(0)} &= \hat{\bm{\mu}}^{(0)} = \bm{Z}\hat{\bm \beta}^{(0)},
+    \hat{\bm \beta}^{(0)} &= \left(\bm{Z}'\hat{\bm W}_1^{(0)}\bm{Z}\right)^{-1}\bm{Z}\hat{\bm W}_1^{(0)}\bm{y} \label{eq_b_init_beta}\\
+    \hat{\bm{\mu}}^{(0)} &= \hat{\bm{\eta}}_1^{(0)} = \bm{Z}\hat{\bm \beta}^{(0)},
 \end{align}
 where $\hat{\bm{W}}_1^{(0)} = \text{diag}\left(\frac{1}{\hat{\sigma}^{2}_1}, \dots, \frac{1}{\hat{\sigma}^{2}_n}\right)$ is the corresponding weight matrix with diagonal entries being calculated as the inverses of the squared components in $\hat{\bm{\sigma}}^{(0)}$.
 
-In our implementation, we also include OLS and sample statistics as possible initialization methods. Both methods probably lead to similar results as the approach of \citet{Riebl.2022}, but the convergence rate might be much lower. The corresponding formulae are attached in Appendix~\ref{apx_init_methods}.
+In our implementation, we consider the inclusion of both OLS and sample statistics as potential initialization methods. While these methods are expected to yield results similar to those proposed by \citet{Riebl.2022}, it is worth noting that they may exhibit a slower convergence rate. You can find the respective formulas in Appendix~\ref{apx_init_methods}.
 
 \newpage
 \subsubsection{Algorithm}
-Using the initialization $\hat{\bm{\eta}}^{(0)} = \left[\hat{\bm{\eta}}_1^{(0)},\hat{\bm{\eta}}_2^{(0)}\right]'$ from Subsection ~\ref{421:init_b_spline_algorithm}, we can now start the Quasi-Newton scoring algorithm:
+Using the initialization results $\hat{\bm{\theta}}^{(0)} = \left[\hat{\bm{\mu}}^{(0)},\hat{\bm{\sigma}}^{(0)}\right]'$ from Subsection ~\ref{421:init_b_spline_algorithm}, one can now start the Quasi-Newton scoring algorithm:
 \begin{algorithm}[ht]
 \setstretch{1.32}
 \begin{algorithmic}[1]
     \caption{Quasi-Newton Scoring Algorithm for fitting GAMLS using B-Splines}
-    \Require {Initialization $\hat{\bm{\eta}}^{(0)} = \left[\hat{\bm{\eta}}_1^{(0)},\hat{\bm{\eta}}_2^{(0)}\right]', \epsilon, max\_iterations$}
+    \Require {Initializations $\hat{\bm{\theta}}^{(0)} = \left[\hat{\bm{\mu}}^{(0)},\hat{\bm{\sigma}}^{(0)}\right]'$ and $\hat{\bm{\eta}}_2^{(0)}, \epsilon, max\_iterations$}
     \State {Set iteration count $i \gets 1$}
     \State {Calculate $GD^{\text{old}} = -2 \cdot l(\hat{\bm{\theta}}^{(0)})$}
     \While {no break}
@@ -94,9 +93,9 @@ Using the initialization $\hat{\bm{\eta}}^{(0)} = \left[\hat{\bm{\eta}}_1^{(0)},
         \State {Calculate $\bm{w}_1^{(i)} = \left(\hat{\bm{\sigma}}^{(i)}\right)^{-2}$}
         \State {Calculate $\hat{\bm W}^{(i)}_1 = diag\left(\bm{w}_1^{(i)}\right)$}
         \State {Update $\hat{\bm \beta}^{(i)} = \left(\bm{Z}'\hat{\bm W}_1^{(i)}\bm{Z}\right)^{-1}\bm{Z}'\hat{\bm W}_1^{(i)}\bm{y}$}
-        \State {Update $\hat{\bm{\eta}}_1^{(i)} = \hat{\bm{\mu}}^{(i)} = \bm{Z}\hat{\bm \beta}^{(i)}$}
+        \State {Update $\hat{\bm{\mu}}^{(i)} = \hat{\bm{\eta}}_1^{(i)} = \bm{Z}\hat{\bm \beta}^{(i)}$}
         \State {Calculate $GD^{\text{new}} = -2 \cdot l(\hat{\bm{\theta}}^{(i)})$}
-        \If {$\left|GD^{\text{old}} - GD^{\text{new}}\right| < \epsilon \OR i = max\_iterations$}  
+        \If {$\left|GD^{\text{old}} - GD^{\text{new}}\right| < \epsilon \OR i == max\_iterations$}  
             \BreakWhile
         \EndIf
         \State {Assign $GD^{\text{old}} \gets GD^{\text{new}}$}
@@ -106,7 +105,7 @@ Using the initialization $\hat{\bm{\eta}}^{(0)} = \left[\hat{\bm{\eta}}_1^{(0)},
 \end{algorithm}
 \vspace{-15pt}
 
-To address the issue of overshooting the maximum of the likelihood \citet{Stasinopoulos.2017} propose to integrate a tuning mechanism right after the computation of the respective predictors (steps 9 and 14). Their suggestion involves calculating the updated predictor as a weighted average between the predictor from the previous and the one obtained from the current iteration:
+To address the issue of overshooting the maximum of the likelihood \citet{Stasinopoulos.2017} propose integrating a tuning mechanism right after the computation of the respective predictors (steps 9 and 14). Their suggestion involves calculating the updated predictor as a weighted average between the predictor from the previous and the one obtained from the current iteration:
 \begin{equation}
     \psi \hat{\bm{\eta}}_p^{(i)} + (1-\psi)\hat{\bm{\eta}}_p^{(i-1)}.
 \end{equation}
@@ -116,22 +115,64 @@ In this equation, $\psi$ serves as a step size parameter that could, for instanc
 \end{equation}
 
 \subsection{Implementation: P-Splines}
+The particular optimization algorithm we employ for the location and scale parameters within a P-spline regression is primarily based on the \emph{RS-Algorithm} introduced by \citet{Stasinopoulos.2017}. We have provided a flowchart in Figure~\ref{fig_FlowChart_RS_Algo} to outline the process.
+\begin{figure} [H]
+    \centering
+        \caption{Flowchart showing RS-Algorithm} \label{fig_FlowChart_RS_Algo}
+        \vspace{-0.1in}
+    \includegraphics[scale = 0.35]{Graphics/4_Optimization_Algorithms/FlowChart_RS_Algo.jpg}
+    \vspace{-0.2in}
+\end{figure}
+After initialization, the RS-Algorithm consists of an outer optimization procedure, which, in turn, includes inner optimizations for $\bm{\mu}$ (Steps 1 to 3) and $\bm{\sigma}$ (Steps 4 to 6), respectively. During the inner iterations, one distribution parameter is iteratively optimized while keeping the other constant. These iterations stop after convergence of the global deviance (or reaching a predefined maximum number of iterations). The methods employed for optimization are IRLS and backfitting, which we have already discussed in Section~\ref{4.1.2:IRLS}. Subsequently, a goodness-of-fit criterion is selected as the target function to determine an ideal value for the penalty term $\hat{\lambda}$ involved in the PWLS formula for the respective parameter's coefficient (see Equation~\ref{eq_Spline_PWLS}). Once this value has been locally identified, the basis function weights are recalculated using the same mathematical expression. Finally, this allows us to get an updated penalized estimate for the respective distribution parameter, which is the last step of the inner optimization. After completing these steps for both $\bm{\mu}$ and $\bm{\sigma}$, we assess whether the global deviance remains unchanged compared to its initial state. If it does not, the entire outer optimization process is restarted until convergence is achieved (or a predefined maximum number of iterations is reached).  In the upcoming sections, we will delve more deeply into steps that have not yet been clarified, such as the initialization and choice of the optimal penalty parameter.
+
+
 \subsubsection{Initialization} \label{431:init_p_spline_algorithm}
+For the initialization of their algorithm \citet{Stasinopoulos.2017} do not specify a particular initialization method, leaving the decision with the user. In our \texttt{R}-Package, we have incorporated several methods, including PWLS, WLS, the fitted values obtained from a prior B-spline estimation, OLS, or constant estimates from sample statistics. Since we have already introduced all of these methods but PWLS (see Sections~\ref{421:init_b_spline_algorithm} and ~\ref{4.3: Implementation B-splines} as well as Appendix~\ref{apx_init_methods}), the current subsection will only provide a brief overview of the same. 
 
-The smoother matrix
-is defined as follows for the classical linear model by\\
-$\bm{S} = \bm{Z}(\bm{Z}'\bm{W}\bm{Z})^{-1}\bm{Z}'\bm{W}$.\\ In our case we need the least squares estimate with the PLS estimate $\bm{\hat{\gamma}}$, therefore we obtain: 
-\begin{equation}
-   \bm{S} = \bm{Z}(\bm{Z}'\bm{Z} + \lambda\bm{K})^{-1}\bm{Z}'
-\end{equation}
+Initialization via PWLS does not significantly differ from the approach proposed by \citet{Riebl.2022} involving WLS. The only difference lies in the implementation of an additional penalty term $\lambda_p^{\text{init}} \bm{K}_2$ to Equations~\eqref{eq_b_init_gamma} and ~\eqref{eq_b_init_gamma}:
+\begin{align}
+    \hat{\bm{\gamma}}^{(0)} &= \left(\bm{Z}'\bm{Z} + \lambda_2^{\text{init}} \bm{K}_2\right)^{-1}\bm{Z}'\hat{\bm{\eta}}_2^{(0)} \\
+    \hat{\bm \beta}^{(0)} &= \left(\bm{Z}'\hat{\bm W}_1^{(0)}\bm{Z} + \lambda_1^{\text{init}}\bm{K}_2 \right)^{-1}\bm{Z}\hat{\bm W}_1^{(0)}\bm{y}.
+\end{align}
+While the values assigned to $\lambda_p^{\text{init}}$ remain somewhat arbitrary, even a restrictive guess (i.e., a very small value) can substantially speed up convergence, as our benchmark tests have demonstrated. Note that, for $\lambda_p^{\text{init}} = 0$, the PWLS method is equivalent to the one discussed in Section ~\ref{421:init_b_spline_algorithm} (WLS).
 
-The following quantity is minimized by the local $G_{CV}$ with respect to $\lambda$.
-\begin{equation}
-    V_g = \frac{n || \sqrt{\bm{w}} \circ (\bm{\epsilon} - \bm{Z}\bm{\hat{\gamma}})||^2 }{[n - \text{tr}(\bm{S})]^2}
-\end{equation}
 
-Generalized Akaike information criterion ($G_{AIC}$):
-The local $G_{AIC}$ minimizes the following quantity with respect to $\lambda$ and for given penalty $\kappa$:
+\subsubsection{Finding Optimal Lambda} \label{432:implementation_p_spline_lambda}
+As already depicted, we implement a local optimization for $\lambda$ immediately after each inner optimization. There are many conceivable ideas on how to find the optimal smoothness parameter $\lambda$. However, the literature agrees that considering \emph{Generalized Cross Validation} (GCV) and the \emph{Generalized Akaike Information Criterion} (GAIC) are the suitable options \citep{Fahrmeir.2013, Stasinopoulos.2017} since the former considers the bias-variance trade-off and the latter the likelihood. Both measures are goodness of fit criteria and serve as a target function we want to minimize with respect to lambda:
 \begin{equation}
-    G_{AIC} = || \sqrt{\bm{w}} \circ (\bm{\epsilon} - \bm{Z}\bm{\hat{\gamma}})||^2 + \kappa \text{ tr}(\bm{S})
+    \hat{\lambda}_p^* = \underset{\lambda_p}{\mathrm{argmin\;}} GCV \text{  or  } \hat{\lambda}_p^* = \underset{\lambda_p}{\mathrm{argmin\;}} GAIC. \notag
 \end{equation}
+In the bivariate case, the calculation of the target criteria simplifies to:
+\begin{align}
+    &GCV = \frac{n || \sqrt{\bm{w}_p} \circ \left(\bm{z}_p - \bm{S}_p\bm{z}_p\right)||^2 }{[n - \tr{\bm{S_p}}]^2} \\
+    &GAIC = || \sqrt{\bm{w}_p} \circ \left(\bm{z}_p - \bm{S}_p\bm{z}_p\right)||^2 + \nu \tr(\bm{S}_p),
+\end{align}
+where $\bm{S}_p = \bm{Z} \left(\bm{Z}'\hat{\bm{W}}_p \bm{Z} + \lambda_p \bm{K}_2\right)^{-1} \bm{Z}'\hat{\bm{W}}_p$ is the smoother matrix and $\hat{\bm{W}}_p$ the respective weight matrix for the $p$th distribution parameter. We further require $\bm{z}_p$, the iterative working variable, and $\bm{w}_p$, the vector of iterative weights, all obtained in the last inner iteration. Furthermore, the operator $||\cdot||$ calculates the Frobenius norm and $\nu$ determines the influence of the effective number of regressors on the information criterion. In particular, $\nu = 2$ gives the AIC (default in our implementation) and $\nu = \log{(n)}$ the BIC.
+
+One could solve the optimization problem above by applying Scoring algorithms, as discussed in Section~\ref{4.1: MLE}. However, to save programming work, we implement the built-in \texttt{optim()} function in \texttt{R} and specify the \texttt{"BFGS"} as an optimization method, which is a Quasi-Newton Scoring algorithm (see \citealp{Broyden.1970, Fletcher.1970, Goldfarb.1970, Shanno.1970}). Moreover, we employ the optimal lambda from the previous outer iteration as an input to the optimization function. For the first iteration, user-specified values are taken.
+
+
+\subsubsection{Algorithm} \label{433:p_spline_algorithm}
+After selecting a specific optimization method, we can consolidate all the previously discussed components to implement an adjusted version of the RS-Algorithm:
+
+\begin{algorithm}[ht]
+\setstretch{1.32}
+\begin{algorithmic}[1]
+    \caption{RS-Algorithm for fitting GAMLS using P-Splines}
+    \Require {Initializations $\hat{\bm{\theta}}^{(0)} = \left[\hat{\bm{\mu}}^{(0)},\hat{\bm{\sigma}}^{(0)}\right]'$ and $\hat{\bm{\eta}}_2^{(0)}, \epsilon, max\_iterations$}
+    \State {Set iteration count $i \gets 1$}
+    \State {Calculate $GD^{\text{old}} = -2 \cdot l(\hat{\bm{\theta}}^{(0)})$}
+    \While {no break}
+        \State {to be continued}
+        \If {$\left|GD^{\text{old}} - GD^{\text{new}}\right| < \epsilon \OR i == max\_iterations$}  
+            \BreakWhile
+        \EndIf
+        \State {Assign $GD^{\text{old}} \gets GD^{\text{new}}$}
+    \EndWhile
+    \Ensure {Optimal $\hat{\bm{\theta}}^* = \left[\hat{\bm{\mu}}^{*},\hat{\bm{\sigma}}^{*}\right]'$}
+\end{algorithmic}
+\end{algorithm}
+\vspace{-15pt}
+
+
+\newpage

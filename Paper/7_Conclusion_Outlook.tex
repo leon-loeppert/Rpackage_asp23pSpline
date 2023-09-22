@@ -1,12 +1,24 @@
-P-Splines represent a powerful and flexible tool in the field of statistical analysis, especially the curve fitting. Our outline of the P-Spline shows that this method has a remarkable ability to fit curves with the prevention of overfitting. This makes a very valuable tool for any statistician, especially when dealing with complex non-linear data. 
+P-splines represent a powerful and flexible tool in statistical analysis, mainly curve fitting. Our outline of the P-Spline shows that this method has a remarkable ability to fit curves with the prevention of overfitting. This makes a valuable tool for any statistician, especially when dealing with complex non-linear data. 
 
-Penalised Splines combine the benefits of B-Splines and penalisation, providing the ability to capture complex relations within data while keeping it generalisable and interpretable. As we have seen this is particularly helpful when dealing with irregular and non-linear data.
+Penalized Splines combine the benefits of B-splines and penalization, providing the ability to capture complex relations within data while keeping it generalizable and interpretable. As we have seen, this is particularly helpful when dealing with irregular and non-linear data.
 
-Within our package we implemented the functionality of this tool. ..??...
+Within our package, we implemented the functionality of this tool. ..??...
 
-There are some limitations to P-Splines and therefore our package as well, perhaps when it comes to interpretability. Splines are highly flexible, which makes it complicated to interpret the relation between the predictors. Therefore simpler models might be preferred when it comes to models where the interpretability is crucial.
-Furthermore, the assumption of linearity can lead to bad results, if the predictor of a relationship is significantly nonlinear. P-Splines might not capture these relations accurately.
-When dealing with higher dimensional data one can encounter difficulties, because higher knots could potentially lead to overfitting.
-Based on what we implemented, there are a few possible thinkable extensions on P-Splines. Multidimensional P-Splines perhaps extend the framework to handle higher-dimensional or data with complex relation within the data. 
+There are some limitations to P-Splines and our package, perhaps regarding interpretability. Splines are highly flexible, which makes it complicated to interpret the relation between the predictors. Thus, simpler models might be preferred for models where interpretability is crucial.
+Furthermore, the assumption of linearity can lead to wrong results if the predictor of a relationship is significantly nonlinear. P-Splines might not capture these relations accurately.
+One can encounter difficulties when dealing with higher dimensional data because higher knots could lead to overfitting.
+Based on what we implemented, there are a few possible thinkable extensions on P-Splines. Multidimensional P-Splines perhaps extend the framework to handle higher-dimensional data with complex relations within the data. 
 
-In conclusion, our implemented package of P-Splines enables a strong perspective on data modeling and smoothing. This tool delivers a strong method to estimate data.
+In conclusion, our implemented package of P-Splines enables a strong perspective on data modeling and smoothing. This tool delivers a solid method to estimate data.
+
+
+
+
+Idee ausformulieren: MARS implementieren für automatic knot selection blabla / optimale knots globally via cross validation bestimmen
+     => Problem bei uns. Es wird immer das komplette neu geschätzt, wenn m = m-1 => Verlangsamt optimierung
+     
+
+Idee ausformulieren: provide gradients/Fisher info for lambda optimization => Faster convergence
+Idee ausformulieren: Lambda optimization wie Stastinop. Kapitel 3.4.2.1
+Idee ausformulieren: Lambda global optimieren (numerisch stabiler) \& globales optimum
+" : 

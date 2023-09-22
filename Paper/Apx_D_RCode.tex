@@ -1,13 +1,11 @@
 \section{R Code} \label{A4:R_Code}
 
-Excerpt out of our summary() function.
-
-
-\begin{lstlisting}[caption={Your R Code}, label={lst:your-label}]
+Excerpt from our \texttt{summary()} function.
+\begin{lstlisting}[language = R, caption={Excerpt from our summary() function from a B-Spline model}, label={lst:summary_function}]
 > summary(modelB)
-=========================================================
----------   asp23pSpline Estimation Output   ------------
-=========================================================
+==================================================================
+---------------   asp23pSpline Estimation Output   ---------------
+==================================================================
 
 Estimation type: 'B-Spline' | Family: 'Normal' | Method: 'ML'
 
@@ -17,30 +15,27 @@ Degree: 3 | Basis functions: 32
 
 == Algorithm:
 Type: '(Quasi)-Fisher-Scoring / WLS' | Initialization: 'WLS'
-Algorithm converged after 11 iterations.
+Algorithm converged after 47 iterations.
 
 == Deviance residuals:
       Min.    1st Qu.     Median    3rd Qu.        Max 
--175.846625  -25.058717    0.476295   26.161586  164.877673 
+-86.910792 -16.607707  -0.817152  16.566923  89.564539 
 
 == Location coefficients for basis (identity link):
      Estimate Std. Error t-value Pr(>|t|)  
-B1    540.380    142.744   3.786   0.0002 *** 
-B2   -102.101     31.524  -3.239   0.0013 ** 
+B1      9.781     97.762   0.100   0.9204     
 ...
-B31    97.891     23.573   4.153   0.0000 *** 
-B32   134.647     88.862   1.515   0.1304     
+B31    98.321     51.424   1.912   0.0565 . 
+B32   215.400    276.804   0.778   0.4369     
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 == Scale coefficients for basis (log link):
      Estimate Std. Error t-value Pr(>|t|)  
-B1     -5.232      5.355  -0.977   0.3290     
-B2      4.350      0.981   4.434   0.0000 *** 
+B1     -4.961      5.840  -0.849   0.3961     
 ...
-
-B31     4.999      1.033   4.840   0.0000 *** 
-B32   -16.521      5.938  -2.782   0.0056 ** 
+B31     6.272      1.122   5.592   0.0000 *** 
+B32    -5.318      5.672  -0.938   0.3490     
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -48,9 +43,9 @@ Number of obervations      :     500
 Degrees of freedom for fit :   64.00 
 Residual degrees of freedom:  436.00 
 
-Log-likelihood :  -2528.58 
-Global deviance:   5057.15 
-AIC            :   5185.15 
-SBC            :   5454.89 
+Log-likelihood :  -2312.18 
+Global deviance:   4624.35 
+AIC            :   4752.35 
+SBC            :   5022.09 
 ==================================================================
 \end{lstlisting}
