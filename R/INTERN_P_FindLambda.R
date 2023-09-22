@@ -18,7 +18,7 @@ FindLambda <-
   function(criterion = "GAIC",
            parameter,
            init_lambda,
-           GAIC_kappa,
+           GAIC_nu,
            trace,
            ...
            ) {

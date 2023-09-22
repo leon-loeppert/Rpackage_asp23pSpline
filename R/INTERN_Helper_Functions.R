@@ -149,7 +149,7 @@ getTarget <- function(criterion) {
       S <- Z %*% solve(tZWZ + (lambda * K)) %*% tZW #  Smoother Matrix
       trS <- sum(diag(S)) # effective degrees of freedom
       
-      GAIC <- norm(sqrt_w_e - sqrt_w * (S %*% e), type = "F")^2 + GAIC_kappa * trS
+      GAIC <- norm(sqrt_w_e - sqrt_w * (S %*% e), type = "F")^2 + GAIC_nu * trS
       
       return(GAIC)
       

@@ -47,3 +47,6 @@ modelB <-
 Z_weighted_loc <- modelB$weighted_basis$location
 PlotBasisCurves(Z_weighted_loc)
 }
+\references{
+Fahrmeir, L., Kneib, T., Lang, S., & Marx, B. (2013). Regression: Models, Methods and Applications. SpringerLink Bücher. Berlin, Heidelberg: Springer.
+}
