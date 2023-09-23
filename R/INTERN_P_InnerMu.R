@@ -10,7 +10,7 @@
 #' Inner mu optimization (keeping sigma constant). Input for outer iteration.
 #' @noRd
 #' @keywords internal
-InnerMuP <-
+InnerMu <-
   function(mu,
            sigma,
            lambda_mu,

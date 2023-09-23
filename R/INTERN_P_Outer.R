@@ -79,7 +79,7 @@ outerP <-
       
       # Inner iteration: Mu optimization ----
       inner_mu_results <-
-        InnerMuP(
+        InnerMu(
           mu,
           sigma,
           lambda_mu,
@@ -150,7 +150,7 @@ outerP <-
       
       # Inner iteration for sigma optimization ----
       inner_sigma_results <-
-        InnerSigmaP(
+        InnerSigma(
           mu,
           sigma,
           lambda_sigma,
@@ -284,7 +284,7 @@ outerP <-
       cat(
         "Optimization algorithm finished after", outer_i, "outer iterations.",
         "\nFinal global deviance:", sprintf("%.4f", global_deviance_outer_new),
-        "\n========================================================================\n"
+        "\n===========================================================================\n"
       )
     }    
     
