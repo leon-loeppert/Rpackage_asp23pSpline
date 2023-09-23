@@ -1,5 +1,7 @@
 # Clean environment
 rm(list = ls())
+env <- foreach:::.foreachGlobals
+rm(list=ls(name=env), pos=env)
 
 # Load package and source Simulation Study Code
 library(asp23pSpline)
@@ -10,7 +12,7 @@ source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
 # Study parameters 
 n_vec <- c(50, 150, 300, 500, 1000, 2000)
-simulation_runs <- 200
+simulation_runs <- 150
 n_functions <- 10
 
 study_B <- TRUE
@@ -23,7 +25,7 @@ d <- m + l - 1
 
 # Run simulation study with parallelization ----
 n_cores <- detectCores()
-cl <- makeCluster(n_cores)
+cl <- makeCluster(n_cores-2)
 registerDoParallel(cl)
 
 RunSimulationStudy(m, l, d, n_vec, simulation_runs, n_functions, study_B, study_P)
