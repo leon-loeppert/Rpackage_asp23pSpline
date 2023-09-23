@@ -25,6 +25,61 @@ a <- min(z) # left border; recommended to set min(z)
 b <- max(z) # right border; recommended to set max(z)
 m <- 10 # number of knots
 
+#####Dataplots########################
+
+#--------------------1
+set.seed(23)
+data <- GenerateData(
+  n = 2000,
+  randomness = TRUE,
+  min = 0,
+  max = 25
+)
+data1_plt <- PlotSplines(data, legend = "paper") +
+  theme(plot.title = element_text(face="bold", size = 16),
+        axis.text=element_text(size=12),
+        axis.title=element_text(face = "bold", size=16))+
+  labs(title = "")
+#--------------------2
+set.seed(123)
+data <- GenerateData(
+  n = 2000,
+  randomness = TRUE,
+  min = 0,
+  max = 25
+)
+data2_plt <- PlotSplines(data, legend = "paper") +
+  theme(plot.title = element_text(face="bold", size = 16),
+        axis.text=element_text(size=12),
+        axis.title=element_text(face = "bold", size=16))+
+  labs(title = "")
+#--------------------3
+set.seed(462)
+data <- GenerateData(
+  n = 2000,
+  randomness = TRUE,
+  min = 0,
+  max = 25
+)
+data3_plt <- PlotSplines(data, legend = "paper") +
+  theme(plot.title = element_text(face="bold", size = 16),
+        axis.text=element_text(size=12),
+        axis.title=element_text(face = "bold", size=16))+
+  labs(title = "")
+#--------------------4
+set.seed(9)
+data <- GenerateData(
+  n = 2000,
+  randomness = TRUE,
+  min = 0,
+  max = 25
+)
+data4_plt <- PlotSplines(data, legend = "paper") +
+  theme(plot.title = element_text(face="bold", size = 16),
+        axis.text=element_text(size=12),
+        axis.title=element_text(face = "bold", size=16))+
+  labs(title = "")
+
 #####Basis functions########################
 #----Creation of basis matrix and plots
 plot_list <- list()
