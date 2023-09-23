@@ -37,6 +37,7 @@ where the different variables are random but fixed numbers from defined interval
     \end{tabular}
    
     \caption[Parameter intervals]{Defined intervals for the parameters to generate the data}
+    \label{generating_parameters}
 \end{table}
 By defining these intervals, we ensure the generated data covers different interesting edge cases and data that could be found in real-life scenarios.
 The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
@@ -81,7 +82,7 @@ It is crucial to add that variance and bias can not be decreased simultaneously 
 %%%%%
 With the function \texttt{RunSimulationStudy()} which takes the vector of the sample sizes, the number of simulation runs, and the number of different randomly generated functions as in (\ref{formula_datageneration_1}-\ref{formula_datageneration_3}) defined, we simulate different scenarios to test our package. At the beginning of this process, we carefully choose a seed for reproducibility.
 Define the spline parameters - number of knots and degree of the basis functions.
-
+\newpage
 The graphic offers an overview of our B- and P-spline performance measurements. Comparing the different highlighted spline approaches, the superiority of the performance of the P-splines is visible. While investigating six different functions, we can see that by increasing the number of simulated data points $n$, the performance metrics for all spline estimations gradually converge toward zero. 
 Nevertheless, the following should be emphasized: P-splines achieve this convergence faster than the B-spline counterpart. The penalized spline tends to have a lower bias, estimated standard error, and mean square error for the scale parameter $\sigma$. The bias for the location parameter $\mu$ alternates for both B- and P-spline around zero and converges slower towards zero.
 
@@ -114,13 +115,13 @@ $ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This
 
 %\textbf{INCLUDE HERE GRAPHICS OF SIMSTUDY RESULTS} 
 
-%\textbf{Bias:}\\
+\textbf{Bias:}\\
 %Looking at the plotted metrics for the bias of mu, it can be seen that after a marked change, the bias approaches with increasing observation number (n) closer to zero. Whereas the P-spline is approaching zero more directly in both cases B- and P-spline, the bias tends towards zero with increasing $n$. The bias of the B-spline is slightly lower for the numbers of observations towards infinity. This can hint at the overfitting of the B-spline, so a trade-off between bias and the possibility of generalization needs to be considered. 
 %
-%\textbf{Empirical standard deviation} (\textsc{Ese}) \textbf{:} \\
+\textbf{Empirical standard deviation} (\textsc{Ese}) \textbf{:} \\
 %Again, the measurement for the B-spline and P-spline both are approximately zero with a high number of observations, even though the \textsc{Ese} for the P-spline does not start at a high level as the B-spline does. It may be possible that the function of the \textsc{Ese} of the splines crosses in the end and therefore indicates that the \textsc{Ese} of the B-spline is closer to zero, whereas the \textsc{Ese} of the P-spline increases. This can be attributed to the overfitting of the B-spline. While a small \textsc{Ese} is good, the B-spline can hardly be fitted to general cases. A trade-off between bias and generalization needs to be considered here.
 %
-%\textbf{Mean Squared Error} (\textsc{Mse}) \textbf{:} \\
+\textbf{Mean Squared Error} (\textsc{Mse}) \textbf{:} \\
 %In the case of \textsc{Mse}, the B-spline starts at a higher level and increases initially. When looking at the \textsc{Mse} from the P-spline, there are also cases where the function is alternating but still running towards zero. Both splines approach zero with an increasing amount of observations. 
 
 
@@ -131,24 +132,22 @@ $ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This
 
 \renewcommand{\arraystretch}{1.2}
 \begin{table}[H]
-\caption[Measured performance for $\mu$ of the P-splines during our Simulation Study]{Performance measured of $\mu$ for the P-splines during our simulation study.}
+\caption[Measured performance for $\mu$ of the P-splines during our Simulation Study]{Performance measured of $\mu$ over $n$ for the P-splines during our simulation study.}
 \centering
-\begin{tabular}{cccc|ccc|ccc}
+\begin{tabular}{c|cccc|ccc|ccc}
 \hline
-\multicolumn{1}{l}{} & \multicolumn{9}{c}{\textbf{Performance measurements for $\mu$ in P-splines}}                    \\ \cline{2-10} 
-\multicolumn{1}{l}{} & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
-\cline{2-3}  \cline{4-6} \cline{7-10}
-\textbf{Function}    & \textbf{150}   & \textbf{1000}   & \textbf{2000}     & \textbf{150}   & \textbf{1000}   & \textbf{2000}       & \textbf{150}   & \textbf{1000}   & \textbf{2000}    \\ \hline
-1 & 0.16 & 0.1 & 0.03 & 7.21 & 2.9 & 2.18 & 55.4 & 9.2 & 5.33 \\ 
-2 & -0.1 & -0.09 & -0.16 & 10.47 & 4.29 & 3.11 & 122.61 & 20.51 & 10.79 \\ 
-3 & 0.03 & 0.07 & -0.09 & 7.91 & 3.16 & 2.4 & 68.63 & 11.19 & 6.38 \\ 
-4 & 0.42 & -0.06 & -0.03 & 9.61 & 3.78 & 2.95 & 104.84 & 18.11 & 10.13 \\ 
-5 & 0.35 & 0.07 & -0.16 & 8.46 & 3.36 & 2.54 & 77.6 & 12.29 & 7 \\ 
-6 & 0.22 & -0.01 & -0.06 & 10.57 & 4.34 & 3.28 & 120.69 & 21.27 & 12.02 \\   \hline
+&& \multicolumn{9}{c}{\textbf{Performance measurements for $\mu$ over $n$ in P-splines}}                    \\ \cline{2-11} 
+\textbf{Function} & & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
+\cline{2-3}  \cline{4-6} \cline{7-11}
+ & \textbf{n =}  & \textbf{150}   & \textbf{1000}   & \textbf{2000}     & \textbf{150}   & \textbf{1000}   & \textbf{2000}       & \textbf{150}   & \textbf{1000}   & \textbf{2000}    \\ \hline
+1 && 0.16 & 0.1 & 0.03 & 7.21 & 2.9 & 2.18 & 55.4 & 9.2 & 5.33 \\ 
+2 && -0.1 & -0.09 & -0.16 & 10.47 & 4.29 & 3.11 & 122.61 & 20.51 & 10.79 \\ 
+3 && 0.03 & 0.07 & -0.09 & 7.91 & 3.16 & 2.4 & 68.63 & 11.19 & 6.38 \\ 
+4 && 0.42 & -0.06 & -0.03 & 9.61 & 3.78 & 2.95 & 104.84 & 18.11 & 10.13 \\ 
+5 && 0.35 & 0.07 & -0.16 & 8.46 & 3.36 & 2.54 & 77.6 & 12.29 & 7 \\ 
+6 && 0.22 & -0.01 & -0.06 & 10.57 & 4.34 & 3.28 & 120.69 & 21.27 & 12.02 \\   \hline
 \end{tabular}
 \end{table}  
-
-\textbf{Hier sind die gleichen funktionen werte wie in figure 7 drin. Wollen wir hier doch 10 Funktionen darstellen?}
 
 Additionally, in the context of this simulation study, we
 looked at different model estimation approaches to understand better the performance and the benefits of the P-spline approach.

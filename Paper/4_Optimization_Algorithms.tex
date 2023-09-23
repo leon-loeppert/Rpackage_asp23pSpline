@@ -1,5 +1,5 @@
 \section{Optimization Algorithms} \label{4:Optimization}
-%This section provides the tools for the estimation of the parameters in $\bm{\theta}_p$ of Gaussian Additive Location and Scale Model. We present optimization algorithms for both B- and P-splines. For the latter we illustrate how an additional optimization of the penalty term $\lambda_p$ can take place.
+%This section provides tools for estimating the parameters in $\bm{\theta}_p$ of the Gaussian Additive Location and Scale Model. We present optimization algorithms for both B- and P-splines. In the case of P-splines, we demonstrate how it is possible to optimize the penalty term $\lambda_p$ additionally.
 
 \subsection{Maximum-Likelihood Estimation} \label{4.1: MLE}
 A standard approach in GLMs is to use frequentist \emph{Maximum-Likelihood Estimation} (MLE) for the estimation of the unknown parameters in $\bm{\theta}_p$. We aim to find them in a way such that they maximize the likelihood of the present data belonging to a given distribution. It is usually more convenient to maximize the log-likelihood, which is as follows for a normally distributed variable $y_i$ (see Appendix~\ref{Appendix_DerriveLogLik} for derivation):
@@ -10,7 +10,7 @@ The maximum-likelihood estimates are the solution of setting the gradient of the
 \begin{equation}
     s(\bm{\theta}) \equiv \frac{\partial l}{\partial\bm{\theta}} \overset{!} = 0.
 \end{equation}
-We refer to this gradient as the score function $s(\bm{\theta})$. However, due to non-linearity, solving the optimization problem requires numerical methods, typically involving iterative algorithms such as the \emph{Newton-Raphson} or \emph{Fisher Scoring} method~\citep{Fahrmeir.2013}. To get an updated value for the parameter estimates $\hat{\bm{\theta}}^{\text{new}}$, we require the parameter vector from the previous iteration $\hat{\bm{\theta}}^{\text{old}}$, the score function $s(\bm{\theta})$ and the Fisher Information $F(\bm{\theta})$:
+This gradient is called the score function $s(\bm{\theta})$. However, due to non-linearity, solving the optimization problem requires numerical methods, typically involving iterative algorithms such as the \emph{Newton-Raphson} or \emph{Fisher Scoring} method~\citep{Fahrmeir.2013}. To get an updated value for the parameter estimates $\hat{\bm{\theta}}^{\text{new}}$, we require the parameter vector from the previous iteration $\hat{\bm{\theta}}^{\text{old}}$, the score function $s(\bm{\theta})$ and the Fisher Information $F(\bm{\theta})$:
 \begin{equation} \label{eq_Fisher_Scoring}
     \hat{\bm{\theta}}^{\text{new}} = \hat{\bm{\theta}}^{\text{old}} + F\left(\bm{\theta}^{\text{old}}\right)^{-1}s\left(\bm{\theta}^{\text{old}}\right),
 \end{equation}
@@ -115,7 +115,7 @@ Using the previous results we initialize $\bm{\theta}_1 = \bm{\mu}$ using WLS:
 \end{align}
 where $\hat{\bm{W}}_1^{\text{init}} = \text{diag}\left(\frac{1}{\hat{\sigma}^{2}_1}, \dots, \frac{1}{\hat{\sigma}^{2}_n}\right)$ is the corresponding weight matrix with diagonal entries being calculated as the inverses of the squared components in $\hat{\bm{\sigma}}^{\text{init}}$.
 
-In our implementation, we consider the inclusion of both OLS and sample statistics as potential initialization methods. While these methods are expected to yield results similar to those proposed by \citet{Riebl.2022}, it is worth noting that they may exhibit a slower convergence rate. You can find the respective formulas in Appendix~\ref{apx_init_methods}.
+In our implementation, we further consider OLS and sample statistics as potential initialization methods. While these methods are expected to yield results similar to those proposed by \citet{Riebl.2022}, it is worth noting that they may exhibit a slower convergence rate. You can find the respective formulas in Appendix~\ref{apx_init_methods}.
 
 \newpage
 \subsubsection{Algorithm}
@@ -157,7 +157,7 @@ Finally, it is worth noting that the tuning mechanism discussed in Section~\ref{
 \newpage
 
 \subsection{Implementation: P-Splines} \label{4.4:Implementation_P-Spline}
-The particular optimization algorithm we employ for the location and scale parameters within a P-spline regression is primarily based on the \emph{RS-Algorithm} introduced by \citet{Stasinopoulos.2017}. We have provided a flowchart in Figure~\ref{fig_FlowChart_RS_Algo} to outline the process.
+Our optimization algorithm for the location and scale parameters within a P-spline regression is primarily based on the \emph{RS-Algorithm} introduced by \citet{Stasinopoulos.2017}. We have provided a flowchart in Figure~\ref{fig_FlowChart_RS_Algo} to outline the process.
 \begin{figure} [H]
     \centering
         \caption{Flowchart showing RS-Algorithm} \label{fig_FlowChart_RS_Algo}
@@ -169,7 +169,7 @@ After initialization, the RS-Algorithm consists of an outer optimization procedu
 
 
 \subsubsection{Initialization} \label{441:init_p_spline_algorithm}
-For the initialization of their algorithm \citet{Stasinopoulos.2017} do not specify a particular initialization method, leaving the decision with the user. In our \texttt{R}-Package, we have incorporated several methods in the internal function \texttt{InitializeOptim()}, including PWLS, WLS, the fitted values obtained from a prior B-spline estimation, OLS, or constant estimates from sample statistics. Since we have already introduced all of these methods but PWLS (see Sections~\ref{431:init_b_spline_algorithm} and ~\ref{4.3: Implementation B-splines} as well as Appendix~\ref{apx_init_methods}), the current subsection will only provide a brief overview of the same. 
+For the initialization of their algorithm \citet{Stasinopoulos.2017} do not specify a particular initialization method, leaving the decision with the user. In our \texttt{R}-Package, we have incorporated several options in the internal function \texttt{InitializeOptim()}, including PWLS, WLS, the fitted values obtained from a prior B-spline estimation, OLS, or constant estimates from sample statistics. Since we have already introduced all of these methods but PWLS (see Sections~\ref{431:init_b_spline_algorithm} and ~\ref{4.3: Implementation B-splines} as well as Appendix~\ref{apx_init_methods}), the current subsection will only provide a brief overview of the same. 
 
 Initialization via PWLS does not significantly differ from the approach proposed by \citet{Riebl.2022} involving WLS. The only difference lies in the implementation of an additional penalty term $\lambda_p^{\text{init}} \bm{K}_2$ to Equations~\eqref{eq_b_init_gamma} and ~\eqref{eq_b_init_beta}:
 \begin{align}
@@ -231,9 +231,6 @@ Once a particular initialization method has been selected, we can consolidate al
 \end{algorithmic}
 \end{algorithm}
 \vspace{-15pt}
-
-
-
 
 
 \newpage

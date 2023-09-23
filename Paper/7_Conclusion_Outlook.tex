@@ -3,10 +3,21 @@ P-splines represent a powerful and flexible tool in statistical analysis, mainly
 
 Penalized Splines combine the benefits of B-splines and penalization, providing the ability to capture complex relations within data while keeping it generalizable and interpretable. As we have seen, this is particularly helpful when dealing with irregular and non-linear data.
 
-Within our package, we implemented the functionality of this tool. ..??...
+\textbf{..??...}
+
+Idee ausformulieren: MARS implementieren für automatic knot selection blabla / optimale knots globally via cross validation bestimmen
+    => Problem bei uns. Es wird immer das komplette neu geschätzt, wenn m = m-1 => Verlangsamt optimierung
+     
+Idee ausformulieren: provide gradients/Fisher info for lambda optimization => Faster convergence
+
+Idee ausformulieren: Lambda optimization wie Stastinop. Kapitel 3.4.2.1
+
+Idee ausformulieren: Lambda global optimieren (numerisch stabiler) \& globales optimum" :
+
+\textbf{..??...}
 
 There are some limitations to P-Splines and our package, perhaps regarding interpretability. Splines are highly flexible, which makes it complicated to interpret the relation between the predictors. Thus, simpler models might be preferred for models where interpretability is crucial.
-Furthermore, the assumption of linearity can lead to wrong results if the predictor of a relationship is significantly nonlinear. P-Splines might not capture these relations accurately.
+Furthermore, the assumption of linearity can lead to wrong results if the predictor of a relationship is significantly non-linear. P-Splines might not capture these relations accurately.
 One can encounter difficulties when dealing with higher dimensional data because higher knots could lead to overfitting.
 Based on what we implemented, there are a few possible thinkable extensions on P-Splines. Multidimensional P-Splines perhaps extend the framework to handle higher-dimensional data with complex relations within the data. 
 
@@ -15,11 +26,3 @@ In conclusion, our implemented package of P-Splines enables a strong perspective
 
 
 
-Idee ausformulieren: MARS implementieren für automatic knot selection blabla / optimale knots globally via cross validation bestimmen
-     => Problem bei uns. Es wird immer das komplette neu geschätzt, wenn m = m-1 => Verlangsamt optimierung
-     
-
-Idee ausformulieren: provide gradients/Fisher info for lambda optimization => Faster convergence
-Idee ausformulieren: Lambda optimization wie Stastinop. Kapitel 3.4.2.1
-Idee ausformulieren: Lambda global optimieren (numerisch stabiler) \& globales optimum
-" : 

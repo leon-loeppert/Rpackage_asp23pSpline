@@ -1,4 +1,4 @@
-\section{Mathematical Derivations and Formulae} \label{A3:Mathematical_Derivations}
+\section{Derivations and Formulae} \label{A3:Mathematical_Derivations}
 \subsection*{First Derivatives and Higher-Order Derivatives of B-Splines}
 \label{FirstAndHigherOrderDerivativesSplines}
 We start with the first derivative, one individual basis function of degree $l = 2$:
@@ -58,7 +58,8 @@ Resulting in the following matrix product for the second derivative:
 \end{equation}
 \citep{Fahrmeir.2013}.
 
-\subsection*{Derivation of Log-Likelihood for Normal Distribution} \label{Appendix_DerriveLogLik}
+\subsection{Derivation of Log-Likelihood for Normal Distribution}
+\label{Appendix_DerriveLogLik}
 The probability density function (PDF) of a normally distributed random variable $Y$ with realizations $\{y_1,\dots,y_n\}$ is given by:
 \begin{equation}
 f_Y(y_i) = \frac{1}{\sigma_i \sqrt{2\pi}} \exp{{-\frac{(y_i - \mu_i)^2}{2\sigma_i^2}}}.
@@ -82,7 +83,7 @@ The score function for the predictor of the $p$th parameter can be calculated us
 \begin{equation}
     \bm{u}_p \coloneq s_p(\bm{\theta}) = \frac{\partial l}{\partial \bm{\eta}_p} = \left(\frac{\partial l}{\partial \bm{\theta}_p}\right) \circ  \left(\frac{\partial \bm{\theta}_p}{\partial \bm{\eta}_p}\right)
 \end{equation}
-The operator "$\circ$" represents elementwise multiplication (Hadamard product). For the $i$th contribution of the likelihood this results in:
+The operator "$\circ$" represents elementwise multiplication (Hadamard product). For the $i$th contribution of the likelihood, this results in the following:
 \begin{equation}
     u_{pi} = \frac{\partial l_i}{\partial \eta_{pi}} =  \frac{\partial l_i}{\partial \theta_{pi}} \cdot \frac{\partial \theta_{pi}}{\partial \eta_{pi}}
 \end{equation}
@@ -129,7 +130,7 @@ where $\bm{Z}$ is the basis matrix of dimensions $n \times d$ and $\bm{y}$ the v
 \end{align}
 
 \subsubsection*{Sample Statistics}
-This method straightforwardly uses the constant arithmetic mean and standard deviation of the dependent variable as an initialization for the location und scale parameters:
+This method straightforwardly uses the constant arithmetic mean and standard deviation of the dependent variable as an initialization for the location and scale parameters:
 \begin{align}
     \bar{y} = \frac{1}{n}\sum^n_{i = 1} y_i &\text{ and } sd = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (y_i - \bar{y})^2} \\
     &\hat{\bm{\eta}}_1^{(0)} = \hat{\bm{\mu}}^{(0)} = [\bar y]_{n \times 1} \\

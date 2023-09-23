@@ -7,7 +7,7 @@ The concept behind splines involves partitioning the overall data range into sma
 \begin{equation}\label{eq_AdditiveModelBasisFunctions}
     f_p(x_i) = \phi_{p1} B_1^l(x_{i}) + \dots + \phi_{pd} B_d^l(x_{i}) + \epsilon_i.
 \end{equation}
-It is worth noting that this is still considered a non-parametric model, even though coefficients $\{\phi_{p1},\dots, \phi_{pd}\}$ are incorporated. Nevertheless, these parameters can not be compared to those of the classical regression model. They lack interest and have no meaningful interpretation, as our primary concern lies in the prediction of $\bm{\theta}_p$. This also represents in the absence of an intercept term, which is implicitly modeled by the basis functions \citep{Fahrmeir.2013}. 
+It is worth noting that this is still considered a non-parametric model, even though coefficients $\{\phi_{p1},\dots, \phi_{pd}\}$ are incorporated. Nevertheless, these parameters can not be compared to those of the classical regression model. They lack interest and have no meaningful interpretation, as our primary concern lies in the prediction of $\bm{\theta}_p$. This is also reflected in the absence of an intercept term, which is implicitly modeled by the basis functions \citep{Fahrmeir.2013}. 
 
 B-splines are a special type of splines that employ basis functions of a predefined mathematical formula with pleasant mathematical properties such as differentiability (for more details, see \citealp{Fahrmeir.2013}). The $j$th basis function is defined as follows:
 \begin{equation}
@@ -53,7 +53,7 @@ Note that dropping weight matrix $\bm{W}$ would yield the OLS estimate. Finally,
     \bm{\hat{\eta}}_p = \bm{Z}\bm{\hat{\phi}}_p.
 \end{equation}
 
-The primary challenge when fitting splines is the strong influence of its building blocks on the resulting curve. This particularly pertains to the number and distribution of knots and the selected degree for the basis functions. To illustrate this point, Figure~\ref{fig_InfluenceDegree} demonstrates how the smoothness of different B-splines with a fixed number of knots ($m = 10$) improves with higher degrees of the basis functions.
+The primary challenge when fitting splines is the strong influence of its building blocks on the resulting curve. This mainly pertains to the number and distribution of knots and the selected degree for the basis functions. To illustrate this point, Figure~\ref{fig_InfluenceDegree} demonstrates how the smoothness of different B-splines with a fixed number of knots ($m = 10$) improves with higher degrees of the basis functions.
 \begin{figure} [H]
     \centering
         \caption{Influence of basis functions' degree on the smoothness of B-spline (m = 10)}
