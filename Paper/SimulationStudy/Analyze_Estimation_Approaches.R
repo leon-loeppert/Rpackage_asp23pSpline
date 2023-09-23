@@ -134,28 +134,28 @@ ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_LM_plot.png
 #----------------------polynomial estimation (2)-----
 
 plotPM2 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
-                                     poly_degree = 2, "Polynomial Model (2)", data)
+                                     poly_degree = 2, "Polynomial Model (Degree 2)", data)
 
 ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM2_plot.png", 
        plot = plotPM2, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (3)----
 
 plotPM3 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
-                                     poly_degree = 3, "Polynomial Model (3)", data)
+                                     poly_degree = 3, "Polynomial Model (Degree 3)", data)
 
 ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM3_plot.png", 
        plot = plotPM3, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (4)-----
 
 plotPM4 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","lightgreen",
-                                     poly_degree = 4, "Polynomial Model (4)", data)
+                                     poly_degree = 4, "Polynomial Model (Degree 4)", data)
 
 ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM4_plot.png", 
        plot = plotPM4, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (8)----
 
 plotPM8 <- plot_EstimationApproaches("darkorchid4","darkorchid",#
-                                     poly_degree = 8, "Polynomial Model (8)", data)
+                                     poly_degree = 8, "Polynomial Model (Degree 8)", data)
 
 ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM8_plot.png", 
        plot = plotPM8, bg = "white",unit = "px", width = 3900, height = 2800)
