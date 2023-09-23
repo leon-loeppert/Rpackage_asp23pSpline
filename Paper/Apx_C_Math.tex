@@ -1,5 +1,5 @@
 \section{Mathematical Derivations and Formulae} \label{A3:Mathematical_Derivations}
-\subsection{First Derivatives and Higher-Order Derivatives of B-Splines}
+\subsection*{First Derivatives and Higher-Order Derivatives of B-Splines}
 \label{FirstAndHigherOrderDerivativesSplines}
 We start with the first derivative, one individual basis function of degree $l = 2$:
 \begin{align} \label{derivatives}
@@ -58,7 +58,7 @@ Resulting in the following matrix product for the second derivative:
 \end{equation}
 \citep{Fahrmeir.2013}.
 
-\subsection{Derivation of Log-Likelihood for Normal Distribution} \label{Appendix_DerriveLogLik}
+\subsection*{Derivation of Log-Likelihood for Normal Distribution} \label{Appendix_DerriveLogLik}
 The probability density function (PDF) of a normally distributed random variable $Y$ with realizations $\{y_1,\dots,y_n\}$ is given by:
 \begin{equation}
 f_Y(y_i) = \frac{1}{\sigma_i \sqrt{2\pi}} \exp{{-\frac{(y_i - \mu_i)^2}{2\sigma_i^2}}}.
@@ -77,7 +77,7 @@ l = \log\left(\mathcal{L}(y_i \, | \, \mu_i, \sigma_i)\right) &=   \log\left(\pr
 &= -\frac{n}{2}\log2\pi - \sum_{i=1}^{n}\log{\sigma_i} - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2}
 \end{align}
 
-\subsection{Derivation of Score Functions} \label{apx_derive_score}
+\subsection*{Derivation of Score Functions} \label{apx_derive_score}
 The score function for the predictor of the $p$th parameter can be calculated using the chain rule \citep{Stasinopoulos.2017}:
 \begin{equation}
     \bm{u}_p \coloneq s_p(\bm{\theta}) = \frac{\partial l}{\partial \bm{\eta}_p} = \left(\frac{\partial l}{\partial \bm{\theta}_p}\right) \circ  \left(\frac{\partial \bm{\theta}_p}{\partial \bm{\eta}_p}\right)
@@ -116,7 +116,7 @@ In matrix notation:
 \end{equation}
 where $\bm{1}_n$ denotes a vector of ones with length $n$.
 
-\subsection{Other Initialization Methods} \label{apx_init_methods}
+\subsection*{Other Initialization Methods} \label{apx_init_methods}
 \subsubsection*{Ordinary Least Squares}
 An initial estimate for $\bm{\eta}_1$ can be obtained using the fitted values from a simple OLS mean regression:
 \begin{equation}

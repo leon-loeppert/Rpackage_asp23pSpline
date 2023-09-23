@@ -1,3 +1,4 @@
+\section{Simulation Study} \label{6:SimulationStudy} 
 Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals. To run the simulation study we used the implementation of Pierre L'Ecuyer's ‘RngStreams’ multiple streams (\cite{LEcuyer.1999}). With multiple streams we work with parallel computations. The distinct stream ensures that the generated random number remain independent \cite{LEcuyer.1999}.
 
 \subsection{Study design}
@@ -28,12 +29,14 @@ where the different variables are random but fixed numbers from defined interval
 %intervalle angeben
 \renewcommand{\arraystretch}{1.5}
 \begin{table} [H]
+ \label{interval_datageneration_4}
     \begin{tabular}{l|llllll}  
     \textbf{parameters}\\
     function  & a $\in$ [1.5, 5.0] & b $\in$ [0.2, 0.6] & c $\in$ [-1.0, 3.0] & d $\in$ [-30.0, 50.0]  \\
     std. derivation & e $\in$ [0.3, 0.8] & f $\in$ [0.10, 0.15] & g $\in$  [0.0, 100.0] & h $\in$ [3.0, 3.5]  \\
     \end{tabular}
-    \label{interval_datageneration_4}
+   
+    \caption[Parameter intervals]{Defined intervals for the parameters to generate the data}
 \end{table}
 By defining these intervals, we ensure the generated data covers different interesting edge cases as well as data that could be found in real-life scenarios.
 The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.

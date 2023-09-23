@@ -14,6 +14,13 @@ basicstyle=\small}
   {ö}{{\"o}}1
 }
 
+% Spacing before and after parentheses
+\let\originalleft\left
+\let\originalright\right
+\renewcommand{\left}{\mathopen{}\mathclose\bgroup\originalleft}
+\renewcommand{\right}{\aftergroup\egroup\originalright}
+
+
 % Change appendix lettering
 \makeatletter
 \newcommand{\setappendix}{Appendix~\thesection:~}
@@ -82,32 +89,13 @@ basicstyle=\small}
 \setcounter{SeitenzahlSpeicher}{\value{page}}
 \pagenumbering{arabic}
 
-\section{Introduction} \label{1:Introduction} 
-\input{1_Introduction}
-\newpage
-
-\section{Model} \label{2:Model}
-\input{2_Model}
-\newpage
-
-\section{Modelling Non-Linear Covariate Effects} \label{3:NonLinear}
-\input{3_Modelling_NonLinear}
-\newpage
-
-\section{Optimization Algorithms} \label{4:Optimization}
-\input{4_Optimization_Algorithms}
-\newpage
-
-\section{Package Usage} \label{5:Package_Usage} 
-\input{5_Package_Usage}
-\newpage
-
-\section{Simulation Study} \label{6:SimulationStudy} 
-\input{6_SimulationStudy}
-\newpage
-
-\section{Conclusion and Outlook} \label{7:Conclusion_Outlook} 
-\input{7_Conclusion_Outlook}
+\include{1_Introduction}
+\include{2_Model}
+\include{3_Modelling_NonLinear}
+\include{4_Optimization_Algorithms}
+\include{5_Package_Usage}
+\include{6_SimulationStudy}
+\include{7_Conclusion_Outlook}
 
 
 \newpage
@@ -137,7 +125,6 @@ basicstyle=\small}
     \includepdf[pages=2-,pagecommand={}]{Manual/asp23pSpline_1.0.0.pdf}
 \end{appendices}
 
-\section*{Affidativ} \label{Affidativ}
-\input{Affidativ} 
+\include{Affidativ} 
 
 \end{document}

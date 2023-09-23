@@ -1,3 +1,4 @@
+\section{Modelling Non-Linear Covariate Effects} \label{3:NonLinear}
 While assuming linearity may be a pragmatic simplification in describing relationships between variables, it does not always capture the versatile facets of real-world data, as demonstrated by \citet{Fahrmeir.2013} in their empirical data examples. In practice, complex functional relationships between variables often deviate from pure linearity, posing substantial challenges for descriptive statistical analysis and inference. Nevertheless, the classical linear regression model provides a powerful framework that enables modeling non-linear relationships without transgressing its fundamental assumption of linearity in parameters. \cite{Fahrmeir.2013} present two primary approaches:
 (i) \textbf{variable transformations}, which includes operations like logarithms, square roots, or inverses, and (ii) \textbf{higher-order polynomials} of the covariates. Nonetheless, both methods remain constrained by the requirement for an a priori guess regarding the unknown functional form. Moreover, they still depend on one global function applied uniformly across the entire range of the data, making them inflexible in capturing subtle variations and localized deviations. In contrast, non-parametric methods offer a more versatile approach for modeling the non-linear effects of covariates on the response variable. In this context, our paper delves into two widely favored techniques, B-splines and P-splines, which are elaborated upon in the following subsections.
 
@@ -70,13 +71,13 @@ In Figure~\ref{fig_InfluenceKnots}, a similar illustration is provided, but this
 \subsection{Penalized Splines}
 An alternative approach to avoid the meticulous fine-tuning of knots and the degree of the basis functions is to construct a spline that may initially exhibit overfitting tendencies but is concurrently subjected to a penalization mechanism during the estimation process. To do so, a \emph{smoothing} or \emph{penalization} term is incorporated into the least squares criterion. In the context of B-splines, an appropriate penalty involves the squared derivatives of the regression functions \citep{Fahrmeir.2013}, as represented by:
 \begin{equation}
-\lambda_p\int (f_p''(x))^2 dx.
+\lambda_p\int \left(f_p''(x)\right)^2 dx.
 \end{equation}
 These derivatives measure the function's curvature and offer insights into its level of "wiggliness" at a given level of $x$. By penalizing high values, it is possible to prevent large jumps, i.e., the higher the value of the regularization parameter $\lambda$, the smoother the estimated spline will be. Consequently, values of $\lambda \rightarrow \infty$ result in a polynomial of degree $r-1$ (for $r=2$ a linear function), and for $\lambda = 0$, no penalization takes place \citep{Fahrmeir.2013}.
 
 It has been discovered that an effective approximation for these derivatives involves the second difference of the basis function coefficients, which modifies the penalty term to:
 \begin{equation}
-\lambda_p\sum^d_{j = 3} (\Delta^2 \phi_{pj})^2 = \lambda_p \bm{\phi}_p'\underbrace{\bm{D}_2'\bm{D}_2}_{\bm{K}_2} \bm{\phi}_p.
+\lambda_p\sum^d_{j = 3} \left(\Delta^2 \phi_{pj}\right)^2 = \lambda_p \bm{\phi}_p'\underbrace{\bm{D}_2'\bm{D}_2}_{\bm{K}_2} \bm{\phi}_p.
 \end{equation}
 In this context, the matrix $\bm{D}_2$ serves a supportive role by simplifying the computation of the second differences of the coefficients. Its cross-product $\bm{D}_2'\bm{D}_2$ is commonly referred to as the penalty matrix $\bm{K}_2$ of order two.
 A detailed explanation of how to find the second derivative of the spline function and its approximation with the help of $r$-order differences is provided by \citet{Fahrmeir.2013} and attached in Appendix~\ref{FirstAndHigherOrderDerivativesSplines}. 
@@ -87,7 +88,7 @@ Adding the penalty term to the residual sum of squares criterion leads to the fo
 \end{equation}
 with the unique solution for the estimate of the $p$th parameter coefficient being:
 \begin{equation} \label{eq_Spline_PWLS}
-    \bm{\hat{\phi}}_p = (\bm{Z}'\bm{WZ} + \lambda_p \bm{K}_2)^{-1}\bm{Z}'\bm{W\eta}_p
+    \bm{\hat{\phi}}_p = \left(\bm{Z}'\bm{WZ} + \lambda_p \bm{K}_2\right)^{-1}\bm{Z}'\bm{W\eta}_p
 \end{equation}
 \citep{Eilers.2021}.
 
