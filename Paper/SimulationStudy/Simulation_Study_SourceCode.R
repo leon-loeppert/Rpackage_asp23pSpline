@@ -98,6 +98,8 @@ RunSimulationStudy <-
                 quantile_based = FALSE,
                 init_method = "WLS",
                 lambda_criterion = "GAIC",
+                init_lambda_mu = 0,
+                init_lambda_sigma = 0,
                 trace = FALSE
               )
             }, silent = TRUE)
