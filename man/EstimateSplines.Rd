@@ -110,23 +110,7 @@ and a single covariate using B- and P-Splines. The model assumed in the fitting 
 \deqn{y_i \overset{iid}{\sim} N(\bold{x_i'\beta},\text{ }\exp(\bold{z_i'\gamma})^2)}
 }
 \details{
-The scope of the function includes the calculation of basis functions and the corresponding basis matrix \eqn{\bold{Z}} based on the input arguments.
-For B-Splines the estimation is performed via a Weighted Least Squares (\emph{(WLS)}) and a Fisher-Scoring algorithm based on the implementation of Riebl, H. in his \emph{lmls}-package. 
-However, the estimation of P-Splines follows and extends the iteratively reweighted least squares optimization (RS-)algorithm of
-Stasinopoulos et al. (2017).
-After initialitation (e.g., PWLS, OLS, sample statistics, ...) within outer iterations, 
-two inner optimization iterations for the location \eqn{\mu} and the scale parameter \eqn{\sigma} take place, respectively.
-The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017) via Iteratively Reweighted Least Squares, Quasi-Newton-Scoring and backfitting of one parameter while the other parameter is held constant, respectively.
-After the convergence of each inner optimization the optimal smoothness penalty parameter \eqn{\lambda} is found based on the minimization of a chosen target function. The implemented target functions are based on in-sample goodness of fit criteria like \emph{GAIC} or \emph{GCV/MSE}.
-The optimization of the smoothness term is performed with an \emph{BFGS} algorithm using the \code{optim()} function.
-The algorithm stops when the global deviance between two outer iterations converges, i.e. the penalized maximum-likelihood estimates are found for 
-\eqn{\bold{\beta}}, \eqn{\bold{\gamma}}, \eqn{\mu}, and \eqn{\sigma}. 
-Note that \eqn{\sigma_i} is log-linked to the linear predictor \eqn{\bold{z_i'\gamma}}.
 
-Possible numerical errors that come from an inadequate initial number of knots 
-\code{m} (e.g., too few observations) are handled by an automatic reduction of knots until the calculations are numerically solvable.
-
-The \code{EstimateSplines()} function is considered as the main function of this package.
 }
 \note{
 The \code{SplineEstimation} object works with the following generic functions: 

@@ -11,9 +11,9 @@
 #' \deqn{y_i \overset{iid}{\sim} N(\bold{x_i'\beta},\text{ }\exp(\bold{z_i'\gamma})^2)}
 #' @details 
 #' The scope of the function includes the calculation of basis functions and the corresponding basis matrix \eqn{\bold{Z}} based on the input arguments.
-#' For B-Splines the estimation is performed via a Weighted Least Squares (\emph{(WLS)}) and a Fisher-Scoring algorithm based on the implementation of Riebl, H. in his \emph{lmls}-package. 
-#' However, the estimation of P-Splines follows and extends the iteratively reweighted least squares optimization (RS-)algorithm of
-#' Stasinopoulos et al. (2017).
+#' For the B-Splines estimation we combine elements from Hannes Riebl's Weighted Least Squares \emph{WLS} implementation in his \emph{lmls}-package and the Iterativey Reweighted Least Squares method, presented by Stasinopoulous et al. (2017).
+#' Our method uses a Quasi-Newton scoring algorithm using Weighted Least Squares (\emph{WLS)) and elements of Iteratively Reweighted Least Squares \emph{IRLS} like backfitting. 
+#' However, the estimation of P-Splines completely follows and RS-algorithm of Stasinopoulos et al. (2017), based on IRLS.
 #' After initialitation (e.g., PWLS, OLS, sample statistics, ...) within outer iterations, 
 #' two inner optimization iterations for the location \eqn{\mu} and the scale parameter \eqn{\sigma} take place, respectively.
 #' The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017) via Iteratively Reweighted Least Squares, Quasi-Newton-Scoring and backfitting of one parameter while the other parameter is held constant, respectively.
