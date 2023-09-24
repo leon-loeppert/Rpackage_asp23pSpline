@@ -57,7 +57,7 @@
 #' In subsequent iterations the last optimal value will be used.
 #' Especially for scale it could speed up run time when starting with a higher value. You can also play around with this value when you are afraid that only a local minimum was found \emph{(P-Spline only)}.
 #' @param order_penalty_matrix number that defines the order of the 
-#' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term \emph{(P-Spline only)}.
+#' differences matrices \eqn{\bold{D}} used for the calculation of the penalty matrix \eqn{\bold{K}} in the additional smoothing term \emph{(P-Spline only)}. Default is \code{2}, as recommended in the literature (Fahrmeir et al., 2013). Do not change, if not necessary.
 #' @param trace logical. Should detailed information on the state of the optimization algorithm be printed to the console?
 #' @return A fitted model estimation output for location and scale stored as a list object of class \code{SplineEstimation}.
 #' The object stores the following information:
