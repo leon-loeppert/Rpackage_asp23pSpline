@@ -78,7 +78,7 @@ EstimatePSpline <-
 
     # Run outer iteration ----
     outer_results <-
-      outerP(
+      outer(
         Z, y,
         mu, sigma,
         init_method,

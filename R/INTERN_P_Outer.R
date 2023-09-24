@@ -10,7 +10,7 @@
 #' Outer iteration of the RS P-Spline optimization algorithm. Input for EstimatePSpline() function.
 #' @noRd
 #' @keywords internal
-outerP <-
+outer <-
   function(Z,
            y,
            mu,

@@ -5,7 +5,7 @@
 # Input for EstimatePSpline()
 ###############################
 
-test_that("Outer() works", {
+test_that("outer() works", {
   #--------Data preprocessing--------------
   set.seed(123)
   n <- sample(400, 1)
@@ -72,7 +72,7 @@ test_that("Outer() works", {
   list2env(initialization, envir = environment())
   
   
-  res <- outerP(
+  res <- outer(
     Z,
     y,
     mu,
