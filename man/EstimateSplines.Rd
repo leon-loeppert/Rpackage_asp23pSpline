@@ -110,7 +110,23 @@ and a single covariate using B- and P-Splines. The model assumed in the fitting 
 \deqn{y_i \overset{iid}{\sim} N(\bold{x_i'\beta},\text{ }\exp(\bold{z_i'\gamma})^2)}
 }
 \details{
+The scope of the function includes the calculation of basis functions and the corresponding basis matrix \eqn{\bold{Z}} based on the input arguments.
+For the B-Splines estimation we combine elements from Hannes Riebl's Weighted Least Squares \emph{WLS} implementation in his \emph{lmls}-package and the Iterativey Reweighted Least Squares method, presented by Stasinopoulous et al. (2017).
+Our method uses a Quasi-Newton scoring algorithm using Weighted Least Squares (\emph{WLS}) and elements of Iteratively Reweighted Least Squares \emph{IRLS} like backfitting. 
+However, the estimation of P-Splines completely follows and RS-algorithm of Stasinopoulos et al. (2017).
+After initialitation (e.g., PWLS, OLS, sample statistics, ...) within outer iterations, 
+two inner optimization algorithms for the location \eqn{\mu} and the scale parameter \eqn{\sigma} take place, respectively.
+The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017).  First, while one parameter is optimized, the other parameter is held constant. This optimziation is performed iteratively via Iteratively Reweighted Least Squares, Quasi-Newton-Scoring and backfitting.
+After convergence the optimal smoothness penalty parameter \eqn{\lambda} is found based on the minimization of a chosen target function. These are based on an in-sample goodness of fit criterion like \emph{GAIC} or \emph{GCV/MSE}.
+We optimize the smoothness parameter \eqn{\lambda} using the \emph{BFGS} algorithm from the R \code{optim()} function. Afterwards, the respective parameter is updated using PWLS and the same procedure is repeated in an inner optimization for the other parameter.
+The algorithm stops when the global deviance between two outer iterations converges. When this is the case, the penalized maximum-likelihood estimates are found for 
+\eqn{\bold{\beta}}, \eqn{\bold{\gamma}}, \eqn{\mu}, and \eqn{\sigma}. 
+Note that \eqn{\sigma_i} is log-linked to the linear predictor \eqn{\bold{z_i'\gamma}}.
 
+Possible numerical errors that come from an inadequate initial number of knots 
+\code{m} (e.g., too few observations) are handled by an automatic reduction of knots until the calculations are numerically solvable.
+
+The \code{EstimateSplines()} function is considered as the main function of this package.
 }
 \note{
 The \code{SplineEstimation} object works with the following generic functions: 
