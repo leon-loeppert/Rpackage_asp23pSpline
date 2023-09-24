@@ -173,7 +173,7 @@ PlotSplines_Paper <-
         plot_input_data$P_CI_lower <- P_mu_hat - P_t * P_sigma_hat
         plot_input_data$P_CI_upper <- P_mu_hat + P_t * P_sigma_hat
       }
-      CI_alpha <- 0.1
+      CI_alpha <- 0.05
     }
     
     CI_label <- 
