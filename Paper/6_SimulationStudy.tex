@@ -3,45 +3,46 @@ Performing a simulation study during package development is invaluable. It verif
 
 \subsection{Study design}
 
-Therefore, we generate random data using the ADEMP approach \citep{Morris.2019}. This approach considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
+Therefore, we generate random data using the \textsc{Ademp} approach \citep{Morris.2019}. This approach considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
 
 \textbf{Aim: } \\ 
 Our simulation study aims to verify the correctness of our algorithm while testing multiple scenarios. We look at distinct sample sizes and data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements.
 
 \textbf{Data-generating mechanism: } \\
-A function underlying the generation of the data for the simulation study is as follows:
-
-\begin{equation}
-\label{formula_datageneration_1}
-    \bm{a} *  x * \sin(\bm{b}*x) + \bm{c}*x + \bm{d} 
-\end{equation}
-where 
-\begin{equation}
- \epsilon \sim \mathcal{N}(0,\text{ }\exp(S(x))^2)
- \label{formula_datageneration_2}
-\end{equation}
-and
- \begin{equation}
- \label{formula_datageneration_3}
-     S(x) = e * \cos(f * (x - g)) + h),
- \end{equation}
-where the different variables are random but fixed numbers from defined intervals:
-%intervalle angeben
-\renewcommand{\arraystretch}{1.5}
-\begin{table} [H]
- \label{interval_datageneration_4}
-    \begin{tabular}{l|llllll}  
-    \textbf{parameters}\\
-    function  & a $\in$ [1.5, 5.0] & b $\in$ [0.2, 0.6] & c $\in$ [-1.0, 3.0] & d $\in$ [-30.0, 50.0]  \\
-    std. derivation & e $\in$ [0.3, 0.8] & f $\in$ [0.10, 0.15] & g $\in$  [0.0, 100.0] & h $\in$ [3.0, 3.5]  \\
-    \end{tabular}
-   
-    \caption[Parameter intervals]{Defined intervals for the parameters to generate the data}
-    \label{generating_parameters}
-\end{table}
+As introduced in the Section~\ref{5:1:GenerateData} we defined a function to generate data. We use this data generating approach during our simulation study. We generate ten functions which each randomly generated parameters (see Table~\ref{Random_parameters}) within the defined intervals as seen in the Table~\ref{tab_GenerateData_intervals_DGP}. 
+%A function underlying the generation of the data for the simulation study is as follows:
+%
+%\begin{equation}
+%\label{formula_datageneration_1}
+%    \bm{a} *  x * \sin(\bm{b}*x) + \bm{c}*x + \bm{d} 
+%\end{equation}
+%where 
+%\begin{equation}
+% \epsilon \sim \mathcal{N}(0,\text{ }\exp(S(x))^2)
+% \label{formula_datageneration_2}
+%\end{equation}
+%and
+% \begin{equation}
+% \label{formula_datageneration_3}
+%     S(x) = e * \cos(f * (x - g)) + h),
+% \end{equation}
+%where the different variables are random but fixed numbers from defined intervals:
+%%intervalle angeben
+%\renewcommand{\arraystretch}{1.5}
+%\begin{table} [H]
+% \label{interval_datageneration_4}
+%    \begin{tabular}{l|llllll}  
+%    \textbf{parameters}\\
+%    function  & a $\in$ [1.5, 5.0] & b $\in$ [0.2, 0.6] & c $\in$ [-1.0, 3.0] & d $\in$ [-30.0, 50.0]  \\
+%    std. derivation & e $\in$ [0.3, 0.8] & f $\in$ [0.10, 0.15] & g $\in$  [0.0, 100.0] & h $\in$ [3.0, 3.5]  \\
+%    \end{tabular}
+%   
+%    \caption[Parameter intervals]{Defined intervals for the parameters to generate the data}
+%    \label{generating_parameters}
+%\end{table}
 By defining these intervals, we ensure the generated data covers different interesting edge cases and data that could be found in real-life scenarios.
 The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
-Furthermore, we look at different data sample sizes $n = \{50, 100, 200, 500, 800, 1500\}$.
+These ten functions form the basis of our following estimations of the splines. Furthermore, we look at different data sample sizes $n = \{50, 100, 200, 500, 800, 1500\}$.
 
 \textbf{Estimates and other targets: }\\
 The estimates we are looking at are $\bm{\hat{\mu}} = \left[\hat{\mu_{1}}, \dots, \hat{\mu_n}\right]'$ and $\bm{\hat{\sigma}} = \left[\hat{\sigma_{1}}, \dots, \hat{\sigma_n}\right]'$
@@ -49,7 +50,7 @@ The estimates we are looking at are $\bm{\hat{\mu}} = \left[\hat{\mu_{1}}, \dots
 \textbf{Methods: }\\
 We calculate $\bm{\hat{\mu}}$ and $\bm{\hat{\sigma}}$ with the implemented RS-Algorithm. This is realized in the function \texttt{EstimateSplines()} (as described in Section \ref{5:Package_Usage}). 
 
-
+\newpage
 \textbf{Performance measurements: } \\
 To evaluate the performance, we calculate the measurements for bias, empirical standard error, and mean squared error for mu \bm{$\mu$} and for \bm{$\sigma$} while looking at different numbers of observations. Furthermore, we want to compare the behavior of B- and P-spline in terms of the named measurements.  
 We look at the quality of performance using the following measurements:
@@ -82,7 +83,7 @@ It is crucial to add that variance and bias can not be decreased simultaneously 
 %%%%%
 With the function \texttt{RunSimulationStudy()} which takes the vector of the sample sizes, the number of simulation runs, and the number of different randomly generated functions as in (\ref{formula_datageneration_1}-\ref{formula_datageneration_3}) defined, we simulate different scenarios to test our package. At the beginning of this process, we carefully choose a seed for reproducibility.
 Define the spline parameters - number of knots and degree of the basis functions.
-\newpage
+
 The graphic offers an overview of our B- and P-spline performance measurements. Comparing the different highlighted spline approaches, the superiority of the performance of the P-splines is visible. While investigating six different functions, we can see that by increasing the number of simulated data points $n$, the performance metrics for all spline estimations gradually converge toward zero. 
 Nevertheless, the following should be emphasized: P-splines achieve this convergence faster than the B-spline counterpart. The penalized spline tends to have a lower bias, estimated standard error, and mean square error for the scale parameter $\sigma$. The bias for the location parameter $\mu$ alternates for both B- and P-spline around zero and converges slower towards zero.
 
@@ -91,7 +92,7 @@ Nevertheless, the following should be emphasized: P-splines achieve this converg
 	\centering
  \setlength{\textfloatsep}{2pt}
 	\includegraphics[width = 0.95\textwidth]{Graphics/6_SimStudy/performance_sigma_mu_B_P.png}
- \caption[Performance measurements bias and mse for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-splines]{Results of the simulation study for six B-splines and P-splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
+ \caption[Performance measurements bias and \textsc{Mse} for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-splines]{Results of the simulation study for six B-splines and P-splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
 \end{figure}
 
 These figures collectively depict the convergence of the performance measurements by increasing $n$:
@@ -159,7 +160,7 @@ Even a polynomial model of degree 4 fails to estimate the data correctly.
 
 \begin{figure}[H]
     \centering
-    \caption[Fitted models of different estimation approaches]{Difference in different estimations approaches} \label{fig_estimation_approach}
+    \caption[Fitted models of different estimation approaches]{Fitted models of different estimation approaches} \label{fig_estimation_approach}
     \includegraphics[width = \textwidth]{Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png}
 \end{figure}
 

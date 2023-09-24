@@ -472,7 +472,7 @@ estimation_approach = c("PM","B-Spline","P-Spline")
 list_save <- vector(mode = 'list', length = 8)
 for (poly_degree in 1:8) {
   message("########################################")
-  message(paste0("---",estimation_approach[1]," degree: ", poly_degree,"--------"))
+  message(paste0("---",estimation_approach[i]," degree: ", poly_degree,"--------"))
   message("########################################")
   list_save[[poly_degree]] <- RunEstimationApproaches(n_vec, n_sim = 40,
                                     poly_degree = poly_degree)
