@@ -2,6 +2,7 @@
 rm(list = ls())
 env <- foreach:::.foreachGlobals
 rm(list=ls(name=env), pos=env)
+try(stopCluster(cl), silent = T)
 
 # Load package and source Simulation Study Code
 library(asp23pSpline)
@@ -12,7 +13,7 @@ source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
 
 # Study parameters 
 n_vec <- c(50, 150, 300, 500, 1000, 2000)
-simulation_runs <- 2
+simulation_runs <- 150
 n_functions <- 10
 
 study_B <- TRUE
