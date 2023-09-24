@@ -472,11 +472,13 @@ estimation_approach = c("PM","B-Spline","P-Spline")
 list_save <- vector(mode = 'list', length = 8)
 for (poly_degree in 1:8) {
   message("########################################")
-  message(paste0("---",estimation_approach[i]," degree: ", poly_degree,"--------"))
+  message(paste0("---",estimation_approach[1]," degree: ", poly_degree,"--------"))
   message("########################################")
   list_save[[poly_degree]] <- RunEstimationApproaches(n_vec, n_sim = 40,
                                     poly_degree = poly_degree)
 }
+
+
 
 #----------------------
 # plot metric
@@ -534,7 +536,7 @@ plot_metric_estimation_approaches("mse", type = poly_degree,
 plot_metric_estimation_approaches("ese", type = poly_degree, 
                                   look_at = list_save[[poly_degree]]$avg_ese_mu,
                                   param = "mu", list_save[[poly_degree]])
-#----------------------
+#----------------------Polyonomial
 
 combined_data <- do.call(rbind, list_save)
 source_names <- rep(paste0("degree", 1:length(list_save)), each = nrow(list_save[[1]]))
@@ -561,7 +563,7 @@ compare_metrics <-
     
     plt <-
       ggplot(data, aes(x = n, y = interest, col = Source) )+ #, fill = Source)) +
-      geom_line(size =1) +
+      geom_line(size = 0.8) +
       geom_hline(yintercept = 0, linetype = "dashed") +
       labs(
         title = title,
@@ -575,6 +577,8 @@ compare_metrics <-
   }
 
 comp_poly <- compare_metrics("bias","mu",combined_data)
+
+
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combipoly_bias_mu.png", , 
        plot = comp_poly, width = 2800, height = 3100, units = "px", bg = "white")
 
