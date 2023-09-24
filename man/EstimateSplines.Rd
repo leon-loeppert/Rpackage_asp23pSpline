@@ -105,8 +105,8 @@ The object stores the following information:
  Most of the outputs in this list are stored for both location and scale.
 }
 \description{
-Estimates a Gaussian Location-Scale Regression model for a normally distributed response variable
-and one covariate based on the implementation of B-Splines and P-Splines. The model assumed in the fitting process is as follows:
+Estimates a Gaussian Additive Model for Location- and Scale for a normally distributed response variable
+and a single covariate using B- and P-Splines. The model assumed in the fitting process is as follows:
 \deqn{y_i \overset{iid}{\sim} N(\bold{x_i'\beta},\text{ }\exp(\bold{z_i'\gamma})^2)}
 }
 \details{
