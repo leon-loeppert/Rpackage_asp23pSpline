@@ -544,7 +544,7 @@ latex_output_performance_measurement_poly <- function(res_list) {
 latex_output <- latex_output_performance_measurement_poly(res_list)
 for(i in 1:length(latex_output)) {
   cat(latex_output[[i]], 
-      file = paste(sep="","./Paper/Tables/PerformanceMeasurement/Performance_Measure_degree",i,".txt"))
+      file = paste(sep="","./Paper/Tables/PerformanceMeasurement/Performance_Measure_poly",i,".txt"))
 }
 
 
