@@ -10,14 +10,14 @@
 #' where
 #' \deqn{\epsilon \sim N(0,\text{ }\exp(S(x))^2)}
 #' and 
-#' \deqn{S(x) = e * cos(f * (x - g)) + h}
+#' \deqn{S(x) = e * cos(f * (x - g)) + h}.
 #' 
 #' This represents a complex mathematical function and thus is very suitable 
 #' to show the capacities of our package in estimating non-linear covariate effects on location and scale. 
 #' In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable \code{x}.
 #' Its function parameters \code{a} to \code{h} can either be specified by a list or are randomly drawn from prespcified intervals of the uniform distribution (default).
 #' We provide different functionalities like generating random values for both \code{x} and \code{y}, but also the opportunity to provide a given vector for \code{x}.
-#' Further settings include the generation of function values for the DGP of location and scale only. In all our examples we set [0, 25] as a interval for data generation since our DGP is designed to return reasonable values in this interval only.
+#' Further settings include the generation of function values for the DGP of location and scale only. In all our examples we set [0, 25] as a interval for data generation since our DGP is particularly designed to return reasonable values in this interval.
 #' 
 #' @param n number that specifies how many data points should be generated if no vector for \code{x} is given.
 #' @param min lower interval boundary for the generated \code{x} values.

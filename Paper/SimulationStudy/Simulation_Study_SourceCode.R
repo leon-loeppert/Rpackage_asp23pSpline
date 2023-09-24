@@ -30,6 +30,11 @@ RunSimulationStudy <-
     # Input validation
     if(!(study_B | study_P)) {stop("One of \"study_B\" or \"study_P\" must be TRUE.")}
     
+    # Create export folder:
+    output_time <- format(start_time, "%F_%H%M")
+    dirname <- paste0("./Paper/SimulationStudy/MetricsData/result_", output_time, "/")
+    dir.create(dirname)
+    
     # Functions for calculating real values of mu and sigma:
     RealMu <-
       function(x, params) {
@@ -229,7 +234,8 @@ RunSimulationStudy <-
             # Running parallelized runs independent. Seed does not depend on running device (workers) 
           registerDoRNG(func + n)
           results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim(z, params, m, l)
-  
+          Sys.sleep(5)
+          
           # Assign the extracted vector to the appropriate matrix column based on i
           matrix_B_mu_hat <- results[, seq(1, dim(results)[2], by = 4)]
           matrix_B_sigma_hat<-  results[, seq(2, dim(results)[2], by = 4)]
@@ -358,15 +364,28 @@ RunSimulationStudy <-
       attr(metrics, "n_vec") <- n_vec
       
       colnames(metrics) <- metrics_names
-      # Assign metrics data frame to global environment
-      assign(
-        paste0("metrics_func", func),
-        metrics,
-        envir = .GlobalEnv
-      )
+      
+      # Save metrics file in output directory
+      output_file <- paste0("metrics_func", func)
+      rds_filename <- paste0(dirname, output_file, ".rds")
+      saveRDS(metrics, file = rds_filename)
+      message("Saved ", output_file, " to ", rds_filename, "\n")
+      
+      # Remove file to clean RAM
+      rm(metrics)
+      gc()
+      Sys.sleep(5)
+      
+      ### Assign metrics data frame to global environment
+      #assign(
+      #  paste0("metrics_func", func),
+      #  metrics,
+      #  envir = .GlobalEnv
+      #)
       beep(1)
       message("\n")
     }
+    
     message("##################################")
     message("Simulation study complete...")
 
@@ -377,4 +396,24 @@ RunSimulationStudy <-
     message(paste0("Total time elapsed: [", time_elapsed_minutes, "m ", time_elapsed_seconds, "s]"))
     
     message("##################################")
+    
+    # Save info txt
+    time_new <- format(Sys.time(), "%F_%H%M")
+    file_name <- paste0("simulation_info_", time_new, ".txt")
+    content <- paste(
+      "##############################\n",
+      "Simulation run:", format(Sys.time(), "%F_%H%M"), "\n",
+      "##############################\n",
+      "\n",
+      "n vector: ", deparse(n_vec), "\n",
+      "simulation runs: ", simulation_runs, "\n",
+      "number of functions: ", n_functions, "\n",
+      "Study B: ", ifelse(study_B, "yes", "no"), "\n",
+      "Study P: ", ifelse(study_P, "yes", "no"), "\n",
+      sep = ""
+    )
+    file_path <- file.path(dirname, file_name)
+    cat(content, file = file_path)
+    message("Saved info file to:", file_path, "\n")
+    
   }
