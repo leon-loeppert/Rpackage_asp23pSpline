@@ -9,7 +9,7 @@ The concept behind splines involves partitioning the overall data range into sma
 \end{equation}
 It is worth noting that this is still considered a non-parametric model, even though coefficients $\{\phi_{p1},\dots, \phi_{pd}\}$ are incorporated. Nevertheless, these parameters can not be compared to those of the classical regression model. They lack interest and have no meaningful interpretation, as our primary concern lies in the prediction of $\bm{\theta}_p$. This is also reflected in the absence of an intercept term, which is implicitly modeled by the basis functions \citep{Fahrmeir.2013}. 
 
-B-splines are a special type of splines that employ basis functions of a predefined mathematical formula with pleasant mathematical properties such as differentiability (for more details, see \citealp{Fahrmeir.2013}). The $j$th basis function is defined as follows:
+B-splines are a special type of splines that employ basis functions of a predefined mathematical formula with pleasant mathematical properties such as differentiability (for more details, see \citealp{Fahrmeir.2013}). The $j$th of $d$ basis function is defined as follows:
 \begin{equation}
 \label{eq_basis_curves_recursive_formula}
     B^{l}_{j}(x)= \frac{x-\kappa_{j-l}}{\kappa_{j}-\kappa_{j-l}} B^{l-1}_{j-1}(x) + \frac{\kappa_{j+1}-x}{\kappa_{j+1}-\kappa_{j+1-l}} B^{l-1}_{j}(x),
@@ -35,45 +35,45 @@ B^{l}_{1}(x_1) & \cdots & B^{l}_{d}(x_1) \\
 B^{l}_{1}(x_n) & \cdots & B^{l}_{d}(x_n) \\
 \end{array}\right)_{\substack{n \times d}} 
 \end{equation}
-Integrating these concepts into the bivariate GAMLS, the linear predictors for $\bm{\mu}$ and $\bm{\sigma}$ are determined by the matrix multiplication of the design matrix $\bm{Z}$ with their respective weight vectors $\bm{\beta}$ and $\bm{\gamma}$:
+Integrating these concepts into the bivariate \textsc{Gamls}, the linear predictors for $\bm{\mu}$ and $\bm{\sigma}$ are determined by the matrix multiplication of the design matrix $\bm{Z}$ with their respective weight vectors $\bm{\beta}$ and $\bm{\gamma}$:
 \begin{align}
     \bm{\eta}_1 &\coloneqq \bm{\mu} = \bm{Z\beta}\\
     \bm{\eta}_2 &\coloneqq \log{\bm{\sigma}} = \bm{Z\gamma}.
 \end{align}
-In our regression context, $\bm{\eta} = (\bm{y}, \log{\bm{\sigma}})'$ also serves as a vector of dependent variables and $\bm{\phi} = \left[\bm{\beta}, \bm{\gamma}\right]'$ as the respective vector of coefficients. Since Equation~\eqref{eq_AdditiveModelBasisFunctions} preserves the linear additive form, we can put this into the \emph{Weighted Least Squares} (WLS) framework \citep{Eilers.2021} with $\bm{W}$ being weight the matrix. By minimizing the sum of squared residuals
+Thus, in our regression context $\bm{\eta} = (\bm{\mu}, \log{\bm{\sigma}})'$ also serves as a vector of dependent variables, being replaced by (a transformation of) the observed response $\bm y$. Moreover, $\bm{\phi} = \left[\bm{\beta}, \bm{\gamma}\right]'$ depicts the respective vector of coefficients. Since Equation~\eqref{eq_AdditiveModelBasisFunctions} preserves the linear additive form, we can put this into the \emph{Weighted Least Squares} (\textsc{Wls}) framework \citep{Eilers.2021} with $\bm{W}$ being a weight matrix of parameter $p$, determining the influence of a particular observation in dependence of its conditional variance. By minimizing the sum of squared residuals
 \begin{equation}
-   \underset{\bm{\phi}_p}{\text{argmin}}\; WLS = (\bm{\eta}_p - \bm{Z}\bm{\phi}_p)'\bm{W} (\bm{\eta}_p - \bm{Z}\bm{\phi}_p),
+   \underset{\bm{\phi}_p}{\text{argmin}}\; WLS = (\bm{\eta}_p - \bm{Z}\bm{\phi}_p)'\bm{W}_p (\bm{\eta}_p - \bm{Z}\bm{\phi}_p),
 \end{equation}
 we obtain the following unique solution for the estimate of the $p$th component of $\bm{\phi}$:
 \begin{equation} \label{eq_Spline_WLS}
-    \bm{\hat{\phi}}_p = (\bm{Z}'\bm{WZ})^{-1}\bm{Z}'\bm{W\eta}_p.
+    \bm{\hat{\phi}}_p = (\bm{Z}'\bm{W}_p\bm{Z})^{-1}\bm{Z}'\bm{W}_p\bm{\eta}_p.
 \end{equation}
-Note that dropping weight matrix $\bm{W}$ would yield the OLS estimate. Finally, to find the fitted values for the $p$th parameter with B-splines, their basis functions are scaled with the estimated vector of coefficients:
+Note that dropping weight matrix $\bm{W}$ would yield the \textsc{Ols} estimate. Finally, to find the fitted values for the $p$th parameter with B-splines, their basis functions are scaled with the estimated vector of coefficients:
 \begin{equation}
     \bm{\hat{\eta}}_p = \bm{Z}\bm{\hat{\phi}}_p.
 \end{equation}
 
-The primary challenge when fitting splines is the strong influence of its building blocks on the resulting curve. This mainly pertains to the number and distribution of knots and the selected degree for the basis functions. To illustrate this point, Figure~\ref{fig_InfluenceDegree} demonstrates how the smoothness of different B-splines with a fixed number of knots ($m = 10$) improves with higher degrees of the basis functions.
+The primary challenge when fitting splines is the strong influence of its building blocks on the resulting curve. This mainly pertains to the number and distribution of knots and the selected degree for the basis functions. To illustrate this point, Figure~\ref{fig_InfluenceDegree} demonstrates how the smoothness of different B-splines with a fixed number of knots ($m = 10$) varies with higher degrees of the basis functions.
 \begin{figure} [H]
     \centering
-        \caption{Influence of basis functions' degree on the smoothness of B-spline (m = 10)}
+        \caption[Influence of basis functions' degree on B-spline]{Influence of basis functions' degree on the smoothness of B-spline (m = 10)}
     \label{fig_InfluenceDegree}
     \hspace*{1.5cm}\includegraphics[scale = 0.5]{Graphics/3_Modelling_NonLinear/InfluenceOfDegree.png}\hspace*{-1.5cm}
 \end{figure}
 \begin{figure} [H]
     \centering
-        \caption{Influence of number of knots on smoothness of B-spline (l = 3)}
+        \caption[Influence of number of knots on B-spline]{Influence of number of knots on B-spline's smoothness (l = 3)}
     \label{fig_InfluenceKnots}
     \hspace*{1.5cm}\includegraphics[scale = 0.5]{Graphics/3_Modelling_NonLinear/InfluenceOfKnots.png} \hspace*{-1.5cm}
 \end{figure}
-In Figure~\ref{fig_InfluenceKnots}, a similar illustration is provided, but this time focusing on the influence of increasing the number of knots while keeping the degree constant ($l = 3$). Although greater flexibility initially enhances the goodness of fit in both scenarios, it is accompanied by increased estimation variability and the risk of overfitting when taken to extremes. This trade-off between bias and variance is well-documented in the literature (see \citealp{Fahrmeir.2013}) and affects not only the fitted values for location, represented by the blue lines but also the scale, as indicated by the 95\% confidence intervals. Additionally, it is important to note that the number of knots also affects the number of covariates in the regression model, as seen in Equation~\eqref{eq_AdditiveModelBasisFunctions}. Consequently, this decision also has implications for the numerical stability of the estimation process \citep{Fahrmeir.2013}.
+In Figure~\ref{fig_InfluenceKnots}, a similar illustration is provided, but this time focusing on the influence of increasing the number of knots while keeping the degree constant ($l = 3$). Although greater flexibility initially enhances the goodness of fit in both scenarios, it is accompanied by increased estimation variability and the risk of overfitting when taken to extremes. This trade-off between bias and variance is well-documented in the literature (see \citealp{Fahrmeir.2013}) and affects not only the fitted values for location, represented by the blue lines but also the scale, as indicated by the 95\% confidence intervals. Additionally, it is important to note that the number of knots also affects the number of covariates in the regression model, as seen in Equation~\eqref{eq_AdditiveModelBasisFunctions}. Consequently, this decision has implications for the numerical stability of the estimation process, too \citep{Fahrmeir.2013}.
 
 \subsection{Penalized Splines}
-An alternative approach to avoid the meticulous fine-tuning of knots and the degree of the basis functions is to construct a spline that may initially exhibit overfitting tendencies but is concurrently subjected to a penalization mechanism during the estimation process. To do so, a \emph{smoothing} or \emph{penalization} term is incorporated into the least squares criterion. In the context of B-splines, an appropriate penalty involves the squared derivatives of the regression functions \citep{Fahrmeir.2013}, as represented by:
+An alternative approach to avoid the meticulous fine-tuning of knots and the degree of the basis functions is to construct a spline that may initially exhibit overfitting tendencies but is concurrently subject to a penalization mechanism during the estimation process. To do so, a \emph{smoothing} or \emph{penalization} term is incorporated into the least squares criterion. In the context of B-splines, an appropriate penalty involves the squared derivatives of the regression functions \citep{Fahrmeir.2013}, as represented by:
 \begin{equation}
 \lambda_p\int \left(f_p''(x)\right)^2 dx.
 \end{equation}
-These derivatives measure the function's curvature and offer insights into its level of "wiggliness" at a given level of $x$. By penalizing high values, it is possible to prevent large jumps, i.e., the higher the value of the regularization parameter $\lambda$, the smoother the estimated spline will be. Consequently, values of $\lambda \rightarrow \infty$ result in a polynomial of degree $r-1$ (for $r=2$ a linear function), and for $\lambda = 0$, no penalization takes place \citep{Fahrmeir.2013}.
+These derivatives measure the function's curvature and offer insights into its level of "wiggliness" at a given level of $x$. By penalizing high values, it is possible to prevent large jumps, i.e., the higher the value of the regularization parameter $\lambda$, the smoother the estimated spline will be. Consequently, values of $\lambda \rightarrow \infty$ result in a polynomial of degree $r-1$ (for $r=2$ a linear function), and for $\lambda = 0$, no penalization takes place and we result in the original B-spline \citep{Fahrmeir.2013}.
 
 It has been discovered that an effective approximation for these derivatives involves the second difference of the basis function coefficients, which modifies the penalty term to:
 \begin{equation}
@@ -82,23 +82,22 @@ It has been discovered that an effective approximation for these derivatives inv
 In this context, the matrix $\bm{D}_2$ serves a supportive role by simplifying the computation of the second differences of the coefficients. Its cross-product $\bm{D}_2'\bm{D}_2$ is commonly referred to as the penalty matrix $\bm{K}_2$ of order two.
 A detailed explanation of how to find the second derivative of the spline function and its approximation with the help of $r$-order differences is provided by \citet{Fahrmeir.2013} and attached in Appendix~\ref{FirstAndHigherOrderDerivativesSplines}. 
 
-Adding the penalty term to the residual sum of squares criterion leads to the following \emph{Penalized Weighted Least Squares} (PWLS) minimization problem: 
+Adding the penalty term to the residual sum of squares criterion leads to the following \emph{Penalized Weighted Least Squares} (\textsc{Pwls}) minimization problem: 
 \begin{equation}
-   \underset{\bm{\phi}_p}{\text{argmin}}\; PWLS = (\bm{\eta}_p - \bm{Z}\bm{\phi}_p)'\bm{W} (\bm{\eta}_p - \bm{Z}\bm{\phi}_p) + \lambda_p \bm{\phi}_p'{\bm{K}_2} \bm{\phi}_p,
+   \underset{\bm{\phi}_p}{\text{argmin}}\; PWLS = (\bm{\eta}_p - \bm{Z}\bm{\phi}_p)'\bm{W}_p (\bm{\eta}_p - \bm{Z}\bm{\phi}_p) + \lambda_p \bm{\phi}_p'{\bm{K}_2} \bm{\phi}_p,
 \end{equation}
 with the unique solution for the estimate of the $p$th parameter coefficient being:
 \begin{equation} \label{eq_Spline_PWLS}
-    \bm{\hat{\phi}}_p = \left(\bm{Z}'\bm{WZ} + \lambda_p \bm{K}_2\right)^{-1}\bm{Z}'\bm{W\eta}_p
+    \bm{\hat{\phi}}_p = \left(\bm{Z}'\bm{W}_p\bm{Z} + \lambda_p \bm{K}_2\right)^{-1}\bm{Z}'\bm{W\eta}_p
 \end{equation}
 \citep{Eilers.2021}.
 
-Using the same data-generating process as in Figures~\ref{fig_InfluenceKnots} and~\ref{fig_InfluenceDegree}, Figure~\ref{fig_psplines_knots_degree_influnce} demonstrates that even with a substantial increase in knots and degrees, the P-spline curve exhibits only minimal differences. Moreover, these changes primarily pertain to the scale parameter.
+Using the same data-generating process as in Figures~\ref{fig_InfluenceDegree} and~\ref{fig_InfluenceKnots}, Figure~\ref{fig_psplines_knots_degree_influnce} demonstrates that even with a substantial increase in knots and degrees, the P-spline curves exhibit only minimal differences. Moreover, these changes primarily pertain to the scale parameter.
 
 \begin{figure} [H]
     \centering
-        \caption{Diminishing relevance of knots and degree for penalized splines}
+        \caption[Diminishing relevance of knots and degree for P-splines]{Diminishing relevance of knots and degree for P-splines}
     \label{fig_psplines_knots_degree_influnce}
     \includegraphics[scale = 0.5]{Graphics/3_Modelling_NonLinear/PSplineInvarianceKnotsDegree.png}
 \end{figure}
-
-A new challenge that emerges is the determination of the optimal smoothness parameter $\lambda_p$, as there is no single definitive solution. A response to this query will be furnished in Section XYZ, where we present an optimization algorithm for estimating P-Splines.
+A new challenge that emerges is the determination of the optimal smoothness parameter $\lambda_p$, as there is no single definitive solution. A response to this query will be furnished in Section~\ref{442:implementation_p_spline_lambda}, where we present an optimization algorithm for estimating P-splines.
