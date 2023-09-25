@@ -657,7 +657,7 @@ plot_metric_estimation_approaches("ese", type = poly_degree,
 #############################
 
 combined_data <- do.call(rbind, res_list[[2]]) #metric5
-source_names <- rep(paste0("degree", c(1,4,6)), each = length(n_vec))
+source_names <- rep(paste0("degree", c(1,4,8)), each = length(n_vec))
 combined_data$Source <- factor(source_names)
 
 
@@ -733,7 +733,7 @@ compare_metrics("mse","sigma",combined_data_BPdegree)
 compare_metrics("ese","mu",combined_data_BPdegree)
 compare_metrics("ese","sigma",combined_data_BPdegree)
 
-#############################
+#############################PLOT Compare######
 title1 <- ggdraw() + draw_label(substitute(bold("Location (" * mu * ")")), fontface = 'bold', size = 16) 
 title2 <- ggdraw() + draw_label(substitute(bold("Scale (" * sigma * ")")), fontface = 'bold', size = 16) 
 title3 <- ggdraw() + draw_label("Bias", fontface = 'bold', size = 16, angle = 90) 
@@ -775,3 +775,29 @@ figure
 ggsave("./Paper/Graphics/6_Simstudy/PerformanceMeasurements/performance_estimation_approaches.png", 
        plot = figure, width = 2800, height = 3100, units = "px", bg = "white")
 
+#############################
+
+# latex filtered
+
+f <- combined_data_BPdegree %>% filter(n == 150 | n == 1000 | n == 2000)
+
+#mu
+latex_model_mu = ""
+list <- c("Linear", "Polynomial (deg. 4)", "Polynomial (deg. 8)", "B-Spline", "P-Spline")
+for(i in 1:5) {
+  latex_model_mu <- paste0(latex_model_mu, list[i], " &")
+  latex_model_mu <- paste0(latex_model_mu,"& ", round(f[1,(2)],2), " & ", round(f[2,(2)],2), " & ", round(f[3,(2)],2) )
+  latex_model_mu <- paste0(latex_model_mu, " & ", round(f[1,(3)],2), " & ", round(f[2,(3)],2), " & ", round(f[3,(3)],2) )
+  latex_model_mu <- paste0(latex_model_mu, " & ", round(f[1,(4)],2), " & ", round(f[2,(4)],2), " & ", round(f[3,(4)],2), "\\" )
+}
+latex_model_mu
+
+latex_model_sig = ""
+for(i in 1:5) {
+  latex_model_sig <- paste0(latex_model_sig, list[i], " &")
+  latex_model_sig <- paste0(latex_model_sig,"& ", round(f[1,(2+3)],2), " & ", round(f[2,(2+3)],2), " & ", round(f[3,(2+3)],2) )
+  latex_model_sig <- paste0(latex_model_sig, " & ", round(f[1,(3+3)],2), " & ", round(f[2,(3+3)],2), " & ", round(f[3,(3+3)],2) )
+  latex_model_sig <- paste0(latex_model_sig, " & ", round(f[1,(4+3)],2), " & ", round(f[2,(4+3)],2), " & ", round(f[3,(4+3)],2), "\\" )
+}  
+  
+  
