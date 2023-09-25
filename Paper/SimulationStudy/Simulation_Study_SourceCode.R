@@ -103,12 +103,9 @@ RunSimulationStudy <-
                 quantile_based = FALSE,
                 init_method = "WLS",
                 lambda_criterion = "GAIC",
-                init_lambda_mu = 0,
-                init_lambda_sigma = 0,
                 trace = FALSE
               )
             }, silent = TRUE)
-          
           # Rerun current simulation run on numerical computation error 
           # Instead of imputing NA, we deal with this by generating new data from the same DGP
           # However, this problem does not really occur in our simulation.
@@ -118,7 +115,7 @@ RunSimulationStudy <-
           
           # If estimation of P-Spline was run beforehand and number of knots were reduced,
           # due to penalization this the resulting number of knots sets an upper bound for the B-Spline optimization
-          m <- modelP$basis_matrix$knots$m
+            # m <- modelP$basis_matrix$knots$m
         }
 
         
@@ -133,7 +130,6 @@ RunSimulationStudy <-
                                                  knots = m, degree = l,
                                                  trace = FALSE)},
                   silent = TRUE)
-          
           # Rerun current simulation run on numerical computation error 
           # Instead of imputing NA, we deal with this by generating new data from the same DGP
           # However, this problem does not really occur in our simulation.
@@ -232,10 +228,10 @@ RunSimulationStudy <-
           
           # Run predefined number of simulation runs per function and n value ----
             # Running parallelized runs independent. Seed does not depend on running device (workers) 
-          registerDoRNG(func + n)
+          registerDoRNG((func + n)*33)
           results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim(z, params, m, l)
-          Sys.sleep(5)
-          
+          Sys.sleep(20)
+
           # Assign the extracted vector to the appropriate matrix column based on i
           matrix_B_mu_hat <- results[, seq(1, dim(results)[2], by = 4)]
           matrix_B_sigma_hat<-  results[, seq(2, dim(results)[2], by = 4)]
@@ -374,7 +370,7 @@ RunSimulationStudy <-
       # Remove file to clean RAM
       rm(metrics)
       gc()
-      Sys.sleep(5)
+      Sys.sleep(20)
       
       ### Assign metrics data frame to global environment
       #assign(

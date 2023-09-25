@@ -9,7 +9,7 @@ library(ggpubr)
 library(cowplot)
 
 ## Load metrics
-metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-16_1231", 
+metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-25_0815", 
                            pattern = "^metrics_func", full.names = TRUE)
 for (i in 1:length(metrics_data)) {
   assign(

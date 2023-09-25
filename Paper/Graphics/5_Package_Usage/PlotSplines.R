@@ -1,3 +1,6 @@
+library(ggplot2)
+library(ggpubr)
+
 ###### Generate Data ###### 
 set.seed(22)
 data <- GenerateData(
@@ -93,7 +96,7 @@ plot_BvsP <- PlotSplines(
   show_data = TRUE
 ) +
   theme(
-    plot.title = element_text(face = "bold", size = 16),
+    plot.title = element_text(face = "bold", size = 15),
     axis.text = element_text(size = 14),
     axis.title = element_text(size = 14)
   ) +
@@ -114,7 +117,7 @@ plot_BvsDGP <- PlotSplines(
   show_data = TRUE
 )  +
   theme(
-    plot.title = element_text(face = "bold", size = 16),
+    plot.title = element_text(face = "bold", size = 15),
     axis.text = element_text(size = 14),
     axis.title = element_text(size = 14)
   ) +
@@ -135,7 +138,7 @@ plot_PvsDGP <- PlotSplines(
   show_data = TRUE
 )  +
   theme(
-    plot.title = element_text(face = "bold", size = 16),
+    plot.title = element_text(face = "bold", size = 15),
     axis.text = element_text(size = 14),
     axis.title = element_text(size = 14)
   ) +
@@ -215,8 +218,8 @@ comparison_plots
 ggsave(
   "./Paper/Graphics/5_Implementation/PlotSplines_B_P_comparison_CI_DGP.png",
   plot = comparison_plots,
-  width = 8,
-  height = 7,
+  width = 10,
+  height = 9,
   units = "in",
   bg = "white"
 )
