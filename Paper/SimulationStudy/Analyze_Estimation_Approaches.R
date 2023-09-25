@@ -220,7 +220,7 @@ ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_P_plot.png"
 combi_plot <- ggarrange(plotLM,plotPM4,plotB, plotP,
                         ncol = 2, nrow = 2)
 
-ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png", , 
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png",
        plot = combi_plot, width = 3900, height = 2800, units = "px", bg = "white")
 
 #############################
