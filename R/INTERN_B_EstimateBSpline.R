@@ -199,12 +199,12 @@ EstimateBSpline <-
             cat(
               "--------------------------------------------------------------",
               "\nMaximum number of iterations reached. No convergence.",
-              "\nFinal global deviance:", sprintf("%.4f", global_deviance_new)
+              "\nFinal global deviance:", sprintf("%.4f", global_deviance_new),
+              "\n==============================================================\n"
               )
-            warning("No convergence after ", maxit_outer, " outer iterations.")
           }
           converged <- FALSE
-          break # If converged, break loop
+          break # If maximum number of iterations reached, break loop
         }
         
         if (trace) {
@@ -214,7 +214,7 @@ EstimateBSpline <-
         }
         # Lower learning rate; maximum 100 times
         if (i < 101) {
-          psi <- psi / 1.01
+          psi <- psi / 1.02
         }
         
         global_deviance_outer_old <- global_deviance_new
@@ -235,14 +235,16 @@ EstimateBSpline <-
         if(knot_reduction) {
           stop("Having problems to converge. Estimated sigma values are too high. Please reduce number of knots.")
         }
-      } else if (trace) {
+      } else if (trace & converged) {
         cat(
           "--------------------------------------------------------------",
           "\nModel converged after", i, "iterations.",
           "\nFinal global deviance:", sprintf("%.4f", global_deviance_new),
           "\n==============================================================\n"
         )
-      }    
+      }
+      
+      if(!converged) warning("No convergence after ", maxit_outer, " outer iterations.")
    
       # Calculate weighted basis matrices for location and scale
       weighted_Z_loc <-

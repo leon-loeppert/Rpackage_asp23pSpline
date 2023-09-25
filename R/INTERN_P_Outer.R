@@ -250,9 +250,7 @@ outer <-
       }
       if (outer_i == maxit_outer) {
         if (trace) {
-          cat("Maximum number of outer iterations reached.\n")
-          cat("------------------------------------------------------------------------\n")
-          
+          cat("Maximum number of outer iterations reached. No convergence.\n")
         }
         converged <- FALSE
         break
