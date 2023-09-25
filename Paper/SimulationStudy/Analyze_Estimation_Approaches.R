@@ -7,6 +7,7 @@ library(dplyr)
 library(ggplot2)
 library(ggpubr)
 library(cowplot)
+library(foreach)
 
 ## Load metrics
 metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-16_1231", 
@@ -223,22 +224,22 @@ ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.p
        plot = combi_plot, width = 3900, height = 2800, units = "px", bg = "white")
 
 #############################
-library(foreach)
+
 
 RunEstimationApproaches <- 
-  function(n_vec, n_sim = 400, poly_degree) {
+  function(n_vec, n_sim = 400, poly_degree, x, params) {
     # Record start time for the simulation study
     start_time <- Sys.time()
     time_elapsed <- NA
     
     # Functions for calculating real values of mu and sigma:
     RealMu <- function(x, params) {
-        mu <- asp23pSpline::GenerateData(x = x, params = params, #sorted = TRUE, 
+        mu <- GenerateData(x = x, params = params, #sorted = TRUE,
                                          randomness = FALSE)$y
         return(mu)
       }
     RealSigma <- function(x, params) {
-        sigma <- asp23pSpline::GenerateData(x = x, params = params, #sorted = TRUE, 
+        sigma <- GenerateData(x = x, params = params, #sorted = TRUE, 
                                             dgp_scale_only = TRUE, randomness = FALSE)$y
         return(sigma)
       }
@@ -268,6 +269,8 @@ RunEstimationApproaches <-
         # Generate data
         y <- data$y
         
+        
+          
           # Estimate linear Model ---
           model <- lmls(y ~ poly(x,poly_degree), ~x, data = data)
           summary_model <- summary(model)
@@ -291,7 +294,7 @@ RunEstimationApproaches <-
           #
           
           mu_values <- model$fitted$location
-          sigma_values <- modelP$fitted$scale
+          sigma_values <- model$fitted$scale
           
         
         
@@ -461,22 +464,91 @@ RunEstimationApproaches <-
 
 #############################
 
-z = data$x
-n_vec = c(50, 100, 250, 500, 800, 1200, 1500)
-simulation_runs = 400
-n_functions = 1
-params = attributes(metrics_func6)$DGP_parameters
+
+n_vec = c(50, 150,300,500,1000,2000)
 estimation_approach = c("PM","B-Spline","P-Spline")
+max_polydegree = 8
+metrics_list <- list(metrics_func1,metrics_func2,metrics_func3,metrics_func4,
+                 metrics_func5)
 
-
+res_list <- vector(mode = 'list',length = 5)
+names(res_list) <- c("metric1", "metric2","metric3","metric4","metric5")  
 list_save <- vector(mode = 'list', length = 8)
-for (poly_degree in 1:8) {
+names(list_save) <- c("degree1","degree2","degree3","degree4","degree5","degree6","degree7","degree8")
+for (i in 1:length(metrics_list)) {
+for (poly_degree in 1:max_polydegree) {
+  params = attributes(metrics_list[[i]])$DGP_parameters
+  data <- GenerateData(params = params, 
+                       n = 500, randomness = TRUE, min = 0, max = 25)
   message("########################################")
-  message(paste0("---",estimation_approach[i]," degree: ", poly_degree,"--------"))
+  message(paste0("---",estimation_approach[1]," degree: ", poly_degree,"--------"))
   message("########################################")
   list_save[[poly_degree]] <- RunEstimationApproaches(n_vec, n_sim = 40,
-                                    poly_degree = poly_degree)
+                                    poly_degree = poly_degree, data$x, params = params)
 }
+  res_list[[i]] <- list_save
+}
+
+
+res_list
+
+#----------------------
+
+latex_output_performance_measurement_poly <- function(res_list) {
+  
+  met_t2 <- list()
+  met_t4 <- list()
+  met_t8 <- list()
+  
+  result <- list()
+  
+  for(i in 1:length(res_list)) {
+    if(i == 1) {
+    latex_text2 = ""
+    latex_text4 = ""
+    latex_text8 = ""
+    }
+    met_data_degree2 <- as.data.frame(res_list[[i]]$degree2)%>% filter(n == 150 | n == 1000 | n == 2000) %>%
+        select(n, avg_bias_mu, avg_ese_mu,avg_mse_mu)
+    met_data_degree4 <- as.data.frame(res_list[[i]]$degree4)%>% filter(n == 150 | n == 1000 | n == 2000) %>%
+      select(n, avg_bias_mu, avg_ese_mu,avg_mse_mu)
+    met_data_degree8 <- as.data.frame(res_list[[i]]$degree8)%>% filter(n == 150 | n == 1000 | n == 2000) %>%
+      select(n, avg_bias_mu, avg_ese_mu,avg_mse_mu)
+    
+    
+    met_t2[[i]] <- t(met_data_degree2)
+    met_t4[[i]] <- t(met_data_degree4)
+    met_t8[[i]] <- t(met_data_degree8)
+    
+    latex_text2 <-
+      paste0(latex_text2,
+             i," & ", round(met_t2[[i]][2,1],2)," & ", round(met_t2[[i]][2,2],2)," & ", round(met_t2[[i]][2,3],2)," & ",
+             round(met_t2[[i]][3,1],2)," & ", round(met_t2[[i]][3,2],2)," & ", round(met_t2[[i]][3,3],2)," & ",
+             round(met_t2[[i]][4,1],2)," & ", round(met_t2[[i]][4,2],2)," & ", round(met_t2[[i]][4,3],2), " \\\\ ")
+    latex_text4 <-
+      paste0(latex_text4,
+             i," & ", round(met_t4[[i]][2,1],2)," & ", round(met_t4[[i]][2,2],2)," & ", round(met_t4[[i]][2,3],2)," & ",
+             round(met_t4[[i]][3,1],2)," & ", round(met_t4[[i]][3,2],2)," & ", round(met_t4[[i]][3,3],2)," & ",
+             round(met_t4[[i]][4,1],2)," & ", round(met_t4[[i]][4,2],2)," & ", round(met_t4[[i]][4,3],2), " \\\\ ")
+    latex_text8 <-
+      paste0(latex_text8,
+             i," & ", round(met_t8[[i]][2,1],2)," & ", round(met_t8[[i]][2,2],2)," & ", round(met_t8[[i]][2,3],2)," & ",
+             round(met_t8[[i]][3,1],2)," & ", round(met_t8[[i]][3,2],2)," & ", round(met_t8[[i]][3,3],2)," & ",
+             round(met_t8[[i]][4,1],2)," & ", round(met_t8[[i]][4,2],2)," & ", round(met_t8[[i]][4,3],2), " \\\\ ")
+  }
+    list_result <- list(latex_text2, latex_text4, latex_text8)
+  return(list_result)
+  
+}
+
+latex_output <- latex_output_performance_measurement_poly(res_list)
+for(i in 1:length(latex_output)) {
+  cat(latex_output[[i]], 
+      file = paste(sep="","./Paper/Tables/PerformanceMeasurement/Performance_Measure_poly",i,".txt"))
+}
+
+
+#one_res <- RunEstimationApproaches(n_vec, n_sim = 40,poly_degree = 1)
 
 #----------------------
 # plot metric
@@ -534,7 +606,7 @@ plot_metric_estimation_approaches("mse", type = poly_degree,
 plot_metric_estimation_approaches("ese", type = poly_degree, 
                                   look_at = list_save[[poly_degree]]$avg_ese_mu,
                                   param = "mu", list_save[[poly_degree]])
-#----------------------
+#----------------------Polyonomial------
 
 combined_data <- do.call(rbind, list_save)
 source_names <- rep(paste0("degree", 1:length(list_save)), each = nrow(list_save[[1]]))
@@ -561,7 +633,7 @@ compare_metrics <-
     
     plt <-
       ggplot(data, aes(x = n, y = interest, col = Source) )+ #, fill = Source)) +
-      geom_line(size =1) +
+      geom_line(size = 0.8) +
       geom_hline(yintercept = 0, linetype = "dashed") +
       labs(
         title = title,
@@ -575,6 +647,8 @@ compare_metrics <-
   }
 
 comp_poly <- compare_metrics("bias","mu",combined_data)
+
+
 ggsave("./Paper/Graphics/Comparison_Estimation/Estimation_combipoly_bias_mu.png", , 
        plot = comp_poly, width = 2800, height = 3100, units = "px", bg = "white")
 
@@ -587,3 +661,10 @@ compare_metrics("mse","mu",combined_data)
 
 compare_metrics("ese","mu",combined_data)
 compare_metrics("ese","sigma",combined_data)
+
+
+#############################
+
+
+
+#############################
