@@ -1,5 +1,10 @@
 \section{Simulation Study} \label{6:SimulationStudy} 
-Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals. To run the simulation study, we implemented Pierre L'Ecuyer's 'RngStreams' multiple streams (\cite{LEcuyer.1999}). With multiple streams, we work with parallel computations. The distinct stream ensures that the generated random number remains independent and the results do not depend on the number of workers employed \cite{LEcuyer.1999}.
+Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals. 
+
+Within our simulation study we aim to address three main research inquiries. We examine the behaviour of performance measurements with increasing $n_{obs}$: Do these measurements decline as $n_{obs}$ increases? 
+Secondly, we compare the B-Splines and P-Splines: Is the estimation provided through P-Splines superior to B-Splines? Lastly, we explore at multiple approaches for estimating the data: Is the non-parametric spline approach better than polynomials of varying degrees?
+
+To run the simulation study, we implemented Pierre L'Ecuyer's 'RngStreams' multiple streams (\cite{LEcuyer.1999}). With multiple streams, we work with parallel computations. The distinct stream ensures that the generated random number remains independent and the results do not depend on the number of workers employed \cite{LEcuyer.1999}.
 
 \subsection{Study design}
 
@@ -21,7 +26,6 @@ The estimates we are looking at are $\bm{\hat{\mu}} = \left[\hat{\mu_{1}}, \dots
 \textbf{Methods: }\\
 We calculate $\bm{\hat{\mu}}$ and $\bm{\hat{\sigma}}$ with the implemented RS-Algorithm. This is realized in the function \texttt{EstimateSplines()} (as described in Section \ref{5:Package_Usage}). 
 
-\newpage
 \textbf{Performance measurements: } \\
 To evaluate the performance, we calculate the measurements for bias, empirical standard error, and mean squared error for mu \bm{$\mu$} and for \bm{$\sigma$} while looking at different numbers of observations. Furthermore, we want to compare the behavior of B- and P-spline in terms of the named measurements.  
 We look at the quality of performance using the following measurements:
@@ -62,11 +66,11 @@ Nevertheless, the following should be emphasized: P-splines achieve this converg
 	\centering
  \setlength{\textfloatsep}{2pt}
 	\includegraphics[width = 0.95\textwidth]{Graphics/6_SimStudy/performance_sigma_mu_B_P.png}
- \caption[Performance measurements bias and \textsc{Mse} for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-splines]{Results of the simulation study for six B-splines and P-splines for $\hat{\mu}$ and $\hat{\sigma}$. It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
+ \caption[Performance measurements bias and \textsc{Mse} for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-splines]{Results of the simulation study for five B-splines and P-splines for $\hat{\mu}$ and $\hat{\sigma}$. }%It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
 \end{figure}
 
 These figures collectively depict the convergence of the performance measurements by increasing $n$:
-$ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This shows the efficacy of the performance of our implemented P-spline estimation-
+$ \lim_{n \rightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This shows the efficacy of the performance of our implemented P-spline estimation-
 
 
 
@@ -96,11 +100,6 @@ $ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This
 %In the case of \textsc{Mse}, the B-spline starts at a higher level and increases initially. When looking at the \textsc{Mse} from the P-spline, there are also cases where the function is alternating but still running towards zero. Both splines approach zero with an increasing amount of observations. 
 
 
-
-
-
-
-
 \renewcommand{\arraystretch}{1.2}
 \begin{table}[H]
 \caption[Measured performance for $\mu$ of the P-splines during our Simulation Study]{Performance measured of $\mu$ over $n$ for the P-splines during our simulation study.}
@@ -111,11 +110,11 @@ $ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This
 \textbf{Function} & & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
 \cline{2-3}  \cline{4-6} \cline{7-11}
  & \textbf{n =}  & \textbf{150}   & \textbf{1000}   & \textbf{2000}     & \textbf{150}   & \textbf{1000}   & \textbf{2000}       & \textbf{150}   & \textbf{1000}   & \textbf{2000}    \\ \hline
-1 && 0.16 & 0.1 & 0.03 & 7.21 & 2.9 & 2.18 & 55.4 & 9.2 & 5.33 \\ 
-2 && -0.1 & -0.09 & -0.16 & 10.47 & 4.29 & 3.11 & 122.61 & 20.51 & 10.79 \\ 
-3 && 0.03 & 0.07 & -0.09 & 7.91 & 3.16 & 2.4 & 68.63 & 11.19 & 6.38 \\ 
-4 && 0.42 & -0.06 & -0.03 & 9.61 & 3.78 & 2.95 & 104.84 & 18.11 & 10.13 \\ 
-5 && 0.35 & 0.07 & -0.16 & 8.46 & 3.36 & 2.54 & 77.6 & 12.29 & 7 \\    \hline
+1 && 0.07 & 0 & 0.09 & 6.98 & 2.78 & 2.19 & 53.32 & 9.32 & 5.11 \\ 
+2 && -0.01 & 0 & -0.04 & 5.48 & 2.24 & 1.52 & 37.8 & 6.37 & 3.32 \\ 
+3 && 0.13 & -0.18 & 0.03 & 8.26 & 3.68 & 2.36 & 71.95 & 14.78 & 6.25 \\ 
+4 && 0.03 & -0.07 & -0.07 & 5.88 & 2.38 & 1.68 & 44.3 & 6.83 & 4.02 \\ 
+5 && -0.15 & -0.01 & -0.06 & 3.65 & 1.47 & 1.15 & 15.75 & 2.99 & 1.81 \\    \hline
 \end{tabular}
 \end{table}  
 
