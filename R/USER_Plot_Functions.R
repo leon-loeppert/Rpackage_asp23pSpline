@@ -11,6 +11,7 @@
 #' 
 #' @param Z basis matrix object. This is either manually calculated by \code{CreateBasis()}
 #' or can be extracted from the model output of \code{EstimateSplines()}: e.g., \code{model$basis_matrix$Z} or \code{model$weighted_basis$location}.
+#' @param data data.frame object or named list with columns/entries "x" and "y". When specified, the data points are shown behind the basis curves. Only allowed for weighted (and penalized) basis matrices.
 #' @param legend logical. Should a legend be shown? Need to be \code{FALSE} if you want to plot another \code{ggplot2} layer onto this plot.
 #' @return A \code{ggplot2} object showing the \eqn{d} basis functions of a basis matrix \code{Z} in different colors. 
 #' The title and caption contain information about possible transformations that have been applied as well as the knots and degree of the basis function.
@@ -18,9 +19,11 @@
 #' @references Fahrmeir, L., Kneib, T., Lang, S., & Marx, B. (2013). Regression: Models, Methods and Applications. SpringerLink Bücher. Berlin, Heidelberg: Springer.
 #' @examples
 #' library(asp23pSpline)
+#' 
 #' # Generate Data
 #' set.seed(9)
 #' data <- GenerateData(n = 500, min = 0, max = 25)
+#' 
 #' # Calculate basis matrix
 #' Z <- 
 #'   CreateBasis(
@@ -28,6 +31,7 @@
 #'     m = 30, 
 #'     l = 3
 #'     )
+#'     
 #' # Plot untransformed basis curves
 #' PlotBasisCurves(Z)
 #' # Estimate B-Spline
@@ -39,13 +43,17 @@
 #'     degree = 3,
 #'     trace = FALSE
 #'     )
+#'     
 #' # Plot weighted basis functions for location
 #' Z_weighted_loc <- modelB$weighted_basis$location
 #' PlotBasisCurves(Z_weighted_loc)
+#' 
+#' #' # Show data behind the plot
+#' PlotBasisCurves(Z_weighted_loc, data = modelB$data)
 #' @import ggplot2 
 #' @import cowplot
 #' @export PlotBasisCurves
-PlotBasisCurves <- function(Z, legend = FALSE) {
+PlotBasisCurves <- function(Z, data = NULL, legend = FALSE) {
   
   # Internal use for our paper only:
     # when legend = "paper" the "Note" below the plot is removed as well
@@ -103,6 +111,23 @@ PlotBasisCurves <- function(Z, legend = FALSE) {
     )) +
     theme_minimal() +
     theme(plot.title = element_text(hjust = 0.5))
+  
+  # Adding data behind the plot
+  if ((inherits(data, "data.frame") | inherits(data, "list")) & attributes(Z)$transformations != "none") {
+    if (attributes(Z)$transformations == "none") {
+      warning("An unweighted basis matrix was provided. Adding data points only possible for weighted (and penalized) basis matrices.")
+    }
+    if (inherits(data, "list")) {
+      data <- as.data.frame(data)
+    }
+    plt$layers <- 
+      c(geom_point(data = data, aes(x = x, y = y), alpha = 0.2, inherit.aes = FALSE), 
+        plt$layers)
+  } else if (!is.null(data)) {
+    warning("Data is not of class \"data.frame\". Ignoring input.")
+  }
+  
+  
 
   # Adding caption with basis matrix information
   l <- attrZ$degree
