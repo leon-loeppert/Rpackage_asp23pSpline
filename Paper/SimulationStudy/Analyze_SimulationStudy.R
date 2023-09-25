@@ -219,7 +219,7 @@ figure <-
                 )
 figure
 
-ggsave("./Paper/Graphics/5_Simstudy/PerformanceMeasurements/performance_sigma_mu_B_P.png", 
+ggsave("./Paper/Graphics/6_Simstudy/PerformanceMeasurements/performance_sigma_mu_B_P.png", 
        plot = figure, width = 2800, height = 3100, units = "px", bg = "white")
 
 #############################
