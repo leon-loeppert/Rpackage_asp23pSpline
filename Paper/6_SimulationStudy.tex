@@ -1,5 +1,5 @@
 \section{Simulation Study} \label{6:SimulationStudy} 
-Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals. To run the simulation study, we implemented Pierre L'Ecuyer's 'RngStreams' multiple streams (\cite{LEcuyer.1999}). With multiple streams, we work with parallel computations. The distinct stream ensures that the generated random number remains independent \cite{LEcuyer.1999}.
+Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals. To run the simulation study, we implemented Pierre L'Ecuyer's 'RngStreams' multiple streams (\cite{LEcuyer.1999}). With multiple streams, we work with parallel computations. The distinct stream ensures that the generated random number remains independent and the results do not depend on the number of workers employed \cite{LEcuyer.1999}.
 
 \subsection{Study design}
 
@@ -9,37 +9,8 @@ Therefore, we generate random data using the \textsc{Ademp} approach \citep{Morr
 Our simulation study aims to verify the correctness of our algorithm while testing multiple scenarios. We look at distinct sample sizes and data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements.
 
 \textbf{Data-generating mechanism: } \\
-As introduced in the Section~\ref{5:1:GenerateData} we defined a function to generate data. We use this data generating approach during our simulation study. We generate ten functions which each randomly generated parameters (see Table~\ref{Random_parameters}) within the defined intervals as seen in the Table~\ref{tab_GenerateData_intervals_DGP}. 
-%A function underlying the generation of the data for the simulation study is as follows:
-%
-%\begin{equation}
-%\label{formula_datageneration_1}
-%    \bm{a} *  x * \sin(\bm{b}*x) + \bm{c}*x + \bm{d} 
-%\end{equation}
-%where 
-%\begin{equation}
-% \epsilon \sim \mathcal{N}(0,\text{ }\exp(S(x))^2)
-% \label{formula_datageneration_2}
-%\end{equation}
-%and
-% \begin{equation}
-% \label{formula_datageneration_3}
-%     S(x) = e * \cos(f * (x - g)) + h),
-% \end{equation}
-%where the different variables are random but fixed numbers from defined intervals:
-%%intervalle angeben
-%\renewcommand{\arraystretch}{1.5}
-%\begin{table} [H]
-% \label{interval_datageneration_4}
-%    \begin{tabular}{l|llllll}  
-%    \textbf{parameters}\\
-%    function  & a $\in$ [1.5, 5.0] & b $\in$ [0.2, 0.6] & c $\in$ [-1.0, 3.0] & d $\in$ [-30.0, 50.0]  \\
-%    std. derivation & e $\in$ [0.3, 0.8] & f $\in$ [0.10, 0.15] & g $\in$  [0.0, 100.0] & h $\in$ [3.0, 3.5]  \\
-%    \end{tabular}
-%   
-%    \caption[Parameter intervals]{Defined intervals for the parameters to generate the data}
-%    \label{generating_parameters}
-%\end{table}
+As introduced in Section~\ref{5:1:GenerateData} we defined a function to generate data. We use this data-generating approach during our simulation study. We use \texttt{GenerateData()} to generate ten functions, each with another set of randomly generated parameters (see Table~\ref{Random_parameters}).
+
 By defining these intervals, we ensure the generated data covers different interesting edge cases and data that could be found in real-life scenarios.
 The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
 These ten functions form the basis of our following estimations of the splines. Furthermore, we look at different data sample sizes $n = \{50, 100, 200, 500, 800, 1500\}$.
@@ -58,15 +29,14 @@ We look at the quality of performance using the following measurements:
 \renewcommand{\arraystretch}{2}
 
 
-
+\renewcommand{\arraystretch}{1.7}
 \begin{table}[H]
     \centering
     \caption{Simulation study performance metrics}
     \noindent\makebox[\textwidth]{
-    \hspace{2pt}\begin{tabular}{|l|l|l|}
+    \hspace{2pt}\begin{tabular}{c|c|c}
     \hline
-         \textbf{Metric} & \textbf{Estimation for \bm{$\mu$}} & \textbf{Estimation for \bm{$\sigma$}} \\
-         \hline 
+         \textbf{Metric} & \textbf{Location} & \textbf{Scale} \\
          \hline
          Bias &  $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\mu}_\text{is} - \mu_i\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\sigma}_\text{is} - \sigma_i\right)$ \\
          ESE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \bar{\hat{\mu}}_{i\cdot})^2}\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \bar{\hat{\sigma}}_{i\cdot})^2}\right)$ \\
@@ -76,12 +46,12 @@ We look at the quality of performance using the following measurements:
     }
     \label{tab:formulas_metrics}
 \end{table}
-
-It is crucial to add that variance and bias can not be decreased simultaneously - a trade-off. While introducing the P-spline method, the bias of the function $\hat{f}(z)$ decreases when the bandwidth defined by $\lambda$ decreases. Thus, a lower bias is associated with a smaller $\lambda$ (~\cite{Fahrmeir.2013}).
+In the formulae, $n_\text{sim}$ depicts the number of simulation runs and $n_\text{obs}$ the number of observations. In $n_\text{sim}$ simulation runs, we calculate the bias, empirical standard error, and mean squared error for each component $\theta_i = \left[\mu_i, \sigma_i\right]'$, which are then averaged over the simulation runs. This yields a vector of performance measures. Subsequently, we average these performance measures over the $n_\text{obs}$ observations to assess the overall performance of our models.
+It is crucial to add that variance and bias can not be decreased simultaneously - a trade-off. While introducing the P-spline method, the bias of the function $\hat{f}(z)$ decreases when the bandwidth defined by $\lambda$ decreases. Thus, a lower bias is associated with a smaller $\lambda$~\citep{Fahrmeir.2013}.
 
 \subsection{Results}
 %%%%%
-With the function \texttt{RunSimulationStudy()} which takes the vector of the sample sizes, the number of simulation runs, and the number of different randomly generated functions as in (\ref{formula_datageneration_1}-\ref{formula_datageneration_3}) defined, we simulate different scenarios to test our package. At the beginning of this process, we carefully choose a seed for reproducibility.
+With the function \texttt{RunSimulationStudy()} which takes the vector of the sample sizes, the number of simulation runs, and the number of different randomly generated functions as in the equations \eqref{eq_GenerateData_DGP_1} to \eqref{eq_GenerateData_DGP_3} defined, we simulate different scenarios to test our package. At the beginning of this process, we carefully choose a seed for reproducibility.
 Define the spline parameters - number of knots and degree of the basis functions.
 
 The graphic offers an overview of our B- and P-spline performance measurements. Comparing the different highlighted spline approaches, the superiority of the performance of the P-splines is visible. While investigating six different functions, we can see that by increasing the number of simulated data points $n$, the performance metrics for all spline estimations gradually converge toward zero. 
@@ -145,8 +115,7 @@ $ \lim_{n \hookrightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This
 2 && -0.1 & -0.09 & -0.16 & 10.47 & 4.29 & 3.11 & 122.61 & 20.51 & 10.79 \\ 
 3 && 0.03 & 0.07 & -0.09 & 7.91 & 3.16 & 2.4 & 68.63 & 11.19 & 6.38 \\ 
 4 && 0.42 & -0.06 & -0.03 & 9.61 & 3.78 & 2.95 & 104.84 & 18.11 & 10.13 \\ 
-5 && 0.35 & 0.07 & -0.16 & 8.46 & 3.36 & 2.54 & 77.6 & 12.29 & 7 \\ 
-6 && 0.22 & -0.01 & -0.06 & 10.57 & 4.34 & 3.28 & 120.69 & 21.27 & 12.02 \\   \hline
+5 && 0.35 & 0.07 & -0.16 & 8.46 & 3.36 & 2.54 & 77.6 & 12.29 & 7 \\    \hline
 \end{tabular}
 \end{table}  
 

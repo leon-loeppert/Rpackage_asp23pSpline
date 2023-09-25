@@ -111,6 +111,7 @@ basicstyle=\small}
 \bibliography{Bibliography/bibliotheque} \addcontentsline{toc}{section}{References}
 
 % Appendix
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}} % only first level in ToC
 \begin{appendices}
     \setcounter{figure}{0}
     \renewcommand{\thefigure}{A.\arabic{figure}}

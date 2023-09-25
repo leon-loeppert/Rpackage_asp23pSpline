@@ -83,7 +83,7 @@ As we will see in Section~\ref{4.4:Implementation_P-Spline}, the P-spline fittin
 \vspace{-18pt}
 
 To address the issue of overshooting the maximum of the likelihood \citet{Stasinopoulos.2017} propose integrating a tuning mechanism right after the computation of the respective predictor (line 11). Their suggestion involves calculating the updated predictor as a weighted average between the predictor from the previous and the one obtained from the current iteration:
-\begin{equation}
+\begin{equation} \label{eq_tuning}
     \psi \hat{\bm{\eta}}_p^{(i)} + (1-\psi)\hat{\bm{\eta}}_p^{(i-1)}.
 \end{equation}
 In this equation, $\psi$ serves as a step size parameter that could, for instance, be halved after each iteration until a certain predefined iteration is attained.

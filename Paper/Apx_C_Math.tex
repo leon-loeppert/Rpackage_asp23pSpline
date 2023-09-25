@@ -1,5 +1,5 @@
 \section{Derivations and Formulae} \label{A3:Mathematical_Derivations}
-\subsection*{First Derivatives and Higher-Order Derivatives of B-Splines}
+\subsection{First Derivatives and Higher-Order Derivatives of B-Splines}
 \label{FirstAndHigherOrderDerivativesSplines}
 We start with the first derivative, one individual basis function of degree $l = 2$:
 \begin{align} \label{derivatives}
@@ -78,7 +78,7 @@ l = \log\left(\mathcal{L}(y_i \, | \, \mu_i, \sigma_i)\right) &=   \log\left(\pr
 &= -\frac{n}{2}\log2\pi - \sum_{i=1}^{n}\log{\sigma_i} - \frac{1}{2}\sum_{i=1}^n \frac{(y_i - \mu_i)^2}{\sigma_i^2}
 \end{align}
 
-\subsection*{Derivation of Score Functions} \label{apx_derive_score}
+\subsection{Derivation of Score Functions} \label{apx_derive_score}
 The score function for the predictor of the $p$th parameter can be calculated using the chain rule \citep{Stasinopoulos.2017}:
 \begin{equation}
     \bm{u}_p \coloneq s_p(\bm{\theta}) = \frac{\partial l}{\partial \bm{\eta}_p} = \left(\frac{\partial l}{\partial \bm{\theta}_p}\right) \circ  \left(\frac{\partial \bm{\theta}_p}{\partial \bm{\eta}_p}\right)
@@ -88,7 +88,7 @@ The operator "$\circ$" represents elementwise multiplication (Hadamard product).
     u_{pi} = \frac{\partial l_i}{\partial \eta_{pi}} =  \frac{\partial l_i}{\partial \theta_{pi}} \cdot \frac{\partial \theta_{pi}}{\partial \eta_{pi}}
 \end{equation}
 
-\subsubsection*{Score Function for Location}
+\subsubsection{Score Function for Location}
 For $\theta_{1i} = \mu_i$ and $\eta_{1i} = \mu_i$ we get:
 \begin{align}
     u_{1i} = \frac{\partial l_i}{\partial \eta_{1i}} &= \frac{\partial l_i}{\partial \mu_i} \cdot \frac{\partial \mu_i}{\partial \mu_i} = \frac{\partial l_i}{\partial \mu_i} \cdot 1 \\
@@ -102,7 +102,7 @@ In matrix notation:
 \end{equation}
 
 
-\subsubsection*{Score Function for Scale}
+\subsubsection{Score Function for Scale}
 For $\theta_{2i} = \sigma_i$ and $\eta_{2i} = \log{(\sigma_i)}$, using the quotient rule, we get:
 \begin{align}
     u_{2i} = \frac{\partial l_i}{\partial \eta_{2i}} &= \frac{\partial l_i}{\partial \sigma_i} \cdot \frac{\partial \sigma_i}{\partial \log{(\sigma_i)}} = \frac{\partial l_i}{\partial \sigma_i} \cdot \sigma_i \notag\\
@@ -117,8 +117,8 @@ In matrix notation:
 \end{equation}
 where $\bm{1}_n$ denotes a vector of ones with length $n$.
 
-\subsection*{Other Initialization Methods} \label{apx_init_methods}
-\subsubsection*{Ordinary Least Squares}
+\subsection{Other Initialization Methods} \label{apx_init_methods}
+\subsubsection{Ordinary Least Squares}
 An initial estimate for $\bm{\eta}_1$ can be obtained using the fitted values from a simple OLS mean regression:
 \begin{equation}
     \hat{\bm{\eta}}_1^{(0)} = \hat{\bm{\mu}}^{(0)} = \left(\bm{Z'Z}\right)^{-1}\bm{Z'y},
@@ -129,7 +129,7 @@ where $\bm{Z}$ is the basis matrix of dimensions $n \times d$ and $\bm{y}$ the v
     \hat{\bm{\eta}}_2^{(0)} &= \log\left(\hat{\bm{\sigma}}^{(0)}\right).
 \end{align}
 
-\subsubsection*{Sample Statistics}
+\subsubsection{Sample Statistics}
 This method straightforwardly uses the constant arithmetic mean and standard deviation of the dependent variable as an initialization for the location and scale parameters:
 \begin{align}
     \bar{y} = \frac{1}{n}\sum^n_{i = 1} y_i &\text{ and } sd = \sqrt{\frac{1}{n-1} \sum_{i=1}^{n} (y_i - \bar{y})^2} \\

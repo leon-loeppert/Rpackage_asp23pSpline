@@ -62,17 +62,18 @@
 \usepackage{here}%lädt das Paket zum Erzwinge n der Grafikposition
 \usepackage{floatflt}%Bilder im Fließtext
 
+\usepackage{framed}
 \usepackage{epstopdf}
 \usepackage{listings}
 \usepackage{fancyref}
-\definecolor{light-gray}{gray}{0.95}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
 \definecolor{codegray}{rgb}{0.2,0.2,0.2}
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codered}{rgb}{0.8,0.25,0.33}
 \definecolor{codeblue}{rgb}{0,0.58,0.71}
+\newcommand{\mymacro}[1]{\smash{#1}}
 \lstdefinestyle{mystyle}{
-    backgroundcolor=\color{white},
+    backgroundcolor = \color{Background},
     commentstyle=\color{codegray},
     keywordstyle=\color{codegray},
     numberstyle=\tiny\color{codegray},
@@ -86,11 +87,34 @@
     numbersep=2pt,
     showspaces=false,
     showstringspaces=false,
-    xleftmargin=0.1cm
+    xleftmargin=0.1cm,
+    numberstyle=\mymacro
     %showtabs=false,
     %tabsize=2
 }
 \lstset{style=mystyle}
-\renewcommand{\lstlistingname}{Code}
+
+\definecolor{darkgreen}{RGB}{32, 175, 42}
+\definecolor{darkblue}{RGB}{6, 64, 255}
+\definecolor{numbers}{RGB}{214, 0, 102}
+\definecolor{Background}{rgb}{0.96,0.97,1}
+
+\lstdefinestyle{RStyle}{
+    basicstyle=\small\ttfamily\linespread{0.93}\selectfont,
+    backgroundcolor = \color{Background},
+    stringstyle=\color{darkgreen},
+    otherkeywords={0,1,2,3,4,5,6,7,8,9, -},
+    morekeywords={TRUE,FALSE},
+    numberstyle=\tiny\color{numbers},
+    deletekeywords={data,frame,length,as,character, trace, order, outer, quantile, matrix},
+    keywordstyle=\color{darkblue},
+    keywordstyle = [2]{\color{numbers}},
+    morekeywords=[2]{0,1,2,3,4,5,6,7,8,9, e, -},
+    commentstyle=\color{darkgreen},
+    captionpos=t
+}
+
+
+\renewcommand{\lstlistingname}{R Code}
 
 \usemintedstyle{autumn}

@@ -73,7 +73,7 @@ An alternative approach to avoid the meticulous fine-tuning of knots and the deg
 \begin{equation}
 \lambda_p\int \left(f_p''(x)\right)^2 dx.
 \end{equation}
-These derivatives measure the function's curvature and offer insights into its level of "wiggliness" at a given level of $x$. By penalizing high values, it is possible to prevent large jumps, i.e., the higher the value of the regularization parameter $\lambda$, the smoother the estimated spline will be. Consequently, values of $\lambda \rightarrow \infty$ result in a polynomial of degree $r-1$ (for $r=2$ a linear function), and for $\lambda = 0$, no penalization takes place and we result in the original B-spline \citep{Fahrmeir.2013}.
+These derivatives measure the function's curvature and offer insights into its level of "wiggliness" at a given level of $x$. By penalizing high values, it is possible to prevent large jumps, i.e., the higher the value of the regularization parameter $\lambda$, the smoother the estimated spline will be. Consequently, values of $\lambda \rightarrow \infty$ result in a polynomial of degree $r-1$ (for $r=2$ a linear function), and for $\lambda = 0$, no penalization takes place, and we result in an original B-spline \citep{Fahrmeir.2013}.
 
 It has been discovered that an effective approximation for these derivatives involves the second difference of the basis function coefficients, which modifies the penalty term to:
 \begin{equation}
@@ -92,7 +92,7 @@ with the unique solution for the estimate of the $p$th parameter coefficient bei
 \end{equation}
 \citep{Eilers.2021}.
 
-Using the same data-generating process as in Figures~\ref{fig_InfluenceDegree} and~\ref{fig_InfluenceKnots}, Figure~\ref{fig_psplines_knots_degree_influnce} demonstrates that even with a substantial increase in knots and degrees, the P-spline curves exhibit only minimal differences. Moreover, these changes primarily pertain to the scale parameter.
+Using the same data-generating process as in Figures~\ref{fig_InfluenceDegree} and~\ref{fig_InfluenceKnots}, Figure~\ref{fig_psplines_knots_degree_influnce} demonstrates that even with a substantial increase in knots and degrees, the fitted P-spline curves exhibit only minimal differences. Moreover, these changes primarily pertain to the scale parameter.
 
 \begin{figure} [H]
     \centering
