@@ -28,13 +28,24 @@ combined_data$Source <- factor(source_names)
 
 ############################# analyse the metrices and latex output------
 metarray <- list(metrics_func1,metrics_func10,metrics_func5,metrics_func8,
-                 metrics_func9)#,metrics_func7,metrics_func8,
-                 #metrics_func9,metrics_func10)
+                 metrics_func9)
 
 #generate the Output for the latex file
 # 100,800,1500
 #bias, ese,mse
 # mu or sigma
+
+#metrics_func1
+#metrics_func5
+#metrics_func8
+#metrics_func9
+#metrics_func10
+
+#round(attributes(metrics_func1)$DGP_parameters,2)
+#round(attributes(metrics_func5)$DGP_parameters,2)
+#round(attributes(metrics_func8)$DGP_parameters,2)
+#round(attributes(metrics_func9)$DGP_parameters,2)
+#round(attributes(metrics_func10)$DGP_parameters,2)
 
 latex_output_performance_measurement <- function(interest) {
   
@@ -120,7 +131,7 @@ plot_EstimationApproaches <- function(col1,col2,poly_degree,title,data) {
 ############################# Compare different estimation approaches------
 
 set.seed(4)
-data <- GenerateData(params = attributes(metrics_func6)$DGP_parameters, n = 500,
+data <- GenerateData(params = attributes(metrics_func8)$DGP_parameters, n = 500,
                      randomness = TRUE,
                      min = 0, max = 25)
 PlotSplines(data)
@@ -153,6 +164,13 @@ plotPM4 <- plot_EstimationApproaches("darkorchid4","darkorchid",#"darkgreen","li
 
 ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM4_plot.png", 
        plot = plotPM4, bg = "white",unit = "px", width = 3900, height = 2800)
+#----------------------polynomial estimation (6)----
+
+plotPM6 <- plot_EstimationApproaches("darkorchid4","darkorchid",#
+                                     poly_degree = 6, "Polynomial Model (Degree 6)", data)
+plotPM6
+ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_PM6_plot.png", 
+       plot = plotPM6, bg = "white",unit = "px", width = 3900, height = 2800)
 #----------------------polynomial estimation (8)----
 
 plotPM8 <- plot_EstimationApproaches("darkorchid4","darkorchid",#
@@ -217,9 +235,9 @@ ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_P_plot.png"
        plot = plotP, width = 3900, height = 2800, units = "px", bg = "white")
 #############################
 
-combi_plot <- ggarrange(plotLM,plotPM4,plotB, plotP,
+combi_plot <- ggarrange(plotLM,plotPM6,plotB, plotP,
                         ncol = 2, nrow = 2)
-
+combi_plot
 ggsave("./Paper/Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png",
        plot = combi_plot, width = 3900, height = 2800, units = "px", bg = "white")
 
