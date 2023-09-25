@@ -10,8 +10,8 @@ library(cowplot)
 library(foreach)
 
 ## Load metrics
-metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-16_1231", 
-                           pattern = "^metrics_func", full.names = TRUE)
+metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-25_0815", 
+                           pattern = "^metrics_func", full.names = TRUE)[c(1,2,6,9,10)]
 for (i in 1:length(metrics_data)) {
   assign(
     tools::file_path_sans_ext(basename(metrics_data))[i],
@@ -21,14 +21,14 @@ for (i in 1:length(metrics_data)) {
 
 
 # Combine data for plotting
-metrics_names <- ls(pattern = "^metrics_f")
+metrics_names <- ls(pattern = "^metrics_f")[c(1,2,6,9,10)]
 combined_data <- do.call(rbind, lapply(metrics_names, get))
 source_names <- rep(paste0("Func", 1:length(metrics_names)), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
 
 ############################# analyse the metrices and latex output------
-metarray <- list(metrics_func1,metrics_func2,metrics_func3,metrics_func4,
-                 metrics_func5,metrics_func6)#,metrics_func7,metrics_func8,
+metarray <- list(metrics_func1,metrics_func10,metrics_func5,metrics_func8,
+                 metrics_func9)#,metrics_func7,metrics_func8,
                  #metrics_func9,metrics_func10)
 
 #generate the Output for the latex file

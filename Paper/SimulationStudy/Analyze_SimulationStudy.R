@@ -3,6 +3,7 @@
 # Plotting metrics value (y-axis) over different n (x- axis) (One plot per metric)----
 ############################################
 
+
 library(dplyr)
 library(ggplot2)
 library(ggpubr)
@@ -10,7 +11,7 @@ library(cowplot)
 
 ## Load metrics
 metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-25_0815", 
-                           pattern = "^metrics_func", full.names = TRUE)[c(1,3,4,5,6)]
+                           pattern = "^metrics_func", full.names = TRUE)[c(1,2,6,9,10)]
 for (i in 1:length(metrics_data)) {
   assign(
     tools::file_path_sans_ext(basename(metrics_data))[i],
@@ -19,12 +20,26 @@ for (i in 1:length(metrics_data)) {
 }
 
 
+
 # Combine data for plotting
-metrics_names <- ls(pattern = "^metrics_f")[c(1,3,4,5,6)]
+metrics_names <- ls(pattern = "^metrics_f")[c(1,2,6,9,10)]
 combined_data <- do.call(rbind, lapply(metrics_names, get))
 #source_names <- rep(paste0("Func", 1:5), each = nrow(get(metrics_names[1])))
 source_names <- rep(paste0("Func", 1:length(metrics_names)), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
+
+
+#metrics_func1
+#metrics_func5
+#metrics_func8
+#metrics_func9
+#metrics_func10
+
+#round(attributes(metrics_func1)$DGP_parameters,2)
+#round(attributes(metrics_func5)$DGP_parameters,2)
+#round(attributes(metrics_func8)$DGP_parameters,2)
+#round(attributes(metrics_func9)$DGP_parameters,2)
+#round(attributes(metrics_func10)$DGP_parameters,2)
 
 # Plot Function for plotting metrics vs. n:
 plot_metric <-
