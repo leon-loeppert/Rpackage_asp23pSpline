@@ -177,7 +177,7 @@ PlotBasisCurves <- function(Z, data = NULL, legend = FALSE) {
 #' Plot Splines, DGP, and data
 #'
 #' @description
-#' Plot location and scale of B- and P-Splines as well as the generated data, and optionally the data generating process (\emph{DGP}).
+#' Plot fitted values of location and scale (using B- and P-Splines) as well as the generated data, and optionally the data generating process (\emph{DGP}) if the data employed comes from \code{GenerateData()}.
 #' Implements the calculation of confidence intervals around the mean.
 #' Useful for comparison of the fitted values for location and scale between B- and P-Splines.
 #' Can also be used for a graphical assessment of the P-Spline optimization algorithm by comparing the estimated Spline with its underlying data generating process. Titles and legend adjust automatically depending on the chosen input arguments.
