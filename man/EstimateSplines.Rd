@@ -116,7 +116,7 @@ Our method uses a Quasi-Newton scoring algorithm using Weighted Least Squares (\
 However, the estimation of P-Splines completely follows and RS-algorithm of Stasinopoulos et al. (2017).
 After initialization (e.g., PWLS, OLS, sample statistics, ...), within outer iterations 
 two inner optimization algorithms for the location \eqn{\mu} and the scale parameter \eqn{\sigma} take place, respectively.
-The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017).  First, while the location parameter is optimized, the distribution parameter is held constnat. This optimziation is performed iteratively via Iteratively Reweighted Least Squares, Quasi-Newton-Scoring and backfitting.
+The inner iterations are performed just like in the RS-algorithm of Stasinopoulos et al. (2017).  First, while the location parameter is optimized, the distribution parameter is held constant. This optimziation is performed iteratively via Iteratively Reweighted Least Squares, Quasi-Newton-Scoring and backfitting.
 After convergence the second step of an inner optimization is to find the optimal smoothness penalty parameter \eqn{\lambda} based on the minimization of a chosen target function. These are based on an in-sample goodness of fit criterion like \emph{GAIC} or \emph{GCV/MSE}.
 We optimize the smoothness parameter \eqn{\lambda} using the \emph{BFGS} algorithm from the R \code{optim()} function. Lastly, the respective parameter is updated using PWLS. Afterwards, the same optimization procedure is repeated for the scale parameter.
 The outer iterations and consequently the algorithm stops when the global deviance between two outer iterations converges. When this is the case, the penalized maximum-likelihood estimates are found for 
