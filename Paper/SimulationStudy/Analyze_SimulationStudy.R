@@ -10,7 +10,7 @@ library(cowplot)
 
 ## Load metrics
 metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-25_0815", 
-                           pattern = "^metrics_func", full.names = TRUE)
+                           pattern = "^metrics_func", full.names = TRUE)[c(1,3,4,5,6)]
 for (i in 1:length(metrics_data)) {
   assign(
     tools::file_path_sans_ext(basename(metrics_data))[i],
@@ -20,8 +20,9 @@ for (i in 1:length(metrics_data)) {
 
 
 # Combine data for plotting
-metrics_names <- ls(pattern = "^metrics_f")
+metrics_names <- ls(pattern = "^metrics_f")[c(1,3,4,5,6)]
 combined_data <- do.call(rbind, lapply(metrics_names, get))
+#source_names <- rep(paste0("Func", 1:5), each = nrow(get(metrics_names[1])))
 source_names <- rep(paste0("Func", 1:length(metrics_names)), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
 
