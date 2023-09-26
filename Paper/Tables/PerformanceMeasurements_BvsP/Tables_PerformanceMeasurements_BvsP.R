@@ -20,24 +20,21 @@ for (i in 1:length(metrics_data)) {
 
 # Combine data for plotting
 metrics_names <- ls(pattern = "^metrics_f")
+metrics_names[11] <- metrics_names[2]
+metrics_names <- metrics_names[-2]
 combined_data <- do.call(rbind, lapply(metrics_names, get))
 #source_names <- rep(paste0("Func", 1:5), each = nrow(get(metrics_names[1])))
 source_names <- rep(1:length(metrics_names), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
 
 # Filter functions
-selected_functions <- c(1, 5, 6, 9, 10)
+selected_functions <- c(3, 4, 5, 7, 9)
 combined_data <-
   combined_data %>% 
   filter(
     Source %in% selected_functions
   )
 combined_data$Source <- factor(rep(seq_along(selected_functions), each = nrow(get(metrics_names[1]))))
-
-#generate output tables for the latex file
-# parameters: mu and sigma
-# measures: bias, ese, mse
-# n: 100,800,1500
 
 
 latex_output_performance_measurements <- function(data = combined_data, interest, n_vec) {
