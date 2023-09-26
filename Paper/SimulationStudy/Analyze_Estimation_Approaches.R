@@ -11,7 +11,7 @@ library(foreach)
 
 ## Load metrics
 metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-25_0815", 
-                           pattern = "^metrics_func", full.names = TRUE)[c(1,2,6,9,10)]
+                           pattern = "^metrics_func", full.names = TRUE)
 for (i in 1:length(metrics_data)) {
   assign(
     tools::file_path_sans_ext(basename(metrics_data))[i],
@@ -21,76 +21,23 @@ for (i in 1:length(metrics_data)) {
 
 
 # Combine data for plotting
-metrics_names <- ls(pattern = "^metrics_f")[c(1,2,6,9,10)]
+metrics_names <- ls(pattern = "^metrics_f")
 combined_data <- do.call(rbind, lapply(metrics_names, get))
-source_names <- rep(paste0("Func", 1:length(metrics_names)), each = nrow(get(metrics_names[1])))
+#source_names <- rep(paste0("Func", 1:5), each = nrow(get(metrics_names[1])))
+source_names <- rep(1:length(metrics_names), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
 
-############################# analyse the metrices and latex output------
-metarray <- list(metrics_func1,metrics_func10,metrics_func5,metrics_func8,
-                 metrics_func9)
+# Filter functions
+selected_functions <- c(1, 5, 6, 9, 10)
+combined_data <-
+  combined_data %>% 
+  filter(
+    Source %in% selected_functions
+  )
+combined_data$Source <- factor(rep(seq_along(selected_functions), each = nrow(get(metrics_names[1]))))
 
-#generate the Output for the latex file
-# 100,800,1500
-#bias, ese,mse
-# mu or sigma
 
-#metrics_func1
-#metrics_func5
-#metrics_func8
-#metrics_func9
-#metrics_func10
 
-#round(attributes(metrics_func1)$DGP_parameters,2)
-#round(attributes(metrics_func5)$DGP_parameters,2)
-#round(attributes(metrics_func8)$DGP_parameters,2)
-#round(attributes(metrics_func9)$DGP_parameters,2)
-#round(attributes(metrics_func10)$DGP_parameters,2)
-
-latex_output_performance_measurement <- function(interest) {
-  
-  met_t <- list()
-  
-  for(i in 1:length(metarray)) {
-    if(i == 1) {
-      latex_text = ""
-    }
-    
-    if(interest == "P_mu") {
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
-        select(n, avg_bias_P_mu, avg_ese_P_mu,avg_mse_P_mu)
-    } 
-    else if( interest == "B_mu"){
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
-        select(n, avg_bias_B_mu, avg_ese_B_mu,avg_mse_B_mu)
-    }
-    else if (interest == "P_sigma") {
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
-        select(n, avg_bias_P_sigma, avg_ese_P_sigma,avg_mse_P_sigma)
-    }
-    else if (interest == "B_sigma") {
-      met_data <- as.data.frame(metarray[[i]])%>% filter(n == 150 | n == 1000 | n == 2000) %>%
-        select(n, avg_bias_B_sigma, avg_ese_B_sigma,avg_mse_B_sigma)
-    }
-    
-    met_t[[i]] <- t(met_data)
-    latex_text <-
-      paste0(latex_text,
-             i," & ", round(met_t[[i]][2,1],2)," & ", round(met_t[[i]][2,2],2)," & ", round(met_t[[i]][2,3],2)," & ",
-             round(met_t[[i]][3,1],2)," & ", round(met_t[[i]][3,2],2)," & ", round(met_t[[i]][3,3],2)," & ",
-             round(met_t[[i]][4,1],2)," & ", round(met_t[[i]][4,2],2)," & ", round(met_t[[i]][4,3],2), " \\\\ ")
-    
-  }
-  return(latex_text)
-  
-}
-
-interest_vec <- c("P_mu","B_mu","P_sigma","B_sigma")
-for(i in 1:length(interest_vec)) {
-  interest = interest_vec[i]
-  cat(latex_output_performance_measurement(interest), 
-      file = paste(sep="","./Paper/Tables/PerformanceMeasurement/performance_measurement_",interest,".txt"))
-}
 
 #############################
 

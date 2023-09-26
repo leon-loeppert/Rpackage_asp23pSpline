@@ -8,10 +8,11 @@ library(dplyr)
 library(ggplot2)
 library(ggpubr)
 library(cowplot)
+rm(list = ls())
 
 ## Load metrics
 metrics_data <- list.files("./Paper/SimulationStudy/MetricsData/result_2023-09-25_0815", 
-                           pattern = "^metrics_func", full.names = TRUE)[c(1,2,6,9,10)]
+                           pattern = "^metrics_func", full.names = TRUE)
 for (i in 1:length(metrics_data)) {
   assign(
     tools::file_path_sans_ext(basename(metrics_data))[i],
@@ -20,26 +21,21 @@ for (i in 1:length(metrics_data)) {
 }
 
 
-
 # Combine data for plotting
 metrics_names <- ls(pattern = "^metrics_f")
 combined_data <- do.call(rbind, lapply(metrics_names, get))
 #source_names <- rep(paste0("Func", 1:5), each = nrow(get(metrics_names[1])))
-source_names <- rep(paste0("Func", 1:length(metrics_names)), each = nrow(get(metrics_names[1])))
+source_names <- rep(1:length(metrics_names), each = nrow(get(metrics_names[1])))
 combined_data$Source <- factor(source_names)
 
-
-#metrics_func1
-#metrics_func5
-#metrics_func8
-#metrics_func9
-#metrics_func10
-
-#round(attributes(metrics_func1)$DGP_parameters,2)
-#round(attributes(metrics_func5)$DGP_parameters,2)
-#round(attributes(metrics_func8)$DGP_parameters,2)
-#round(attributes(metrics_func9)$DGP_parameters,2)
-#round(attributes(metrics_func10)$DGP_parameters,2)
+# Filter functions
+selected_functions <- c(1, 5, 6, 9, 10)
+combined_data <-
+  combined_data %>% 
+  filter(
+    Source %in% selected_functions
+    )
+combined_data$Source <- factor(rep(seq_along(selected_functions), each = nrow(get(metrics_names[1]))))
 
 # Plot Function for plotting metrics vs. n:
 plot_metric <-
@@ -59,7 +55,7 @@ plot_metric <-
         color = factor(Source)
         )) +
         geom_hline(yintercept = 0, linetype = "dashed") +
-        geom_line() +
+        geom_line(lwd = 1.5) +
         labs(
           color = "Function",
           title = paste0(
@@ -108,10 +104,10 @@ compare_metrics <-
     metrics_P <- paste0("avg_", what, "_P_", param)
     
     plt <-
-      ggplot(data, aes(x = n, fill = Source)) +
+      ggplot(data, aes(x = n, linetype = Source)) +
         geom_hline(yintercept = 0, linetype = "dashed") +
-        geom_line(aes(y = get(metrics_B), colour = "B-Spline"), lwd = 0.4, alpha = 0.8) +
-        geom_line(aes(y = get(metrics_P), colour = "P-Spline"), lwd = 0.4, alpha = 0.8) +
+        geom_line(aes(y = get(metrics_B), colour = "B-Spline"), lwd = 0.6, alpha = 0.8) +
+        geom_line(aes(y = get(metrics_P), colour = "P-Spline"), lwd = 0.6, alpha = 0.8) +
         labs(
           #linetype = "Function",
           #color = "Spline type",
@@ -125,7 +121,10 @@ compare_metrics <-
           breaks = c("B-Spline", "P-Spline"),
           values = c("dodgerblue2", "red")
         ) +
-        theme_minimal()
+        #theme(legend.box = "vertical") + 
+        theme_minimal() #+
+        #guides(linetype = "Function")
+    
     return(plt)
   }
 
@@ -195,7 +194,9 @@ compare_metrics("bias", "sigma")
 # ESE
 compare_metrics("ese", "sigma")
 
-############################# combine different plots-----
+
+
+## combine different plots -----
 
 title1 <- ggdraw() + draw_label(substitute(bold("Location (" * mu * ")")), fontface = 'bold', size = 16) 
 title2 <- ggdraw() + draw_label(substitute(bold("Scale (" * sigma * ")")), fontface = 'bold', size = 16) 
@@ -208,9 +209,14 @@ legend <- get_legend(
     theme(legend.text = element_text(size = 12), 
           legend.key.size = unit(1, "cm"), 
           #legend.margin = margin(1, 2000, 1, 2000), 
-          legend.box = "horizontal",
-          legend.direction = "horizontal") +
-    guides(color = guide_legend(override.aes = list(lwd = 1.1)))
+          legend.box = "vertical",
+          legend.position = "bottom",
+          legend.direction = "horizontal",
+          legend.margin=unit(0.1, "cm"),
+          legend.title = element_text(size = 12)) +
+    guides(color = guide_legend(override.aes = list(lwd = 1.1))
+           ) +
+    labs(linetype = "Function")
     
 )
 plot(legend)
@@ -230,12 +236,11 @@ figure <-
     )
 figure <-
   annotate_figure(figure, 
-                top = text_grob("Performance measurements for B- and P-Splines",
+                top = text_grob("Performance Measurements for B- vs. P-Splines",
                 face = "bold", size = 22)
                 )
 figure
 
-ggsave("./Paper/Graphics/6_Simstudy/PerformanceMeasurements/performance_sigma_mu_B_P.png", 
-       plot = figure, width = 2800, height = 3100, units = "px", bg = "white")
+ggsave("./Paper/Graphics/6_Simstudy/PerformanceMeasurements_BvsP/performance_sigma_mu_B_P.png", 
+       plot = figure, width = 9, height = 11, units = "in", bg = "white")
 
-#############################
