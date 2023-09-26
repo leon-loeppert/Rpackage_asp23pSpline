@@ -232,7 +232,7 @@ RunSimulationStudy <-
           results <- foreach(run = 1:n_sim, .combine = "cbind") %dopar% run_sim(z, params, m, l)
           Sys.sleep(20)
 
-          # Assign the extracted vector to the appropriate matrix column based on i
+          # Assign the extracted vector to the corresponding matrix column based on i
           matrix_B_mu_hat <- results[, seq(1, dim(results)[2], by = 4)]
           matrix_B_sigma_hat<-  results[, seq(2, dim(results)[2], by = 4)]
           matrix_P_mu_hat <-  results[, seq(3, dim(results)[2], by = 4)]
