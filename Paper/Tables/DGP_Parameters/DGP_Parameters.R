@@ -12,7 +12,7 @@ colnames(dgp_parameters_simstudy) <- c("a", "b", "c", "d", "e", "f", "g", "h")
 plots <- list()
 
 # Filter functions:
-selected_functions <- c(1, 5, 6, 9, 10)
+selected_functions <- c(3, 4, 5, 7, 9)
 
 i <- 1
 for(func in selected_functions) {
