@@ -73,7 +73,7 @@ GenerateData <- function(n = NULL,
                          params = NULL,
                          dgp_scale_only = FALSE
                          ) {
-  if(is.null(min) & is.null(max) & !is.null(n)) {
+  if(is.null(min) & is.null(max) & !is.null(n) & is.null(x)) {
     stop("Please also provide arguments \"min\" and \"max\".")
   }
 
