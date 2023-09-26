@@ -1,0 +1,12 @@
+##############################
+Simulation run:2023-09-26_1430
+##############################
+
+n vector: c(50, 150, 300, 500, 1000, 2000)
+simulation runs: 50
+functions: 9
+Study lin: yes
+Study poly2: yes
+Study poly4: yes
+Study poly6: yes
+Study poly8: yes
