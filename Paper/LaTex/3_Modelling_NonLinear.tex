@@ -1,6 +1,6 @@
 \section{Modelling Non-Linear Covariate Effects} \label{3:NonLinear}
 While assuming linearity may be a pragmatic simplification in describing relationships between variables, it does not always capture the versatile facets of real-world data, as demonstrated by \citet{Fahrmeir.2013} in their empirical data examples. In practice, complex functional relationships between variables often deviate from pure linearity, posing substantial challenges for descriptive statistical analysis and inference. Nevertheless, the classical linear regression model provides a powerful framework that enables modeling non-linear relationships without transgressing its fundamental assumption of linearity in parameters. \cite{Fahrmeir.2013} present two primary approaches:
-(i) \textbf{variable transformations}, which includes operations like logarithms, square roots, or inverses, and (ii) \textbf{higher-order polynomials} of the covariates. Nonetheless, both methods remain constrained by the requirement for an a priori guess regarding the unknown functional form. Moreover, they still depend on one global function applied uniformly across the entire range of the data, making them inflexible in capturing subtle variations and localized deviations. In contrast, non-parametric methods offer a more versatile approach for modeling the non-linear effects of covariates on the response variable. In this context, our paper delves into two widely favored techniques, B-splines and P-splines, which are elaborated upon in the following subsections.
+(i) \textbf{variable transformations}, which includes operations like logarithms, square roots, or inverses, and (ii) \textbf{higher-order polynomials} of the covariates. Nonetheless, both methods remain constrained by the requirement for an a priori guess regarding the unknown functional form. Moreover, they still depend on one global function applied uniformly across the entire range of the data, making them inflexible in capturing subtle variations and localized deviations. In contrast, non-parametric methods offer a more versatile approach for modeling the non-linear effects of covariates on the response variable. In this context, our paper delves into two widely favored techniques, B- and P-splines, which are elaborated upon in the following subsections.
 
 \subsection{Basis Splines}
 The concept behind splines involves partitioning the overall data range into smaller segments based on the positions of $m$ prespecified points, called \emph{knots}. Within these intervals, local polynomials of a specified degree $l$, referred to as \emph{basis functions} $B^l(\cdot)$, are evaluated over the values of the covariate(s) and then seamlessly combined. The total count of basis functions per covariate is determined by the number of knots and the degree of the polynomials through the equation $d = m + l - 1$. For the sake of clarity and to facilitate our implementation later, we only consider the bivariate case with a single covariate $x_i$. In this context, the regression function for the $p$th parameter has the form:
@@ -56,13 +56,13 @@ Note that dropping weight matrix $\bm{W}$ would yield the \textsc{Ols} estimate.
 The primary challenge when fitting splines is the strong influence of its building blocks on the resulting curve. This mainly pertains to the number and distribution of knots and the selected degree for the basis functions. To illustrate this point, Figure~\ref{fig_InfluenceDegree} demonstrates how the smoothness of different B-splines with a fixed number of knots ($m = 10$) varies with higher degrees of the basis functions.
 \begin{figure} [H]
     \centering
-        \caption[Influence of basis functions' degree on B-spline]{Influence of basis functions' degree on the smoothness of B-spline (m = 10)}
+        \caption[Influence of basis functions' degree on B-Spline]{Influence of basis functions' degree on the smoothness of BSspline (m = 10)}
     \label{fig_InfluenceDegree}
     \hspace*{1.5cm}\includegraphics[scale = 0.5]{Graphics/3_Modelling_NonLinear/InfluenceOfDegree.png}\hspace*{-1.5cm}
 \end{figure}
 \begin{figure} [H]
     \centering
-        \caption[Influence of number of knots on B-spline]{Influence of number of knots on B-spline's smoothness (l = 3)}
+        \caption[Influence of number of knots on B-Spline]{Influence of number of knots on B-Spline's smoothness (l = 3)}
     \label{fig_InfluenceKnots}
     \hspace*{1.5cm}\includegraphics[scale = 0.5]{Graphics/3_Modelling_NonLinear/InfluenceOfKnots.png} \hspace*{-1.5cm}
 \end{figure}
@@ -96,7 +96,7 @@ Using the same data-generating process as in Figures~\ref{fig_InfluenceDegree} a
 
 \begin{figure} [H]
     \centering
-        \caption[Diminishing relevance of knots and degree for P-splines]{Diminishing relevance of knots and degree for P-splines}
+        \caption[Diminishing relevance of knots and degree for P-Splines]{Diminishing relevance of knots and degree for P-Splines}
     \label{fig_psplines_knots_degree_influnce}
     \includegraphics[scale = 0.5]{Graphics/3_Modelling_NonLinear/PSplineInvarianceKnotsDegree.png}
 \end{figure}
