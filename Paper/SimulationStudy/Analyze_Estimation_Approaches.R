@@ -724,27 +724,27 @@ ggsave("./Paper/Graphics/6_Simstudy/PerformanceMeasurements/performance_estimati
 
 #############################
 
-# latex filtered
+# latex table output
 
 f <- combined_data_BPdegree %>% filter(n == 150 | n == 1000 | n == 2000)
 
 #mu
 latex_model_mu = ""
 list <- c("Linear", "Polynomial (deg. 4)", "Polynomial (deg. 8)", "B-Spline", "P-Spline")
-for(i in 1:5) {
-  latex_model_mu <- paste0(latex_model_mu, list[i], " &")
-  latex_model_mu <- paste0(latex_model_mu,"& ", round(f[1,(2)],2), " & ", round(f[2,(2)],2), " & ", round(f[3,(2)],2) )
-  latex_model_mu <- paste0(latex_model_mu, " & ", round(f[1,(3)],2), " & ", round(f[2,(3)],2), " & ", round(f[3,(3)],2) )
-  latex_model_mu <- paste0(latex_model_mu, " & ", round(f[1,(4)],2), " & ", round(f[2,(4)],2), " & ", round(f[3,(4)],2), "\\" )
+for(i in 0:4) {
+  latex_model_mu <- paste0(latex_model_mu, list[i+1], " &")
+  latex_model_mu <- paste0(latex_model_mu,"& ", round(f[1+3*i,(2)],2), " & ", round(f[2+3*i,(2)],2), " & ", round(f[3+3*i,(2)],2) )
+  latex_model_mu <- paste0(latex_model_mu, " & ", round(f[1+3*i,(3)],2), " & ", round(f[2+3*i,(3)],2), " & ", round(f[3+3*i,(3)],2) )
+  latex_model_mu <- paste0(latex_model_mu, " & ", round(f[1+3*i,(4)],2), " & ", round(f[2+3*i,(4)],2), " & ", round(f[3+3*i,(4)],2), "\\" )
 }
 latex_model_mu
 
+#sigma
 latex_model_sig = ""
-for(i in 1:5) {
-  latex_model_sig <- paste0(latex_model_sig, list[i], " &")
-  latex_model_sig <- paste0(latex_model_sig,"& ", round(f[1,(2+3)],2), " & ", round(f[2,(2+3)],2), " & ", round(f[3,(2+3)],2) )
-  latex_model_sig <- paste0(latex_model_sig, " & ", round(f[1,(3+3)],2), " & ", round(f[2,(3+3)],2), " & ", round(f[3,(3+3)],2) )
-  latex_model_sig <- paste0(latex_model_sig, " & ", round(f[1,(4+3)],2), " & ", round(f[2,(4+3)],2), " & ", round(f[3,(4+3)],2), "\\" )
+for(i in 0:4) {
+  latex_model_sig <- paste0(latex_model_sig, list[i+1], " &")
+  latex_model_sig <- paste0(latex_model_sig,"& ", round(f[1+3*i,(2+3)],2), " & ", round(f[2+3*i,(2+3)],2), " & ", round(f[3+3*i,(2+3)],2) )
+  latex_model_sig <- paste0(latex_model_sig, " & ", round(f[1+3*i,(3+3)],2), " & ", round(f[2+3*i,(3+3)],2), " & ", round(f[3+3*i,(3+3)],2) )
+  latex_model_sig <- paste0(latex_model_sig, " & ", round(f[1+3*i,(4+3)],2), " & ", round(f[2+3*i,(4+3)],2), " & ", round(f[3+3*i,(4+3)],2), "\\" )
 }  
-  
-  
+latex_model_sig
