@@ -1,12 +1,23 @@
 \section{Conclusion and Outlook} \label{7:Conclusion_Outlook} 
-P-splines represent a powerful and flexible tool in statistical analysis, mainly curve fitting. Our outline of the P-Spline shows that this method has a remarkable ability to fit curves with the prevention of overfitting. This makes a valuable tool for any statistician, especially when dealing with complex non-linear data. 
+P-splines represent a powerful and flexible tool in statistical analysis, mainly curve fitting. Our outline of the P-spline shows that this method has a remarkable ability to fit curves with the prevention of overfitting. This makes a valuable tool for any statistician, especially when dealing with complex non-linear data. 
 
 Penalized Splines combine the benefits of B-splines and penalization, providing the ability to capture complex relations within data while keeping it generalizable and interpretable. As we have seen, this is particularly helpful when dealing with irregular and non-linear data.
 
+
+     % nicht nur über B- und P-splines reden (wie toll die sind) sondern auch noch mal das package erwähnen und dass wir all das erfolgreich implementiert haben idk
+     % und dann: !ABER! Gibt immer noch merits. Vorschläge:
+     %...
+     %...
+     %...
+     
 \textbf{..??...}
 
-Idee ausformulieren: MARS implementieren für automatic knot selection blabla / optimale knots globally via cross validation bestimmen
+Idee ausformulieren: \textsc{Mars} implementieren für automatic knot selection blabla / optimale knots globally via cross validation bestimmen
     => Problem bei uns. Es wird immer das komplette neu geschätzt, wenn m = m-1 => Verlangsamt optimierung
+
+Probleme unserer Funktion outpointen und adressieren mit möglichen Lösungen
+
+- Automatic knot reduction globally via Cross validation und fit vergleichen
      
 Idee ausformulieren: provide gradients/Fisher info for lambda optimization => Faster convergence
 
@@ -16,13 +27,25 @@ Idee ausformulieren: Lambda global optimieren (numerisch stabiler) \& globales o
 
 \textbf{..??...}
 
-There are some limitations to P-Splines and our package, perhaps regarding interpretability. Splines are highly flexible, which makes it complicated to interpret the relation between the predictors. Thus, simpler models might be preferred for models where interpretability is crucial.
-Furthermore, the assumption of linearity can lead to wrong results if the predictor of a relationship is significantly non-linear. P-Splines might not capture these relations accurately.
+There are some limitations to P-splines and our package, perhaps regarding interpretability. Splines are highly flexible, which makes it complicated to interpret the relation between the predictors. Thus, simpler models might be preferred for models where interpretability is crucial.
+Furthermore, the assumption of linearity can lead to wrong results if the predictor of a relationship is significantly non-linear. P-splines might not capture these relations accurately.
 One can encounter difficulties when dealing with higher dimensional data because higher knots could lead to overfitting.
-Based on what we implemented, there are a few possible thinkable extensions on P-Splines. Multidimensional P-Splines perhaps extend the framework to handle higher-dimensional data with complex relations within the data. 
+Based on what we implemented, there are a few possible thinkable extensions on P-splines. Multidimensional P-splines perhaps extend the framework to handle higher-dimensional data with complex relations within the data. 
 
-In conclusion, our implemented package of P-Splines enables a strong perspective on data modeling and smoothing. This tool delivers a solid method to estimate data.
+In conclusion, our implemented package of P-splines enables a strong perspective on data modeling and smoothing. This tool delivers a solid method to estimate data.
 
 
+
+
+
+
+- Änderung der SimulationStudy \textsc{Lm},Polynomial Models % Was man noch erforschen könnte (?)
+
+- Erweiterung Ideen:
+    - Ausblick/Erweiteurng: Noch andere Distributions für Response. Andere Verteilungen/Link functions etc
+
+
+    % Was immer ganz gut ist in conclusion: Bezug zur Einleitung. Also bspw. zum ersten Absatz. => More flexibility? => Yes!
+     % adapt better to non linear relationships? Yes!
 
 

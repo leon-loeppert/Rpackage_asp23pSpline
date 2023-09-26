@@ -28,9 +28,9 @@ Within the function \texttt{CreateBasis()}, we implement the computation of the 
 
 
 \subsection{EstimateSplines: Estimate \textsc{Gamls} Using Splines}
-At the core of our software package lies \texttt{EstimateSplines()}, a fundamental function designed to estimate Generalized Additive Models for Location Scale using both B-splines and P-splines. Depending on the choice made for the \texttt{penalized} input argument, our central function calls one of two internal functions. When set to \texttt{FALSE}, it directly utilizes the \texttt{EstimateBSpline()} function to fit a B-spline using Algorithm~\ref{algo2_B-Spline}. Conversely, when set to \texttt{TRUE}, it engages the internal function \texttt{EstimatePSpline()}, which in turn is a wrapper for the \texttt{outer()} optimization procedure, following the \textsc{Rs}-Algorithm (refer to Algorithm~\ref{algo3_P-Spline}). As we have already elaborated in Section~\ref{4:Optimization}, the latter relies on three additional internal functions for the inner optimization procedures: \texttt{InnerMu()}, \texttt{InnerSigma()}, and \texttt{FindLambda()}. Furthermore, users have the option to choose between \texttt{"GAIC"} and \texttt{"GCV"} as the \texttt{lambda\_criterion} for determining the optimal penalty parameter $\lambda_p$. Note that we have included the tuning mechanism described in Equation~\ref{eq_tuning}, using values for $\psi$ that have demonstrated their effectiveness in benchmark tests.
+At the core of our software package lies \texttt{EstimateSplines()}, a fundamental function designed to estimate Generalized Additive Models for Location Scale using both B- and P-splines. Depending on the choice made for the \texttt{penalized} input argument, our central function calls one of two internal functions. When set to \texttt{FALSE}, it directly utilizes the \texttt{EstimateBSpline()} function to fit a B-spline using Algorithm~\ref{algo2_B-Spline}. Conversely, when set to \texttt{TRUE}, it engages the internal function \texttt{EstimatePSpline()}, which in turn is a wrapper for the \texttt{outer()} optimization procedure, following the \textsc{Rs}-Algorithm (refer to Algorithm~\ref{algo3_P-Spline}). As we have already elaborated in Section~\ref{4:Optimization}, the latter relies on three additional internal functions for the inner optimization procedures: \texttt{InnerMu()}, \texttt{InnerSigma()}, and \texttt{FindLambda()}. Furthermore, users have the option to choose between \texttt{"GAIC"} and \texttt{"GCV"} as the \texttt{lambda\_criterion} for determining the optimal penalty parameter $\lambda_p$. Note that we have included the tuning mechanism described in Equation~\ref{eq_tuning}, using values for $\psi$ that have demonstrated their effectiveness in benchmark tests.
 
-The resulting estimates are influenced by various user-defined specifications provided as input arguments to \texttt{EstimateSplines()} beforehand (refer to R Code~\ref{lst:EstimateSplines}). This primarily concerns the initialization method (\texttt{init\_method}) and the basis functions. For the former, there are several options to choose from: \texttt{"WLS"}, \texttt{"OLS"}, \texttt{"samplestats"} for B-splines and for P-splines additionally \texttt{"PWLS"} and \texttt{"B"}. However, \texttt{"PWLS"} should be chosen with care since a good guess for \texttt{init\_lambda\_mu} and \texttt{init\_lambda\_sigma} (initial values $\lambda^{\text{init}}_p$) are necessary. Regarding the basis functions employed in the estimation procedure, the user can specify details such as their \texttt{degree}, number of \texttt{knots}, and whether the knots should be distributed in a \texttt{quantile\_based} manner or not. Unless otherwise specified, default values are specified that correspond to the recommendations by the literature (e.g., ~\citealp{Fahrmeir.2013,Eilers.2021}).
+The resulting estimates are influenced by various user-defined specifications provided as input arguments to \texttt{EstimateSplines()} beforehand (refer to R Code~\ref{lst:EstimateSplines}). This primarily concerns the initialization method (\texttt{init\_method}) and the basis functions. For the former, there are several options to choose from: \texttt{"WLS"}, \texttt{"OLS"}, \texttt{"samplestats"} for B- and for P-splines additionally \texttt{"PWLS"} and \texttt{"B"}. However, \texttt{"PWLS"} should be chosen with care since a good guess for \texttt{init\_lambda\_mu} and \texttt{init\_lambda\_sigma} (initial values $\lambda^{\text{init}}_p$) are necessary. Regarding the basis functions employed in the estimation procedure, the user can specify details such as their \texttt{degree}, number of \texttt{knots}, and whether the knots should be distributed in a \texttt{quantile\_based} manner or not. Unless otherwise specified, default values are specified that correspond to the recommendations by the literature (e.g., ~\citealp{Fahrmeir.2013,Eilers.2021}).
 
 \begin{lstlisting}[language = R, caption={\texttt{EstimateSplines()} function and its default arguments}, label={{lst:EstimateSplines}}, escapeinside={(*@}{@*)}, alsoletter={-}, style =RStyle]
 EstimateSplines(
@@ -56,7 +56,7 @@ EstimateSplines(
 )
 \end{lstlisting}
 
-A crucial feature of \texttt{EstimateSplines()} is its automatic knot reduction, which is particularly valuable when unpenalized B-splines are estimated. If the initial number of knots is set too high relative to the number of observations, the calculations involved in the estimation process can result in unsolvable equations due to singularity or numerical instabilities, causing the values of the global deviance to shoot up. To address this issue, we have integrated functionality that reduces the number of knots by one whenever such inconveniences occur. The spline is then re-estimated using the reduced number of knots, and if the problems persist, the process is repeated until no errors are encountered anymore and reasonable values for the parameters $\bm{\theta}_p$ are obtained.
+A crucial feature of \texttt{EstimateSplines()} is its automatic knot reduction (activated by default: \texttt{knot\_reduction = TRUE}), which is particularly valuable when unpenalized B-splines are estimated. If the initial number of knots is set too high relative to the number of observations, the calculations involved in the estimation process can result in unsolvable equations due to singularity or numerical instabilities, causing the values of the global deviance to shoot up. To address this issue, we have integrated functionality that reduces the number of knots by one whenever such inconveniences occur. The spline is then re-estimated using the reduced number of knots, and if the problems persist, the process is repeated until no errors are encountered anymore and reasonable values for the parameters $\bm{\theta}_p$ are obtained.
 
 To fine-tune the optimization algorithms, we have implemented additional control arguments: \texttt{outer\_tol}, \texttt{mu\_tol}, \texttt{sigma\_tol} for controlling relative convergence tolerances $\varepsilon$ as well as \texttt{maxit\_outer}, \texttt{maxit\_inner\_mu}, and \texttt{maxit\_outer} to set the maximum number of iterations in the inner and outer loops. Adjustments to these values should be made only if necessary since the default settings have been shown to perform effectively in microbenchmarks. Additionally, if users wish to monitor the progress of the optimization algorithm, they can set \texttt{trace = TRUE} to view the steps printed to the console.
 
@@ -72,7 +72,7 @@ To visualize the basis curves, the user can work with the function \texttt{PlotB
 \begin{figure}[H] 
 \centering
   \caption[Basis functions with different degrees visualized with \texttt{PlotBasisCurves()}]{Basis functions of degrees 0 to 3 calculated with \texttt{CreateBasis()}, and visualized using \texttt{PlotBasisCurves()}}
-	\includegraphics[scale = 0.63]{Graphics/5_Implementation/PlotBasisCurves.png}
+	\includegraphics[scale = 0.63]{Graphics/5_Package_Usage/PlotBasisCurves.png}
  \label{basis_functions}
 \end{figure}
 
@@ -80,7 +80,7 @@ As part of the estimation process, the basis matrices for location and scale $\b
 \begin{figure}[H] 
 	\centering
   \caption[Weighted basis curves and data using \texttt{PlotBasisCurves()}]{Weighted basis curves and data, visualized using \texttt{PlotBasisCurves()}}
-	\includegraphics[scale = 0.55]{Graphics/5_Implementation/GridPlotPenWeightBasisCurves.png}
+	\includegraphics[scale = 0.55]{Graphics/5_Package_Usage/GridPlotPenWeightBasisCurves.png}
  \label{plt_grid_weightedbasis}
 \end{figure}
 
@@ -93,15 +93,15 @@ The function accepts objects of class \texttt{SplineEstimation} or \texttt{data.
 \begin{figure}[H]
     \centering
     \caption[Fitted values of B- and P-spline, visualized with \texttt{PlotSplines()}]{Fitted values of B- and P-spline, visualized with \texttt{PlotSplines()}} \label{fig_PlotSplines_B_P_compare}
-    \includegraphics[scale = 0.6]{Graphics/5_Implementation/PlotSplines_B_P_comparison.png}
+    \includegraphics[scale = 0.6]{Graphics/5_Package_Usage/PlotSplines_B_P_comparison.png}
 \end{figure}
 
 Using the same models as in Figure~\ref{plt_grid_weightedbasis}, we show visualizations of the respective fitted values for $\bm{\mu}$, using \texttt{PlotSplines()}, in Figure~\ref{fig_PlotSplines_B_P_compare}. These graphics nicely portray the smoother curve achieved with P-splines.
 
-Users can now add 95\% confidence intervals and compare the fitted values derived from B-splines and P-splines, as well as with the underlying data-generating process. This assessment of their estimated models' performance can be observed in Figure~\ref{fig_PlotSplines_B_P_compare_CI_DGP}. The results align with expectations, demonstrating that the P-spline estimation provides a superior fit to the data by estimating the actual data-generating process more accurately.
+Users can now add 95\% confidence intervals to the plot and make comparisons between the fitted values obtained from B- and P-splines. They can also compare these fitted values with the underlying data-generating process to evaluate the performance of their estimated models. Corresponding examples are demonstrated in Figure~\ref{fig_PlotSplines_B_P_compare_CI_DGP}. The results align with expectations, proving that the P-spline estimation provides a superior fit to the data by reflecting the actual data-generating process more accurately.
 \begin{figure}[H]
     \centering
-    \caption[Comparison of B- and P-Spline with DGP, visualized with \texttt{PlotSplines()}]{Comparison of B- and P-Spline with DGP, visualized with \texttt{PlotSplines()}} \label{fig_PlotSplines_B_P_compare_CI_DGP}
-    \includegraphics[scale = 0.75]{Graphics/5_Implementation/PlotSplines_B_P_comparison_CI_DGP.png}
+    \caption[Comparison of B- and P-Spline with \textsc{Dgp}, visualized with \texttt{PlotSplines()}]{Comparison of B- and P-Spline with \textsc{Dgp}, visualized with \texttt{PlotSplines()}} \label{fig_PlotSplines_B_P_compare_CI_DGP}
+    \includegraphics[width = \textwidth]{Graphics/5_Package_Usage/PlotSplines_B_P_comparison_CI_DGP.png}
 \end{figure}
-The user can add a \texttt{legend}, including notes on the estimation process in all plots.
+Last but not least, the user can add a \texttt{legend}, including notes on the estimation process to all plots.

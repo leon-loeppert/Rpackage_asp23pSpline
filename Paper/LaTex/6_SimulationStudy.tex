@@ -1,33 +1,32 @@
 \section{Simulation Study} \label{6:SimulationStudy} 
-Performing a simulation study during package development is invaluable. It verifies algorithm correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals. 
+Performing a simulation study during package development is invaluable. It verifies the algorithm's correctness by comparing estimated results to expectations, ensuring the package functions as intended. Additionally, it uncovers and addresses unexpected behaviors, evaluates function performance under diverse scenarios, and explores edge cases. This study broadens our understanding of the package's potential applications. Integrating a simulation study into package development enhances software reliability and user-friendliness, ensuring that functions are accurate, efficient, and aligned with the package's intended goals. 
 
-Within our simulation study we aim to address three main research inquiries. We examine the behaviour of performance measurements with increasing $n_{obs}$: Do these measurements decline as $n_{obs}$ increases? 
-Secondly, we compare the B-Splines and P-Splines: Is the estimation provided through P-Splines superior to B-Splines? Lastly, we explore at multiple approaches for estimating the data: Is the non-parametric spline approach better than polynomials of varying degrees?
+Within our simulation study, we aim to address three main research inquiries. We examine the behavior of performance measurements with increasing $n_{obs}$: Do these measurements decline as $n_{obs}$ increases? 
+Secondly, we compare the B-splines and P-splines: Is the estimation provided through the penalization of splines superior to B-splines? Lastly, we compare multiple approaches for estimating the data: Is the non-parametric spline approach better than polynomials of varying degrees?
 
-To run the simulation study, we implemented Pierre L'Ecuyer's 'RngStreams' multiple streams (\cite{LEcuyer.1999}). With multiple streams, we work with parallel computations. The distinct stream ensures that the generated random number remains independent and the results do not depend on the number of workers employed \cite{LEcuyer.1999}.
+To run the simulation study, we implemented Pierre L'Ecuyer's 'RngStreams' multiple streams as in \cite{LEcuyer.1999} introduced. With multiple streams, we work with parallel computation. The distinct stream ensures that the generated random number remains independent and the results do not depend on the number of workers employed \cite{LEcuyer.1999}.
 
 \subsection{Study design}
 
-Therefore, we generate random data using the \textsc{Ademp} approach \citep{Morris.2019}. This approach considers five different aspects \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
+We generate random data using the \textsc{Ademp} approach introduced by \cite{Morris.2019}. This approach considers five different aspects: \textbf{A}im, \textbf{D}ata-generating mechanisms, \textbf{E}stimands and other targets, \textbf{M}ethods and \textbf{P}erformance measures.
 
 \textbf{Aim: } \\ 
-Our simulation study aims to verify the correctness of our algorithm while testing multiple scenarios. We look at distinct sample sizes and data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements.
+Our simulation study aims to verify the correctness of our algorithm while testing multiple scenarios. We look at distinct sample sizes and data sets (based on our pre-defined function). This creates various cases where we can compare different performance measurements. While inspecting the performance measurements, we also want to compare the difference in B- and P-splines. In the end, we look at the comparison between different estimation approaches.
 
 \textbf{Data-generating mechanism: } \\
-As introduced in Section~\ref{5:1:GenerateData} we defined a function to generate data. We use this data-generating approach during our simulation study. We use \texttt{GenerateData()} to generate ten functions, each with another set of randomly generated parameters (see Table~\ref{Random_parameters}).
+As introduced in Section~\ref{5:1:GenerateData} we defined a function to generate data. We use this data-generating approach to generate five functions, each with another set of randomly generated parameters (see Table~\ref{Random_parameters}) within the defined intervals (Table~\ref{tab_GenerateData_intervals_DGP}), which asure the diversity and the reality reference of the data. \\
 
-By defining these intervals, we ensure the generated data covers different interesting edge cases and data that could be found in real-life scenarios.
 The function is very mathematical complex and thus is very suitable to show the capacities of our package in estimating non-linear covariate effects on location and scale. In particular, the standard deviation (= scale) around the mean (= location) varies over the values of the explanatory variable x.
-These ten functions form the basis of our following estimations of the splines. Furthermore, we look at different data sample sizes $n = \{50, 150,300,500,1000,2000\}$.
+These five functions form the basis of our following estimations of the splines. Furthermore, we look at different data sample sizes $n = \{50, 150,300,500,1000,2000\}$.
 
 \textbf{Estimates and other targets: }\\
-The estimates we are looking at are $\bm{\hat{\mu}} = \left[\hat{\mu_{1}}, \dots, \hat{\mu_n}\right]'$ and $\bm{\hat{\sigma}} = \left[\hat{\sigma_{1}}, \dots, \hat{\sigma_n}\right]'$
+The estimates we are looking at are the location parameter $\bm{\hat{\mu}} = \left[\hat{\mu_{1}}, \dots, \hat{\mu_n}\right]'$ and the scale parameter $\bm{\hat{\sigma}} = \left[\hat{\sigma_{1}}, \dots, \hat{\sigma_n}\right]'$
 
 \textbf{Methods: }\\
-We calculate $\bm{\hat{\mu}}$ and $\bm{\hat{\sigma}}$ with the implemented RS-Algorithm. This is realized in the function \texttt{EstimateSplines()} (as described in Section \ref{5:Package_Usage}). 
+We calculate $\bm{\hat{\mu}}$ and $\bm{\hat{\sigma}}$ within the implemented function \texttt{EstimateSplines()} (as described in Section \ref{5:Package_Usage}). The Quasi-Newton Scoring Algorithm for fitting \textsc{Gamls} using B-splines (Algorithm~\ref{algo2_B-Spline}) and the \textsc{Rs}-Algorithm for fitting \textsc{Gamls} using P-splines (Algorithm~\ref{algo3_P-Spline}) are applied. 
 
 \textbf{Performance measurements: } \\
-To evaluate the performance, we calculate the measurements for bias, empirical standard error, and mean squared error for mu \bm{$\mu$} and for \bm{$\sigma$} while looking at different numbers of observations. Furthermore, we want to compare the behavior of B- and P-spline in terms of the named measurements.  
+To evaluate the performance, we calculate the measurements for bias, empirical standard error (\textsc{Ese}), and mean squared error (\textsc{Mse}) for \bm{$\mu$} and for \bm{$\sigma$} while looking at different numbers of observations. Furthermore, we want to compare the behavior of B- and P-splines in terms of the named measurements.  
 We look at the quality of performance using the following measurements:
 
 \renewcommand{\arraystretch}{2}
@@ -40,103 +39,153 @@ We look at the quality of performance using the following measurements:
     \noindent\makebox[\textwidth]{
     \hspace{2pt}\begin{tabular}{c|c|c}
     \hline
+    \hline
          \textbf{Metric} & \textbf{Location} & \textbf{Scale} \\
          \hline
-         Bias &  $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\mu}_\text{is} - \mu_i\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sum_{s = 1}^{n_\text{sim}}\hat{\sigma}_\text{is} - \sigma_i\right)$ \\
-         ESE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \bar{\hat{\mu}}_{i\cdot})^2}\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \bar{\hat{\sigma}}_{i\cdot})^2}\right)$ \\
-         MSE & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \mu_i)^2\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \sigma_i)^2\right)$ \\
+         Bias &  $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}}\hat{\mu}_\text{is} - \mu_i\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}}\hat{\sigma}_\text{is} - \sigma_i\right)$ \\
+         \textsc{Ese} & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \bar{\hat{\mu}}_{i\cdot})^2}\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\sqrt{\frac{1}{n_\text{sim}-1}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \bar{\hat{\sigma}}_{i\cdot})^2}\right)$ \\
+         \textsc{Mse} & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\mu}_\text{is} - \mu_i)^2\right)$ & $\frac{1}{n_\text{obs}} \sum_{i = 1}^{n_\text{obs}}\left(\frac{1}{n_\text{sim}}\sum_{s = 1}^{n_\text{sim}} (\hat{\sigma}_\text{is} - \sigma_i)^2\right)$ \\
+         \hline
          \hline
     \end{tabular}
     }
     \label{tab:formulas_metrics}
 \end{table}
-In the formulae, $n_\text{sim}$ depicts the number of simulation runs and $n_\text{obs}$ the number of observations. In $n_\text{sim}$ simulation runs, we calculate the bias, empirical standard error, and mean squared error for each component $\theta_i = \left[\mu_i, \sigma_i\right]'$, which are then averaged over the simulation runs. This yields a vector of performance measures. Subsequently, we average these performance measures over the $n_\text{obs}$ observations to assess the overall performance of our models.
+In the formulae, $n_\text{sim}$ depicts the number of simulation runs and $n_\text{obs}$ the number of observations. In $n_\text{sim}$ simulation runs, we calculate the bias, \textsc{Ese}, and \textsc{Mse} for each component $\mathbf{\theta_i = \left[\mu_i, \sigma_i\right]'}$, which are then averaged over the simulation runs. This yields a vector of performance measures. Subsequently, we average these performance measures over the $n_\text{obs}$ observations to assess the overall performance of our models.
 It is crucial to add that variance and bias can not be decreased simultaneously - a trade-off. While introducing the P-spline method, the bias of the function $\hat{f}(z)$ decreases when the bandwidth defined by $\lambda$ decreases. Thus, a lower bias is associated with a smaller $\lambda$~\citep{Fahrmeir.2013}.
 
 \subsection{Results}
 %%%%%
-With the function \texttt{RunSimulationStudy()} which takes the vector of the sample sizes, the number of simulation runs, and the number of different randomly generated functions as in the equations \eqref{eq_GenerateData_DGP_1} to \eqref{eq_GenerateData_DGP_3} defined, we simulate different scenarios to test our package. At the beginning of this process, we carefully choose a seed for reproducibility.
-Define the spline parameters - number of knots and degree of the basis functions.
-
-The graphic offers an overview of our B- and P-spline performance measurements. Comparing the different highlighted spline approaches, the superiority of the performance of the P-splines is visible. While investigating six different functions, we can see that by increasing the number of simulated data points $n$, the performance metrics for all spline estimations gradually converge toward zero. 
-Nevertheless, the following should be emphasized: P-splines achieve this convergence faster than the B-spline counterpart. The penalized spline tends to have a lower bias, estimated standard error, and mean square error for the scale parameter $\sigma$. The bias for the location parameter $\mu$ alternates for both B- and P-spline around zero and converges slower towards zero.
+With the function \texttt{RunSimulationStudy()} which takes the vector of the sample sizes, the number of simulation runs, and the number of different randomly generated functions as in the equations \eqref{eq_GenerateData_DGP_1} to \eqref{eq_GenerateData_DGP_3} defined, we simulate different scenarios to test our package. At the beginning of this process, we carefully choose a seed for reproducibility and define the spline parameters - the number of knots and the degree of the basis functions.
 
 
 \begin{figure} [H]
 	\centering
- \setlength{\textfloatsep}{2pt}
-	\includegraphics[width = 0.95\textwidth]{Graphics/6_SimStudy/performance_sigma_mu_B_P.png}
- \caption[Performance measurements bias and \textsc{Mse} for $\hat{\mu}$ and $\hat{\sigma}$ for B- and P-splines]{Results of the simulation study for five B-splines and P-splines for $\hat{\mu}$ and $\hat{\sigma}$. }%It can be seen that the \textsc{Mse} and the bias of both measurements converge towards zero with increasing number of datapoints $n$.}
+ \caption[Simulation study performance measurements for B- vs. P-Splines]{Simulation study performance measurements regarding estimation of $\hat{\bm \mu}$ and $\hat{\bm \sigma}$ for B- vs. P-Splines}
  \label{performance_sigma_mu_B_P}
+	\includegraphics[width = 0.85\textwidth]{Graphics/6_SimStudy/performance_sigma_mu_B_P.png}
 \end{figure}
 
-These figures collectively depict the convergence of the performance measurements by increasing $n$:
-$ \lim_{n \rightarrow \infty} \text{Bias},\text{MSE}, \text{ESE} = 0 $. This shows the efficacy of the performance of our implemented P-spline estimation.
-
-
-
-%\begin{figure}[H]
-%  \centering
-%  \begin{minipage}[b]{0.49\textwidth}
-%    \includegraphics[width=\textwidth,height = 0.62\textwidth]{Graphics/5_SimStudy/plot_bias_B_mu_5functions.png}
-%    \caption[Performance measurement bias for $\hat{\mu}$ for B-splines]{Bias of $\hat{\mu}$ for B-splines of 5 functions over $n$.}
-%  \end{minipage}
-%  \hfill
-%  \begin{minipage}[b]{0.49\textwidth}
-%    \includegraphics[width=\textwidth]{Graphics/5_SimStudy/plot_bias_P_mu_5functions.png}
-%    \caption[Performance measurement bias for $\hat{\mu}$ for P-splines]{Bias of $\hat{\mu}$ for P-splines of 5 functions over $n$}
-%  \end{minipage}
-%\end{figure}
-
-
-%\textbf{INCLUDE HERE GRAPHICS OF SIMSTUDY RESULTS} 
+The graphic offers an overview of our B- and P-spline performance measurements. Separately, we want to look at each metric. 
+%The penalized spline tends to have a lower bias, estimated standard error, and mean square error for the scale parameter $\sigma$. The bias for the location parameter $\mu$ alternates for both B- and P-spline around zero and converges slower towards zero.
 
 \textbf{Bias:}\\
-%Looking at the plotted metrics for the bias of $\mu$, it can be seen that after a marked change, the bias approaches with increasing observation number $n_{obs}$ zero. Whereas the P-spline is approaching zero more directly in both cases B- and P-spline, the bias tends towards zero with increasing $n_{obs}$. The bias of the B-spline is slightly lower for the numbers of observations towards infinity. This can hint at the overfitting of the B-spline, so a trade-off between bias and the possibility of generalization needs to be considered. \\
-Looking at the plotted metrics for the bias of $\mu$, it can be seen that the function is alternating but towards zero. Both splines approach zero with an increasing amount of observations. In the plot of the scale parameter $\sigma$, one can clearly see the approach to zero. For both splines, the bias of the scale parameter $\sigma$ approaches zero, starting with a negative value. One observation that still needs to be mentioned is that the bias of the P-Splines reaches zero much faster. Meaning, for the case of the scale parameter, fits the data better. 
+Looking at the plotted metrics for the bias of $\mu$, it can be seen that the function is alternating but towards zero. Both splines approach zero with an increasing amount of observations. In the plot of the scale parameter $\sigma$, one can clearly see the approach to zero, starting with a negative value. A noteworthy observation: the P-splines approaches zero bias much faster.
 
 \textbf{Empirical standard deviation} (\textsc{Ese}) \textbf{:} \\
-%Again, the measurement for the B-spline and P-spline both are approximately zero with a high number of observations, even though the \textsc{Ese} for the P-spline does not start at a high level as the B-spline does. It may be possible that the function of the \textsc{Ese} of the splines crosses in the end and therefore indicates that the \textsc{Ese} of the B-spline is closer to zero, whereas the \textsc{Ese} of the P-spline increases. This can be attributed to the overfitting of the B-spline. While a small \textsc{Ese} is good, the B-spline can hardly be fitted to general cases. A trade-off between bias and generalization needs to be considered here. \\
-Again, this performance measurement is for the B- and P-spline approximately zero with a high number of observations. The \textsc{Ese} for the B-spline starts at a higher level than for the P-spline. For the location $\mu$ and scale $\sigma$ parameter the \textsc{Ese} B-spline approaches zero way slower than for the P-spline model.
+Again, this performance measurement is for the B- and P-spline approximately zero with a high number of observations. The \textsc{Ese} for the B-spline starts at a higher level than for the P-spline. For the location $\mu$ and scale parameter $\sigma$, the \textsc{Ese} of the B-splines stays above the \textsc{Ese} of the P-spline and approaches zero way slower than that.
 
 \textbf{Mean Squared Error} (\textsc{Mse}) \textbf{:} \\
-In the case of \textsc{Mse}, the B-spline starts at a higher level and decreases initially. When looking at the P-spline, we can observe that the \textsc{Mse} for these approach zero way faster than the B-splines. This applies for both location $\mu$ and scale $\sigma$ parameter.
+In the case of \textsc{Mse}, the B-spline starts at a higher level and decreases. When looking at the P-spline, we can observe that the \textsc{Mse} for these approaches zero rappidly fast in comparison to the \textsc{Mse} of the B-splines. This applies for both location $\mu$ and scale $\sigma$ parameter. 
 
+An additional observation is the kink in the curves of the B-splines over all performance measurements, which can be traced back to the mathematical instability while handling with small $n_{obs}$. When the observations are considered small relative to the number of knots, convergence (as covered in our algorithm) is not reached due to singularity. Therefore, we achieve unreliable results which leads to the automatic knot reduction.
+%----------
+%lmls package no convergence für kleine n %% also nicht direkt das package. das benutzen wir nicht mehr; nur in dem Algorithmus davon halt. Nicht lösbar. Singularity. der R solve() Befehl schmeißt da error aus; 
+%numerische instabilitäten bei kleinen n
+%knots are relative small in comparison to n
+
+%Erklärung warum B-Spline so komischen knick haben in SimStudy: numerical 
+%instabilities wenn n small relative to m => Unreliable results => AUtomatic 
+%knot reduction
+
+%------
 
 \renewcommand{\arraystretch}{1.2}
 \begin{table}[H]
-\caption[Measured performance for $\mu$ of the P-splines during our Simulation Study]{Performance measured of $\mu$ over $n$ for the P-splines during our simulation study.}
+\caption{Effect of sample size (n) on performance metrics for $\hat{\bm \mu}$ (P-Spline estimation)}
 \label{tab:performance_mu_sigma_P}
 \centering
 \begin{tabular}{c|cccc|ccc|ccc}
 \hline
-&& \multicolumn{9}{c}{\textbf{Performance measurements for $\mu$ over $n$ in P-splines}}                    \\ \cline{2-11} 
-\textbf{Function} & & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
+\hline
+ & & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
 \cline{2-3}  \cline{4-6} \cline{7-11}
- & \textbf{n =}  & \textbf{150}   & \textbf{1000}   & \textbf{2000}     & \textbf{150}   & \textbf{1000}   & \textbf{2000}       & \textbf{150}   & \textbf{1000}   & \textbf{2000}    \\ \hline
-1 && 0.07 & 0 & 0.09 & 6.98 & 2.78 & 2.19 & 53.32 & 9.32 & 5.11 \\ 
-2 && -0.01 & 0 & -0.04 & 5.48 & 2.24 & 1.52 & 37.8 & 6.37 & 3.32 \\ 
-3 && 0.13 & -0.18 & 0.03 & 8.26 & 3.68 & 2.36 & 71.95 & 14.78 & 6.25 \\ 
-4 && 0.03 & -0.07 & -0.07 & 5.88 & 2.38 & 1.68 & 44.3 & 6.83 & 4.02 \\ 
-5 && -0.15 & -0.01 & -0.06 & 3.65 & 1.47 & 1.15 & 15.75 & 2.99 & 1.81 \\    \hline
+ \textbf{Function} & \textbf{n =}  & \textbf{150}   & \textbf{500}   & \textbf{2000}     & \textbf{150}   & \textbf{500}   & \textbf{2000}       & \textbf{150}   & \textbf{500}   & \textbf{2000}    \\ \hline
+1 && 0.46 & -0.12 & -0.03 & 7.94 & 4.76 & 2.32 & 66.56 & 24.25 & 5.93\\
+2 &&-0.89 & -0.31 & -0.03 & 9.63 & 5.78 & 2.83 & 105.12 & 37.44 & 9.78\\
+3 &&0.13 & 0.04 & 0.03 & 8.26 & 4.31 & 2.36 & 71.95 & 21.43 & 6.25\\
+4 &&0.23 & -0.08 & 0.03 & 6.50 & 3.83 & 1.93 & 51.48 & 17.50 & 4.82\\
+5 &&-0.15 & 0.26 & -0.06 & 3.65 & 2.12 & 1.15 & 15.75 & 5.64 & 1.81\\ \hline \hline
 \end{tabular}
 \end{table}  
 
-As seen in the Figure~\ref{performance_sigma_mu_B_P} and additionally in the Table~\ref{performance_mu_sigma_P} we can see that with using the estimation approach of B- and P-Splines with increasing $n_{obs}$ the performance measurements bias, \textsc{Ese} and \textsc{Mse} approach zero. Also, the comparison between B- and P-splines makes it clear that P-splines perform way better than the basic splines do. 
+%%%Conclusion for the performance measurement + spline part:
+
+While investigating five different functions, we can see that by increasing the number of simulated data points $n_{obs}$, the performance metrics for all spline estimations gradually converge toward zero $ \lim_{n_{obs} \rightarrow \infty} \text{Bias},\text{\textsc{Mse}}, \text{\textsc{Ese}} = 0 $ (see Tables~\ref{tab:performance_mu_sigma_P}, \ref{tab:performance_sigma_P}, \ref{tab:performance_mu_B} and \ref{tab:performance_sigma_B}). 
+Nevertheless, the following should be emphasized: P-splines achieve this convergence faster than the B-spline counterpart. 
+Comparing the different highlighted spline approaches in Figure~\ref{performance_sigma_mu_B_P}, the superiority of the performance of the P-splines is visible. Meaning the P-spline is a better fit for the complex and non-linear data. This can also be seen in the named Tables. This shows the efficacy of the performance of our implemented P-spline estimation.
+
 
 Furthermore, in the context of this simulation study, we
-looked at different model estimation approaches to understand better the performance and the benefits of the P-spline approach. Figure~\ref{fig_estimation_approach} illustrates the comparison of these approaches. The representation shows that a linear model is unsuitable for the given data. The next approach is more flexible - a polynomial model of degree 8. However, even this higher-degree polynomial model struggles to fit a proper model to the dataset. The B-spline is overfitting, but the penalized spline is a good model and can be generalised. 
+looked at different model estimation approaches (see Table~\ref{tab:compare_approaches_mu} and \ref{tab:compare_approaches_sigma}) to understand the performance and the benefits of the P-spline approach better. 
+From the five generated functions, the third function (see Figure~\ref{fig:functions_simstudy}) is highly non-linear. Since the goal of our implemented P-splines is to fit curves for complex non-linear data, we have chosen this scenario to take a closer look at the different models. \\ 
+The simulation setting is the same; for reproducibility reasons, we remain with the same seed and the same simulation runs as before.
+As introduced in Section~\ref{2.2:GAMLS} the outcome $y_i$ is distributed as
+\begin{equation} \label{eq_model_simstudy}
+y_i \overset {i.i.d.} \sim \mathcal{N} \left( \smash[b]{\underbrace{\bm{x}_i' \bm{\beta}}_{\mu_i},\underbrace{\exp{(\bm{z}_i' \bm{\gamma)}}^2}_{\sigma_i^2}}\right) 
+\end{equation}
+\vspace{0.000001cm}\\
+where $\mu_i = \bm{x}_i' \bm{\beta}$ is considered a polynomial of chosen degree (see Table~\ref{tab:compare_approaches_mu}: degree 1,2,4,6 and 12) and $\sigma_i^2 = \bm{z}_i' \bm{\gamma}$ is the same polynomial as defined in formula~\eqref{eq_LSmodel}.
+
+%Figure~\ref{fig_estimation_approach} illustrates the comparison of four approaches. The representation shows that a linear model is unsuitable for the given data. The next approach is more flexible - a polynomial model of degree 8. However, even this higher-degree polynomial model struggles to fit a proper model to the dataset even though it is comparable to the P-spline fit. The B-spline is overfitting, but the P-spline is a good model that can be generalized. 
 
 
-\begin{figure}[H]
-    \centering
-    \caption[Fitted models of different estimation approaches]{Fitted models of different estimation approaches} \label{fig_estimation_approach}
-    \includegraphics[width = \textwidth]{Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png}
-\end{figure}
+%\begin{figure}[H]
+%    \centering
+%    \caption[Fitted models of different estimation approaches]{Fitted models of different estimation approaches} \label{fig_estimation_approach}
+%    \includegraphics[width = \textwidth]{Graphics/6_SimStudy/Comparison_Estimation/Estimation_combiplot.png}
+%\end{figure}
 
-In addition, we looked at the performance of the different measurements, averaging over the simulation runs, as depicted in Figure~\ref{performance_estimation_approach}. 
+%as depicted in Figure~\ref{performance_estimation_approach} and also recorded in Table~\ref{tab:compare_approaches_mu} and Table~\ref{tab:compare_approaches_sigma}.
 
-The bias for the location $\mu$ as well as the scale parameter $\sigma$ allow the conclusion that the B- and P-spline perform better, because they are approaching zero way faster. 
-Also, the plot for the \textsc{Mse} shows that the polynomials are subject to the splines regarding the location parameter $\mu$.
 
-When comparing all measurements, overall, the splines perform better cause they can minimize all performance measurements we looked at.
+
+%% Compare performance: Mu
+\renewcommand{\arraystretch}{1.2}
+\begin{table}[H]
+\caption{Performance comparison of different estimation approaches for $\hat{\bm \mu}$ (Function 3)}
+\label{tab:compare_approaches_mu}
+\centering
+\begin{tabular}{c|cccc|ccc|ccc}
+\hline
+\hline
+ & & \multicolumn{3}{c}{\textbf{Bias}} & \multicolumn{3}{c}{\textbf{ESE}} & \multicolumn{3}{c}{\textbf{MSE}}\\
+\cline{2-3}  \cline{4-6} \cline{7-11}
+ \textbf{approach} & \textbf{n} =  & \textbf{150}   & \textbf{500}   & \textbf{2000}     & \textbf{150}   & \textbf{500}   & \textbf{2000} & \textbf{150}   & \textbf{500}   & \textbf{2000}    \\ 
+ \hline
+Linear && 0.71 & 0.08 & 0.04 & 11.46 & 2.19 & 1.12 & 396.46 & 501.55 & 498.17\\
+Poly (2) && 0.40 & 0.97 & 0.84 & 10.86 & 2.67 & 1.39 & 322.97 & 432.20 & 427.09\\
+Poly (4) && 0.35 & 0.25 & 0.30 & 11.19 & 3.69 & 1.89 & 184.54 & 250.33 & 236.42\\
+Poly (6) && 0.30 & 0.05 & 0.03 & 13.09 & 3.73 & 1.97 & 207.49 & 33.21 & 21.17\\
+Poly (12) && 0.30 & 0.03 & 0.03 & 12.26 & 5.19 & 2.58 & 392.39 & 29.78 & 7.51\\
+&&&&&&&&&& \\[-2ex]
+B-Spline && 0.04 & 0.02 & 0.03 & 15.17 & 8.75 & 4.30 & 256.34 & 82.01 & 19.82\\
+P-Spline && 0.13 & 0.04 & 0.03 & 8.26 & 4.31 & 2.36 & 71.95 & 21.43 & 6.25\\
+\hline
+\hline
+\end{tabular}
+\end{table} 
+
+The comparison between the multiple estimation approaches (Table~\ref{tab:compare_approaches_mu} and \ref{tab:compare_approaches_sigma}) makes it clear that for high-degree polynomials the P-spline is superior regarding the \textsc{Ese} and \textsc{Mse}. In case of bias both approaches seem similar for a high number of observations. This can be caused by the estimation of polyonomial models through \textsc{Ols}, which is close to unbiasedness for high $n_{obs}$. For small $n_{obs}$ though, we can observe the advantage of a penalized spline model approach as well.
+Polynomials with a small degree have a larger bias and \textsc{Mse} in comparison to high-degree or the spline approaches.
+Here too, one can see that the B-splines achieve worse results than the P-splines.
+Especially when looking at the performance for $\hat{\sigma}$ it is visible that the P-spline approach performs better overall.
+
+%------
+
+%Bias ähnlich für hochgradige polys, ese und mse für mu und sigma weit überlegen
+%n = 2000 unterschedet sich poly 6 und poly12 nicht so doll vom P-spline was den bias betrifft (sehr viele beobachtungen bei OLS schötzt man unverschätzt)
+%bei 150 Überlegen
+
+%------
+
+%%%Conclusion for the estimation approaches part:
+
+% Do these measurements decline as $n_{obs}$ increases? 
+% Is the estimation provided through the penalization of splines superior to B-splines? 
+%Is the non-parametric spline approach better than polynomials of varying degrees?
+
+To conclude, we return to the questions posed at the beginning of this Section.
+We we can state that the performance measurements for splines decline as $n_{obs}$ increases and approach zero for infinite observations. The penalized spline approach performs better than the B-splines. Both could be visually observed in the presented Figure~\ref{performance_sigma_mu_B_P} as well as the printed Tables~\ref{tab:performance_mu_sigma_P}, \ref{tab:performance_sigma_P} to \ref{tab:performance_sigma_B}. Lastly, the comparison between polynomial models demonstrates the superiority of our implemented P-spline (see 
+%Figure~\ref{??}
+Table~\ref{tab:compare_approaches_mu} and \ref{tab:compare_approaches_sigma}).
