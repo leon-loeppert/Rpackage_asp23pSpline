@@ -32,7 +32,7 @@ RunSimulationStudy <-
     
     # Create export folder:
     output_time <- format(start_time, "%F_%H%M")
-    dirname <- paste0("./Paper/SimulationStudy/MetricsData/result_", output_time, "/")
+    dirname <- paste0("./Paper/SimulationStudy/MetricsData_BvsP/result_", output_time, "/")
     dir.create(dirname)
     
     # Functions for calculating real values of mu and sigma:

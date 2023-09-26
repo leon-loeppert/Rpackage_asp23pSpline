@@ -10,7 +10,7 @@ library(asp23pSpline)
 library(doParallel)
 library(doRNG)
 library(beepr)
-source("./Paper/SimulationStudy/Simulation_Study_SourceCode.R")
+source("./Paper/SimulationStudy/SimStudy_BvsP_Simulation_Study_SourceCode.R")
 
 # Study parameters 
 n_vec <- c(50, 150, 300, 500, 1000, 2000)
@@ -39,32 +39,3 @@ env <- foreach:::.foreachGlobals
 rm(list=ls(name=env), pos=env)
 stopCluster(cl)
 
-## Save files for further analysis ----
-#output_files <- grep("^metrics_func", ls(), value = TRUE)
-#time <- format(Sys.time(), "%F_%H%M")
-#dirname <- paste0("./Paper/SimulationStudy/MetricsData/result_", time, "/")
-#dir.create(dirname)
-#for(output_file in output_files) {
-#  data <- get(output_file)
-#  rds_filename <- paste0(dirname, output_file, ".rds")
-#  saveRDS(data, file = rds_filename)
-#  
-#  message("Saved ", output_file, " to ", rds_filename, "\n")
-#}
-## Save info txt
-#file_name <- paste0("simulation_info_", time, ".txt")
-#content <- paste(
-#  "##############################\n",
-#  "Simulation run:", format(Sys.time(), "%F_%H%M"), "\n",
-#  "##############################\n",
-#  "\n",
-#  "n vector: ", deparse(n_vec), "\n",
-#  "simulation runs: ", simulation_runs, "\n",
-#  "number of functions: ", n_functions, "\n",
-#  "Study B: ", ifelse(study_B, "yes", "no"), "\n",
-#  "Study P: ", ifelse(study_P, "yes", "no"), "\n",
-#  sep = ""
-#)
-#file_path <- file.path(dirname, file_name)
-#cat(content, file = file_path)
-#message("Saved info file to:", file_path, "\n")
