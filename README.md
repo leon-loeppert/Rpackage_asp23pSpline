@@ -264,7 +264,7 @@ modelB <-
 #> Model converged after 11 iterations. 
 #> Final global deviance: 4481.8259 
 #> ==============================================================
-#> Time elapsed: [0.40s]
+#> Time elapsed: [0.32s]
 
 summary(modelB)
 #> ==================================================================
@@ -366,7 +366,7 @@ summary(modelB)
 #> Log-likelihood :  -2240.91 
 #> Global deviance:   4481.83 
 #> AIC            :   4609.83 
-#> SBC            :   4879.56 
+#> BIC            :   4879.56 
 #> ==================================================================
 ```
 
@@ -609,7 +609,7 @@ modelP <-
 #> Optimization algorithm finished after 3 outer iterations. 
 #> Final global deviance: 4527.8853 
 #> ===========================================================================
-#> Time elapsed: [1.72s]
+#> Time elapsed: [1.38s]
 
 summary(modelP)
 #> ==================================================================
@@ -723,7 +723,7 @@ summary(modelP)
 #> Log-likelihood :  -2263.94 
 #> Global deviance:   4527.89 
 #> AIC            :   4552.09 
-#> SBC            :   4603.08 
+#> BIC            :   4603.08 
 #> ==================================================================
 ```
 
@@ -797,7 +797,7 @@ plotP
 #### 4.5 Generic R functions for estimation outputs
 
 On our estimation outputs of class `SplineEstimation` generic functions
-like `AIC`, `logLik`, `coef`, `deviance`, `residuals`, `fitted`,
+like `AIC`, `BIC`, `logLik`, `coef`, `deviance`, `residuals`, `fitted`,
 `predict`, and `summary` can be applied. See examples:
 
 ``` r

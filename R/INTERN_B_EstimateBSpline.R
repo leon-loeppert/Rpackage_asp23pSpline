@@ -261,11 +261,11 @@ EstimateBSpline <-
       vcov_scale <-
         chol2inv(chol(2 * crossprod(Z)))
       
-      # Calculating logLik, Global Deviance, AIC, and SBC
+      # Calculating logLik, Global Deviance, AIC, and BIC
       LLH <- LogLikelihood(y, mu, sigma)
       global_deviance <- -2 * LLH
       AIC <- global_deviance + 2 * df
-      SBC <- global_deviance + log(n) * df
+      BIC <- global_deviance + log(n) * df
       
       # Calculate residuals
       residuals <- y - mu
@@ -323,7 +323,7 @@ EstimateBSpline <-
               global_deviance = global_deviance,
               logLik = LLH,
               AIC = AIC,
-              SBC = SBC
+              BIC = BIC
             ),
           df =
             list(fit = df,

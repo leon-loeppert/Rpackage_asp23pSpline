@@ -95,7 +95,7 @@ The object stores the following information:
    \item \code{algorithm}: list with information about the optimization algorithm, 
    i.e., the \code{type}, \code{init_method}, \code{estimation_method}, \code{iterations}, \code{convergence}, \code{controls} and \code{lambda_criterion} for P-Splines. 
    \item \code{goodness_of_fit}: list of information criteria \code{global_deviance}, \code{logLik}, \code{AIC},
-   and \code{SBC} for the goodness of fit of the model.
+   and \code{BIC} for the goodness of fit of the model.
    \item \code{df}, \code{effective_df}: 
    list of the degrees of freedom for the fit and the residuals. 
    For P-Splines the effective degrees of freedom for the residuals are calculated as the sum of the traces of the smoother matrices for location and scale \eqn{\bold{S}}.
@@ -129,8 +129,8 @@ Possible numerical errors that come from an inadequate initial number of knots
 The \code{EstimateSplines()} function is considered as the main function of this package.
 }
 \note{
-The \code{SplineEstimation} object works with the following generic functions: 
-\code{summary()}, \code{fitted()}, \code{predict()}, \code{coef()}, \code{residuals()}, \code{AIC()}, \code{logLik()}, \code{deviance()}
+The \code{SplineEstimation} object works with the following generic R functions: 
+\code{summary()}, \code{fitted()}, \code{predict()}, \code{coef()}, \code{residuals()}, \code{AIC()}, \code{BIC()}, \code{logLik()}, and \code{deviance()}
 }
 \examples{
 library(asp23pSpline)

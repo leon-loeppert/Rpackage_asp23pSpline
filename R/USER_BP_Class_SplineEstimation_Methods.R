@@ -66,6 +66,16 @@ AIC.SplineEstimation <- function(object, ..., k = 2) {
   object$goodness_of_fit$AIC
 }
 
+# Get BIC
+#' BIC.SplineEstimation
+#' 
+#' Method that returns BIC from an "SplineEstimation" output.
+#' @noRd
+#' @export
+BIC.SplineEstimation <- function(object, ...) {
+  object$goodness_of_fit$BIC
+}
+
 # Get logLik
 #' logLik.SplineEstimation
 #' 
@@ -296,7 +306,7 @@ summary.SplineEstimation <- function(object, ...) {
   cat("Log-likelihood :", format(sprintf("%.2f", goodness_of_fit$logLik), width = 9, justify = "right"), "\n")
   cat("Global deviance:", format(sprintf("%.2f", goodness_of_fit$global_deviance), width = 9, justify = "right"), "\n")
   cat("AIC            :", format(sprintf("%.2f", goodness_of_fit$AIC), width = 9, justify = "right"), "\n")
-  cat("SBC            :", format(sprintf("%.2f", goodness_of_fit$SBC), width = 9, justify = "right"), "\n")
+  cat("BIC            :", format(sprintf("%.2f", goodness_of_fit$BIC), width = 9, justify = "right"), "\n")
   cat("==================================================================\n")
 
 }

@@ -265,7 +265,7 @@ plotP
 
 ### 4.5 Generic R functions for estimation outputs
 
-On our estimation outputs of class `SplineEstimation` generic functions like `AIC`, `logLik`, `coef`, `deviance`, `residuals`, `fitted`, `predict`, and `summary` can be applied. See examples:
+On our estimation outputs of class `SplineEstimation` generic functions like `AIC`, `BIC`, `logLik`, `coef`, `deviance`, `residuals`, `fitted`, `predict`, and `summary` can be applied. See examples:
 
 ```{r generic}
 print(AIC(modelB))

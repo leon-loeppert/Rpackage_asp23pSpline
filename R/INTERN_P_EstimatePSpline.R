@@ -114,10 +114,10 @@ EstimatePSpline <-
       # Total
     df_fit <- trS_mu + trS_sigma
     
-      # AIC and SBC
+      # AIC and BIC
     global_deviance_outer_new <- -2 * LogLikelihood(y, mu, sigma)
     AIC <- global_deviance_outer_new + 2 * df_fit
-    SBC <- global_deviance_outer_new + log(n) * df_fit
+    BIC <- global_deviance_outer_new + log(n) * df_fit
     
       # Calculate penalized weighted Basis functions
     penweighted_Z_loc <-
@@ -210,7 +210,7 @@ EstimatePSpline <-
           global_deviance = global_deviance_outer_new,
           logLik = global_deviance_outer_new / -2,
           AIC = AIC,
-          SBC = SBC
+          BIC = BIC
         ),
         effective_df =
           list(fit = df_fit,
